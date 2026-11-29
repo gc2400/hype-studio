@@ -1,17 +1,17 @@
 {
- "time": "2026-11-28T16:05:41",
+ "time": "2026-11-29T14:01:43",
  "result": "ok",
- "commit": "555d61d7b0c459ee76960905bdb461a5091a3fbd",
- "subject": "Panel preview line: packet loss and buffer delay (network vs laptop)",
+ "commit": "e71b6937384d80ceedfdc364634ef401906a1308",
+ "subject": "Lighter panel: meters move with transform (no page layout), text / bars only written when they change, the waveform only redrawn when it moved a pixel, the cue-editor timer only runs while it is open, muted live videos out of view are paused (connection kept), no blur over the live preview (re-blurred every frame); main-thread work about halved in a profile",
  "log": [
-  "16:05:41 update 151fdfea \u2192 555d61d7 \u00b7 1 file(s): web/panel/index.html",
-  "16:05:41 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "14:01:43 update 555d61d7 \u2192 e71b6937 \u00b7 3 file(s): web/panel/header.js, web/panel/index.html, web/panel/onair.css",
+  "14:01:43 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
-  "song": "Chollo \u2013 Helemaal Zat",
+  "song": "Essovilla \u2013 Caribang Radio 002",
   "listeners": 7,
   "obs": true,
-  "seg_age": 1.5,
+  "seg_age": 1.7,
   "problems": [],
   "ok": true
  },
