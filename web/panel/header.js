@@ -170,6 +170,7 @@ html[data-station] .card.hi{border-color:var(--line2)}
 #hhead.compact .hnav a{padding:12px;font-size:14px}#hhead.compact .hnav .sep{display:none}#hhead.compact .hnav a.out .lo{display:inline}`;
   document.head.appendChild(st);
   const h = document.getElementById('hhead'); if (!h) return;
+  const hT = (el, v) => { if (el && el.textContent !== v) el.textContent = v; };      // (29 Nov: only touch the page when the text changes)
   document.body.insertBefore(h, document.body.firstChild);
   h.innerHTML = `<div class="hb"><button class="chsw" id="chSw" aria-haspopup="menu" aria-expanded="false" title="Switch station"><img id="chLogo" src="${(() => { try { const c = localStorage.getItem('hypeCh') || 'main'; return c === 'main' ? '/panel/logo.png' : '/panel/ch-' + c + '.png'; } catch (e) { return '/panel/logo.png'; } })()}" alt=""><span id="chName">${(() => { try { const c = localStorage.getItem('hypeCh') || 'main'; return c === 'main' ? 'Hype Radio' : 'Hype ' + c.charAt(0).toUpperCase() + c.slice(1); } catch (e) { return 'Hype Radio'; } })()}</span><span class="car">▾</span></button><div class="show" id="show" hidden>Hype Studio</div><div class="chmenu" id="chMenu" role="menu" hidden></div></div>
     <div class="hctl"><span class="modes" role="group" aria-label="Programming"><button class="btn sm" id="${A}">AUTO</button><button class="btn sm" id="${M}">MANUAL</button></span>
@@ -382,9 +383,9 @@ html[data-station] .card.hi{border-color:var(--line2)}
   const fmtT = s => { s = Math.max(0, Math.floor(s)); const hh = Math.floor(s / 3600), mm = Math.floor(s % 3600 / 60), ss = s % 60; return (hh ? hh + ':' + String(mm).padStart(2, '0') : mm) + ':' + String(ss).padStart(2, '0'); };
   function recPaint() {
     const on = !!(REC && REC.since); rb.classList.toggle('on', on); rb.classList.toggle('ask', !on && false);
-    if (recAsk && Date.now() < recAsk) { rb.classList.add('ask'); rb.querySelector('b').textContent = 'STOP?'; }
-    else { rb.classList.remove('ask'); rb.querySelector('b').textContent = on ? '' : 'REC'; recAsk = 0; }   // recording: the red button with only its time (keeps the header the same width)
-    h.querySelector('#hRecT').textContent = on ? fmtT(Date.now() / 1000 - REC.since) : '';
+    if (recAsk && Date.now() < recAsk) { rb.classList.add('ask'); hT(rb.querySelector('b'), 'STOP?'); }
+    else { rb.classList.remove('ask'); hT(rb.querySelector('b'), on ? '' : 'REC'); recAsk = 0; }   // recording: the red button with only its time (keeps the header the same width)
+    hT(h.querySelector('#hRecT'), on ? fmtT(Date.now() / 1000 - REC.since) : '');
     rb.title = on ? 'Recording since ' + new Date(REC.since * 1000).toTimeString().slice(0, 5) + ' – click twice to stop' : 'Record the TV output (Library → Recordings)';
   }
   function recLoad() { fetch('/api/live').then(r => r.json()).then(d => { REC = d.rec; LVH = d; recPaint(); livePaint(); }).catch(() => {}); }
@@ -398,8 +399,8 @@ html[data-station] .card.hi{border-color:var(--line2)}
     const on = !!(LVH && LVH.live), ask = liveAsk && Date.now() < liveAsk; if (!ask) liveAsk = 0;
     window.HYPE_LIVE = on; document.body.classList.toggle('onlive', on);      // (cue.js: CUE buttons + previews on the cue output)
     lb.classList.toggle('on', on); lb.classList.toggle('ask', !!ask); lb.classList.toggle('off', !on && !(LVH && LVH.studio_online));
-    lb.querySelector('b').textContent = ask ? (on ? 'END LIVE?' : 'GO LIVE?') : (on ? 'LIVE' : 'GO LIVE');
-    h.querySelector('#hLiveT').textContent = on && LVH.live_since && !ask ? fmtT(Date.now() / 1000 - LVH.live_since) : '';
+    hT(lb.querySelector('b'), ask ? (on ? 'END LIVE?' : 'GO LIVE?') : (on ? 'LIVE' : 'GO LIVE'));
+    hT(h.querySelector('#hLiveT'), on && LVH.live_since && !ask ? fmtT(Date.now() / 1000 - LVH.live_since) : '');
     lb.title = on ? 'You are LIVE – click twice to END LIVE (back to the automation)' : (LVH && !LVH.studio_online ? 'The studio is not connected – connect it on Broadcast first' : 'GO LIVE: your studio mix goes on air (click twice)');
   }
   lb.onclick = () => {
@@ -419,7 +420,7 @@ html[data-station] .card.hi{border-color:var(--line2)}
   window.hypeRec = (rec, d) => { REC = rec; recPaint(); if (d) { LVH = d; livePaint(); } };
   recLoad(); if (!home && cur !== 'studio') setInterval(recLoad, 5000); setInterval(recPaint, 1000);
   addEventListener('keydown', e => { if (e.altKey && !e.ctrlKey && e.key >= '1' && e.key <= '9') { e.preventDefault(); location.href = P[+e.key - 1][0]; } });
-  setInterval(() => { const c = h.querySelector('#clock'); if (c) c.textContent = hNow(); }, 250);
+  setInterval(() => { hT(h.querySelector('#clock'), hNow()); }, 250);
   if (home) return;                                                    // On Air updates all of this itself
   const q = s => h.querySelector(s); let S = null, skew = 0;
   const api = (p, body) => fetch('/api/' + p, body === undefined ? {} : {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)}).then(r => r.json());

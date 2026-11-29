@@ -43,8 +43,8 @@ html.ch-eng:not(.ch-tv) #cScenes,html.ch-eng:not(.ch-tv) #cTvm,html.ch-eng #live
         </div>
         <div class="muted" id="playWhat" style="font-size:12px;padding:0 4px 4px" hidden></div>
         <div class="meter" aria-label="On-air level (left and right)" role="img">
-          <div class="mrow"><span>L</span><div class="mb"><i id="mL"></i><b id="pL"></b></div></div>
-          <div class="mrow"><span>R</span><div class="mb"><i id="mR"></i><b id="pR"></b></div></div>
+          <div class="mrow"><span>L</span><div class="mb"><i id="mL" class="tf"></i><b id="pL" class="tf"></b></div></div>
+          <div class="mrow"><span>R</span><div class="mb"><i id="mR" class="tf"></i><b id="pR" class="tf"></b></div></div>
           <span class="mono mdb" id="mDb">–∞</span>
         </div>
         <div id="mixIn" hidden role="group" aria-label="Mixer"></div>
@@ -224,6 +224,7 @@ const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAl
 const api = (p, body) => fetch('../api/' + p, body === undefined ? {} : {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)}).then(r => { if (r.status === 401) { location.href = '/login?next=' + encodeURIComponent(location.pathname); throw new Error('login'); } return r; }).then(r => r.json());
 const cmd = (a, d = {}) => api('cmd/' + a, d).then(r => { refresh(); return r; });
 const fmt = s => { if (s == null || isNaN(s)) return '–'; s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const setT = (el, v) => { if (el && el.textContent !== v) el.textContent = v; };      // only touch the page when the text really changes (29 Nov)
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 const badge = m => m === 'pair' ? ['PAIRED', 'b-pair'] : m === 'clip' ? ['CLIP', 'b-clip'] : (m || '').startsWith('jingle') ? ['JINGLE', 'b-jingle'] : ['AUDIO', 'b-audio'];
 const route = n => n.mode === 'pair' ? 'Radio: audio file  ·  TV: the clip with its own sound' : n.mode === 'clip' ? 'Radio + TV: the clip' : n.mode === 'jingle-video' ? 'Radio + TV: the jingle video' : n.mode === 'jingle' ? 'Radio: jingle  ·  TV: Branding loop' : 'Radio: audio file  ·  TV: Hype Screen';
@@ -291,10 +292,10 @@ function tick() {
   if (!S || !S.now || !S.now.path) return;
   const n = S.now, el = (Date.now() / 1000 - skew) - n.started + (n.cue_start || 0);
   const end = n.cue_end || n.duration || 0, mix = n.cue_mix || end;
-  $('#tEl').textContent = fmt(el); $('#tRem').textContent = '-' + fmt(end - el);
-  $('#tMix').textContent = mix - el > 0 ? 'next in ' + fmt(mix - el) : 'mixing';
+  setT($('#tEl'), fmt(el)); setT($('#tRem'), '-' + fmt(end - el));
+  setT($('#tMix'), mix - el > 0 ? 'next in ' + fmt(mix - el) : 'mixing');
   drawWave(el / (n.duration || 1), (n.cue_start || 0) / (n.duration || 1), mix / (n.duration || 1), end / (n.duration || 1));
-  $('#clock').textContent = new Date(Date.now() - skew * 1000).toTimeString().slice(0, 8);
+  setT($('#clock'), new Date(Date.now() - skew * 1000).toTimeString().slice(0, 8));
   if (MODE === 'dj') { deckTime('1'); deckTime('2'); xNow(); }
 }
 // jumping in the song on air: locked by default; unlock → one click in the waveform jumps there (radio + video), then locked again
@@ -310,8 +311,12 @@ $('#wave').addEventListener('click', e => {
   waveLock(false);
   cmd('seek', {pos}).then(d => d && d.ok === false ? toast(d.error, 1) : d && d.moved !== undefined && toast('Jumped to ' + fmt(pos)));
 });
+let WAVEK = '';
 function drawWave(pos, cs, cm, ce) {
-  const c = $('#wave'), x = c.getContext('2d'), W = c.width, H = c.height; x.clearRect(0, 0, W, H);
+  const c = $('#wave'), W = c.width, H = c.height;
+  const k = [Math.round(pos * W), cs, cm, ce, W, H, (wavePeaks || []).length, waveFor].join('|');      // nothing moved a pixel: no redraw (29 Nov)
+  if (k === WAVEK) return; WAVEK = k;
+  const x = c.getContext('2d'); x.clearRect(0, 0, W, H);
   const p = wavePeaks || [], n = p.length || 1, bw = W / n;
   for (let i = 0; i < p.length; i++) { const h = Math.max(2, p[i] * (H - 10)); x.fillStyle = i / n < pos ? '#05A9C6' : '#2A5577'; x.fillRect(i * bw, (H - h) / 2, Math.max(1, bw - 1), h); }
   const mark = (f, col, lbl, right) => { const X = f * W; x.fillStyle = col; x.fillRect(X - 1, 0, 2, H); x.font = 'bold 18px Inter'; x.fillText(lbl, right ? X - x.measureText(lbl).width - 6 : X + 6, 20); };
@@ -633,6 +638,12 @@ function pvLive() {      // never two at once: one connection, one waiting retry
     (n, st) => { if (st === 'connected') { pvFails = 0; $('#pvv').hidden = false; $('#pv').hidden = true; $('#pvv').volume = +$('#pvVol').value; }
       else if (/error|failed/.test(st) && ++pvFails === 3) { $('#pvv').hidden = true; $('#pv').hidden = false; $('#pvInfo').textContent = 'Preview: a picture every second'; pv(); } });
 }
+// 29 Nov, lighter panel: a muted live video (preview, camera slots) scrolled out of view is paused – the connection stays and it
+// plays on at once when it comes back into view; with the preview sound on it always keeps playing
+const VIS = new IntersectionObserver(es => es.forEach(e => { const v = e.target;
+  if (e.isIntersecting) { if (v.paused && v.srcObject) v.play().catch(() => {}); } else if (v.muted && !v.paused && v.srcObject) v.pause(); }), {threshold: 0.01});
+const visAll = () => document.querySelectorAll('video').forEach(v => { if (!v._vis) { v._vis = true; VIS.observe(v); } });
+setInterval(visAll, 2000); visAll();      // (new <video>s appear when the camera slots are drawn)
 // 28 Nov: how this laptop decodes the live preview (video chip or processor), how long a frame takes and how many are dropped –
 // to find out why the laptop stutters with the preview + another video playing
 let PVD = null;
@@ -878,14 +889,15 @@ setInterval(() => { { const k = JSON.stringify([(S && S.media) || null, (S && S.
 function padTick() {   // the playing bar on each pad
   const now = Date.now();
   if (tvb === -2) $$('#tvPads [data-li]').forEach(b => { const x = LSN.items[+b.dataset.li]; if (!x) return; const end = PLAYING[x.id], len = (x.duration || 5) * 1000, on = end && end > now;
-    b.classList.toggle('playing', !!on); const br = b.querySelector('.bar'); if (br) br.style.width = on ? (100 * (end - now) / len) + '%' : '0'; });
+    b.classList.toggle('playing', !!on); const br = b.querySelector('.bar'); if (br) setW(br, on ? (100 * (end - now) / len).toFixed(1) + '%' : '0'); });
   $$('#pads [data-pad]').forEach(b => { const p = (BANKS[bank] || {items: []}).items[+b.dataset.pad]; if (!p) return;
     const lp = (S && S.pad_loops || []).includes(p.path); b.classList.toggle('looping', lp);
     let end = PLAYING[p.path]; const len = (p.duration || 3) * 1000;
     if (lp && end) while (end < now) end += len;            // looping: the bar runs down again every round
     const on = end && end > now; b.classList.toggle('playing', !!on);
-    b.querySelector('.bar').style.width = on ? (100 * (end - now) / len) + '%' : '0'; });
+    setW(b.querySelector('.bar'), on ? (100 * (end - now) / len).toFixed(1) + '%' : '0'); });
 }
+function setW(el, v) { if (el && el._w !== v) { el._w = v; el.style.width = v; } }      // (29 Nov: no style writes 10x a second when nothing plays)
 setInterval(padTick, 100);
 // drop pictures / videos on the MEDIA pads (✎ EDIT): uploaded in pieces to branding/media, like the Library upload
 let MUP = 0;
@@ -1056,10 +1068,10 @@ function meterTick() {
     const now = Date.now();
     ['l', 'r'].forEach(k => { const v = dbPos(d[k] || 0); MET[k] = Math.max(v, MET[k] * 0.6);        // fast up, smooth down (per 250 ms)
       if (MET[k] >= MET['p' + k] || now - MET['t' + k] > 1500) { MET['p' + k] = MET[k]; MET['t' + k] = now; } });
-    $('#mL').style.left = (MET.l * 100) + '%'; $('#mR').style.left = (MET.r * 100) + '%';
-    $('#pL').style.left = 'calc(' + (MET.pl * 100) + '% - 2px)'; $('#pR').style.left = 'calc(' + (MET.pr * 100) + '% - 2px)';
+    $('#mL').style.transform = 'scaleX(' + (1 - MET.l).toFixed(3) + ')'; $('#mR').style.transform = 'scaleX(' + (1 - MET.r).toFixed(3) + ')';
+    $('#pL').style.transform = 'translateX(calc(' + (MET.pl * 100).toFixed(1) + '% - 2px))'; $('#pR').style.transform = 'translateX(calc(' + (MET.pr * 100).toFixed(1) + '% - 2px))';
     window.mixLevels && mixLevels(d);
-    const pk = Math.max(d.l || 0, d.r || 0); $('#mDb').textContent = pk > 1e-4 ? (20 * Math.log10(pk)).toFixed(1) + ' dB' : '–∞';
+    const pk = Math.max(d.l || 0, d.r || 0); setT($('#mDb'), pk > 1e-4 ? (20 * Math.log10(pk)).toFixed(1) + ' dB' : '–∞');
   }).catch(() => {}).finally(() => setTimeout(meterTick, 250));      // 4 a second is plenty (home wifi during a show)
 }
 meterTick();
@@ -1125,7 +1137,7 @@ function playFrom(t, until) { const m = M(); cw.follow(); clearTimeout(cueStop);
 $('#pvPlay').onclick = () => { const m = M(); if (m.paused) { cw.follow(); m.play(); } else m.pause(); };
 // preview always stops at END (when it started before END)
 M().addEventListener('play', () => { M()._lim = CUE && M().currentTime < CUE.e - 0.05; });
-function cueTick() { const m = M(); if (CUE && $('#cueDlg').open && !m.paused && m._lim && m.currentTime >= CUE.e) { m.pause(); m.currentTime = CUE.e; drawCue(); } requestAnimationFrame(cueTick); }
+function cueTick() { const m = M(); if (CUE && $('#cueDlg').open && !m.paused && m._lim && m.currentTime >= CUE.e) { m.pause(); m.currentTime = CUE.e; drawCue(); } if (CUE && $('#cueDlg').open) requestAnimationFrame(cueTick); else setTimeout(cueTick, 400); }      // 60x a second only while the cue editor is open (29 Nov)
 requestAnimationFrame(cueTick);
 $('#pvBack').onclick = () => { cw.follow(); M().currentTime = Math.max(0, M().currentTime - 1); drawCue(); };
 $('#pvFwd').onclick = () => { cw.follow(); M().currentTime = Math.min(CUE.d, M().currentTime + 1); drawCue(); };
@@ -1225,9 +1237,9 @@ function fixedRender() {
 (() => {
   const w = $('#mixIn');
   const mute = on => `<button type="button" class="btn sm ib3 gm${on ? ' on' : ''}" aria-pressed="${on}" title="${on ? 'Unmute' : 'Mute'}"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/>${on ? '<path d="M22 9l-6 6M16 9l6 6"/>' : '<path d="M15.5 8.5a5 5 0 0 1 0 7"/>'}</svg></button>`;
-  const row = (l, inner, val, mm) => `<div class="mxr"><span class="mxl">${l}</span><div class="mxt">${inner}<div class="mb${mm ? '' : ' none'}"${mm ? ` data-mm="${mm}"` : ''}><i></i></div></div>${val}</div>`;
+  const row = (l, inner, val, mm) => `<div class="mxr"><span class="mxl">${l}</span><div class="mxt">${inner}<div class="mb${mm ? '' : ' none'}"${mm ? ` data-mm="${mm}"` : ''}><i class="tf"></i></div></div>${val}</div>`;
   const fad = (n, l) => row(l, `<input type="range" min="0" max="1.6" step="0.01" value="1" data-fad="${n}" aria-label="${l} volume">`, `<span class="mxv" data-fv="${n}">0 dB</span>`, n === 'vol_music' ? 'music' : 'studio');
-  w.innerHTML = '<div class="mxr mxo"><span class="mxl">Out L/R</span><div class="mxt"><div class="mb" data-mm="l"><i></i></div><div class="mb" data-mm="r"><i></i></div></div><span class="mxv" id="mxOut">–∞</span></div>'
+  w.innerHTML = '<div class="mxr mxo"><span class="mxl">Out L/R</span><div class="mxt"><div class="mb" data-mm="l"><i class="tf"></i></div><div class="mb" data-mm="r"><i class="tf"></i></div></div><span class="mxv" id="mxOut">–∞</span></div>'
     + '<span class="mxh">On air</span>' + fad('vol_music', 'Studio') + fad('vol_studio', 'Live')
     + row('Pads', '<span id="mxPads"></span>', '<span id="mxPadsV"></span>', 'pads') + row('Media', '<span id="mxMedia"></span>', '<span id="mxMediaV"></span>', '')
     + '<span class="mxh">Guests</span><div id="mixGuests" style="display:flex;flex-direction:column;gap:6px"></div>'
@@ -1252,7 +1264,7 @@ function fixedRender() {
   // the levels: the on-air meter fetches them 4× a second and calls this
   const ML = {};
   window.mixLevels = d => { if (w.hidden) return; const ch = Object.assign({l: d.l, r: d.r}, d.ch || {});
-    w.querySelectorAll('[data-mm]').forEach(m => { const k = m.dataset.mm, v = dbPos(ch[k] || 0); ML[k] = Math.max(v, (ML[k] || 0) * 0.6); m.firstChild.style.left = (ML[k] * 100) + '%'; });
+    w.querySelectorAll('[data-mm]').forEach(m => { const k = m.dataset.mm, v = dbPos(ch[k] || 0); ML[k] = Math.max(v, (ML[k] || 0) * 0.6); m.firstChild.style.transform = 'scaleX(' + (1 - ML[k]).toFixed(3) + ')'; });
     const pk = Math.max(d.l || 0, d.r || 0); $('#mxOut').textContent = pk > 1e-4 ? (20 * Math.log10(pk)).toFixed(1) + ' dB' : '–∞'; };
   setInterval(() => { if (!S || w.hidden) return; const F = S.faders || {};
     w.querySelectorAll('[data-fad]').forEach(r => { const n = r.dataset.fad; if (Date.now() - (busy[n] || 0) < 1500 || F[n] == null) return; r.value = F[n]; w.querySelector(`[data-fv="${n}"]`).textContent = dbTxt(F[n]); });
