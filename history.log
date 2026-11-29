@@ -598,3 +598,4 @@
 2026-11-28T16:03:35 ok 151fdfea Panel preview: a 0.4 s playout buffer (it had none: 16 freezes and 70 dropped frames a minute in Chrome's own stats, decoded on the video chip); the preview line also counts freezes; hype-rtc applies videoBufferMs
 2026-11-28T16:05:41 ok 555d61d7 Panel preview line: packet loss and buffer delay (network vs laptop)
 2026-11-29T14:01:43 ok e71b6937 Lighter panel: meters move with transform (no page layout), text / bars only written when they change, the waveform only redrawn when it moved a pixel, the cue-editor timer only runs while it is open, muted live videos out of view are paused (connection kept), no blur over the live preview (re-blurred every frame); main-thread work about halved in a profile
+2026-11-29T21:36:48 ok c4f3a7ff Install now (Gianno, 29 Nov 21:34): adaptive TV sound cushion

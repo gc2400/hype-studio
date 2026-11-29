@@ -1,17 +1,20 @@
 {
- "time": "2026-11-29T14:01:43",
+ "time": "2026-11-29T21:36:48",
  "result": "ok",
- "commit": "e71b6937384d80ceedfdc364634ef401906a1308",
- "subject": "Lighter panel: meters move with transform (no page layout), text / bars only written when they change, the waveform only redrawn when it moved a pixel, the cue-editor timer only runs while it is open, muted live videos out of view are paused (connection kept), no blur over the live preview (re-blurred every frame); main-thread work about halved in a profile",
+ "commit": "c4f3a7fffadda0305159a87d3d191c4c5c6333db",
+ "subject": "Install now (Gianno, 29 Nov 21:34): adaptive TV sound cushion",
  "log": [
-  "14:01:43 update 555d61d7 \u2192 e71b6937 \u00b7 3 file(s): web/panel/header.js, web/panel/index.html, web/panel/onair.css",
-  "14:01:43 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "21:35:10 update e71b6937 \u2192 c4f3a7ff \u00b7 2 file(s): engine/chan.py, radio/radio.liq",
+  "21:35:59 lab: PASS (6/6 good readings)",
+  "21:35:59 restart hype-channels",
+  "21:35:59 restart hype-radio",
+  "21:36:48 installed OK \u00b7 restarted: hype-channels, hype-radio"
  ],
  "guard": {
-  "song": "Essovilla \u2013 Caribang Radio 002",
-  "listeners": 7,
+  "song": "Broederliefde x Rich Kalashh \u2013 Shotgun",
+  "listeners": 2,
   "obs": true,
-  "seg_age": 1.7,
+  "seg_age": 0.3,
   "problems": [],
   "ok": true
  },
