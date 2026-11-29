@@ -1,20 +1,20 @@
 {
- "time": "2026-11-29T21:36:48",
+ "time": "2026-11-29T21:48:36",
  "result": "ok",
- "commit": "c4f3a7fffadda0305159a87d3d191c4c5c6333db",
- "subject": "Install now (Gianno, 29 Nov 21:34): adaptive TV sound cushion",
+ "commit": "3c0b05059aec11342b057c2ed4517b8af77af84e",
+ "subject": "TV sound line back to the plain 0.2 s buffer: the adaptive cushion gave crackles on TV (Gianno, 29 Nov 21:45)",
  "log": [
-  "21:35:10 update e71b6937 \u2192 c4f3a7ff \u00b7 2 file(s): engine/chan.py, radio/radio.liq",
-  "21:35:59 lab: PASS (6/6 good readings)",
-  "21:35:59 restart hype-channels",
-  "21:35:59 restart hype-radio",
-  "21:36:48 installed OK \u00b7 restarted: hype-channels, hype-radio"
+  "21:47:03 update c4f3a7ff \u2192 3c0b0505 \u00b7 2 file(s): engine/chan.py, radio/radio.liq",
+  "21:47:51 lab: PASS (6/6 good readings)",
+  "21:47:51 restart hype-channels",
+  "21:47:51 restart hype-radio",
+  "21:48:36 installed OK \u00b7 restarted: hype-channels, hype-radio"
  ],
  "guard": {
-  "song": "Broederliefde x Rich Kalashh \u2013 Shotgun",
+  "song": "Tion Wayne \u2013 Old Dilemma",
   "listeners": 2,
   "obs": true,
-  "seg_age": 0.3,
+  "seg_age": 0.9,
   "problems": [],
   "ok": true
  },
