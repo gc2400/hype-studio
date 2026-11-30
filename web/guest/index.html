@@ -38,6 +38,36 @@ body.incall .wrap{max-width:1100px}
 .turn .btn{width:auto;min-height:44px;padding:0 14px;font-size:14px;background:var(--bg);color:var(--y)}
 .hp{flex-direction:row;align-items:flex-start;gap:10px;font-size:13px;line-height:1.4;cursor:pointer}.hp input{width:22px;height:22px;flex:none;margin:0;accent-color:var(--y)}.hp b{color:var(--txt)}
 p.small{font-size:12px}p.small b{color:var(--txt)}
+/* 30 Nov: a phone held SIDEWAYS – no scrolling: the show fills the left, everything you touch on the right (thumb reach).
+   Before joining: your camera left, devices + Join right. Header and long texts are hidden; upright stays as it was. */
+.gear{display:none}
+@media (orientation:landscape) and (max-height:520px){
+  .wrap{max-width:none!important;padding:10px max(10px,env(safe-area-inset-right)) 10px max(10px,env(safe-area-inset-left));gap:0}
+  .top,#turn,p.small{display:none!important}
+  #ok:not([hidden]){display:grid!important;gap:8px 12px;height:calc(100dvh - 20px);grid-template-columns:minmax(0,1fr) 280px;grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"intro setup" "me setup" "me join"}
+  #ok>p{grid-area:intro;font-size:12px}
+  .screens,body.incall .screens{display:contents!important}
+  #me{grid-area:me;width:100%!important;height:100%;aspect-ratio:auto;min-height:0;border-radius:14px!important;align-self:stretch!important}
+  #setup{grid-area:setup;padding:0;background:none;gap:7px;overflow:auto;min-height:0}
+  #setup select{min-height:40px;font-size:14px}#setup label{font-size:12px;gap:4px}
+  .hp{font-size:12px}.hp span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  #joinRow{grid-area:join;flex-direction:column;gap:8px}#joinRow .btn{min-height:46px;font-size:15px}
+  /* in the call */
+  body.incall #ok:not([hidden]){grid-template-columns:minmax(0,1fr) 200px;grid-template-rows:auto minmax(0,1fr);grid-template-areas:"air me" "air call"}
+  body.incall #ok>p{display:none}
+  body.incall #airBox{grid-area:air;min-height:0;height:100%;background:#000;border-radius:14px;overflow:hidden}
+  body.incall #airBox video{height:100%;aspect-ratio:auto;border-radius:0}
+  body.incall #me{grid-area:me;height:auto;aspect-ratio:16/9;border-radius:10px!important}
+  body.incall #inCall{grid-area:call;min-height:0;padding:10px;gap:8px}
+  body.incall #inCall .state{font-size:14px}body.incall #tip{font-size:12px;line-height:1.35}
+  body.incall #inCall .row{flex-direction:column;gap:8px;margin-top:auto}body.incall #inCall .row .btn{min-height:50px;font-size:15px}
+  body.incall .gear{display:inline-grid;place-items:center;margin-left:auto;width:34px;height:34px;border-radius:9px;border:1px solid var(--line2);background:var(--deep);color:var(--txt);cursor:pointer;padding:0}
+  /* devices during the call: behind the gear, as a panel over the right side */
+  body.incall #setup{display:none}
+  body.incall.showset #setup{display:flex;position:fixed;z-index:5;top:10px;right:10px;bottom:10px;width:290px;padding:12px;background:var(--card);border:1px solid var(--line2);border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+  body.incall.onair #inCall{background:#2A0E16;border:1px solid var(--r)}
+}
+.setclose{display:none}body.incall.showset .setclose{display:block}
 .meter{height:8px;border-radius:5px;background:var(--deep);overflow:hidden}.meter i{display:block;height:100%;width:0;background:var(--g)}
 </style>
 </head>
@@ -55,11 +85,12 @@ p.small{font-size:12px}p.small b{color:var(--txt)}
       <label id="spkL">Headphones / speaker<select id="spk"></select></label>
       <div class="meter"><i id="lvl"></i></div>
       <label class="hp"><input type="checkbox" id="hp" checked><span><b>I'm wearing headphones / earbuds</b> – your voice goes out clean, in full quality. Untick only when you use speakers (then the browser filters out the echo, and you sound more like a phone call).</span></label>
+      <button class="btn y setclose" id="setClose">Done</button>
       <p class="small">Best sound: a wired headset, or your phone / laptop microphone. <b>Bluetooth earbuds</b> make your voice sound like a phone call – fine for listening, but choose another microphone above if you can.</p>
     </div>
     <div class="row" id="joinRow"><button class="btn y" id="joinV">Join with video</button><button class="btn o" id="joinA">Audio only</button></div>
     <div class="card" id="inCall" hidden>
-      <div class="state"><span class="dot" id="dot"></span><span id="st">Connecting…</span></div>
+      <div class="state"><span class="dot" id="dot"></span><span id="st">Connecting…</span><button class="gear" id="gear" aria-label="Camera, microphone and headphones" title="Camera, microphone and headphones"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button></div>
       <p id="tip">You hear the studio. When the host brings you in, you're on air.</p>
       <div class="row"><button class="btn o" id="mute">Mute mic</button><button class="btn r" id="leave">Leave</button></div>
     </div>
@@ -154,7 +185,8 @@ async function listenOthers() {
     if (e.ended && othersT) { $('#leave').onclick(); fail('Your link has ended – thank you' + (ME && ME.name ? ', ' + ME.name : '') + ', for being on the show! 🙌'); }   // the host removed you / the link expired: stop, don't keep reconnecting
     return; }
   if (!othersT) return;      // left meanwhile
-  if (j.live) $('#dot').className = 'dot live';
+  if (j.live) $('#dot').className = 'dot live'; document.body.classList.toggle('onair', !!j.live);
+  if (j.live && $('#dot').className.includes('live')) { $('#st').textContent = 'The show is LIVE'; $('#tip').textContent = 'You hear the studio. Speak when the host brings you in.'; }
   j.others.forEach(s => { if (others[s]) return; const a = new Audio(); a.autoplay = true; document.body.appendChild(a);
     if (SINK_OK && $('#spk').value) { try { a.setSinkId($('#spk').value); } catch (e) {} }
     others[s] = {a, c: HypeRTC.keep(s, async () => { const r = await HypeRTC.play(s, {key: T}); a.srcObject = r.stream; a.play().catch(() => {}); return r; }, () => {})}; });
@@ -167,6 +199,7 @@ function turnCheck() { const portrait = matchMedia('(orientation: portrait)').ma
 matchMedia('(orientation: portrait)').addEventListener('change', turnCheck); addEventListener('resize', turnCheck); setInterval(turnCheck, 2000);
 $('#turnBtn').onclick = async () => { try { await document.documentElement.requestFullscreen(); } catch (e) {} try { await screen.orientation.lock('landscape'); } catch (e) { $('#turn').querySelector('span').textContent = 'Turn your phone now – this phone does not turn by itself. (Turn off rotation lock.)'; } };
 $('#airFs').onclick = () => { const v = $('#air'); (v.requestFullscreen ? v.requestFullscreen() : v.webkitEnterFullscreen ? v.webkitEnterFullscreen() : $('#airBox').requestFullscreen()).catch?.(() => {}); };
+$('#gear').onclick = () => document.body.classList.toggle('showset'); $('#setClose').onclick = () => document.body.classList.remove('showset');
 $('#joinV').onclick = () => join(true); $('#joinA').onclick = () => join(false);
 $('#mute').onclick = () => { muted = !muted; stream.getAudioTracks().forEach(t => t.enabled = !muted); $('#mute').textContent = muted ? 'Unmute mic' : 'Mute mic'; $('#mute').className = 'btn ' + (muted ? 'y' : 'o'); };
 $('#leave').onclick = () => { clearInterval(adaptT); pub && pub.close(); ret && ret.close(); air && air.close(); air = null; $('#airBox').hidden = true; document.body.classList.remove('incall'); clearInterval(othersT); othersT = null; Object.values(others).forEach(o => { o.c.close(); o.a.srcObject = null; o.a.remove(); }); others = {}; stream && stream.getTracks().forEach(t => t.stop()); $('#inCall').hidden = true;
