@@ -17,7 +17,7 @@ def ffmpeg(path):
     cmd = ["nice", "-n", "10", "ffmpeg", "-hide_banner", "-loglevel", "error", "-nostdin",
            "-vaapi_device", "/dev/dri/renderD128", "-hwaccel", "vaapi",
            "-rtsp_transport", "tcp", "-fflags", "nobuffer", "-flags", "low_delay", "-i", f"rtsp://127.0.0.1:8554/{path}",
-           "-an", "-vf", "scale=640:360:force_original_aspect_ratio=decrease,format=nv12,hwupload",
+           "-an", "-vf", "fps=25,scale=640:360:force_original_aspect_ratio=decrease,format=nv12,hwupload",
            "-c:v", "h264_vaapi", "-bf", "0", "-g", "50", "-async_depth", "1", "-b:v", "500k", "-maxrate", "500k", "-bufsize", "500k",
            "-f", "rtsp", "-rtsp_transport", "tcp", f"rtsp://127.0.0.1:8554/{path}_lo"]
     return subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
