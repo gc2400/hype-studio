@@ -4723,6 +4723,7 @@ def resync_tv(force=False):
         if n["mode"] == "pair":
             if not n.get("clip_path"): return
             f, cs, snd, gain = pair_clip(c, n["clip_path"]); start = cs + el
+            if TVF["ch"]: snd = False      # a TV block: the station's sound, its paired clips are picture only (30 Nov)
         else:
             f, start, snd, gain = tv_file(c, n["path"]), (n.get("cue_start") or 0) + el, False, 0.0
         if not f: return
