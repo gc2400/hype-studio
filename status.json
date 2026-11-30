@@ -1,17 +1,17 @@
 {
- "time": "2026-11-30T13:02:24",
+ "time": "2026-11-30T13:09:35",
  "result": "ok",
- "commit": "1f03933636ef799d8f57e755ce22ee335dedc6f3",
- "subject": "Guest page with the phone sideways: no scrolling \u2013 the show fills the left, own camera + status + big Mute / Leave on the right; before joining camera left, devices + Join right; devices during the call behind a gear button; red status box while the show is live",
+ "commit": "5993f0c4c04aba98f15c1b339c3781e28207c197",
+ "subject": "Guest page sideways on iPhone Safari: uses the real visible height (Safari's bars cut off Leave), Mute + Leave side by side, a clear yellow Settings button",
  "log": [
-  "13:02:24 update 92c52114 \u2192 1f039336 \u00b7 1 file(s): web/guest/index.html",
-  "13:02:24 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "13:09:35 update 1f039336 \u2192 5993f0c4 \u00b7 1 file(s): web/guest/index.html",
+  "13:09:35 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
-  "song": "Idaly x Ronnie Flex x Frenna \u2013 POPULAIR",
-  "listeners": 7,
+  "song": "DJ Neptune x Rema \u2013 For You",
+  "listeners": 8,
   "obs": true,
-  "seg_age": 1.0,
+  "seg_age": 1.8,
   "problems": [
    {
     "id": "av_buffer",
