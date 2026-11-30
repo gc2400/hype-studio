@@ -1,17 +1,17 @@
 {
- "time": "2026-11-30T15:44:58",
+ "time": "2026-11-30T15:46:02",
  "result": "ok",
- "commit": "02a732d5d2270a35588135d0fad61226fa4c982c",
- "subject": "Pages: ?mtxtest=1 in the address makes that tab use the test stream server (/livetest/) \u2013 for testing the new MediaMTX version; everyone else unchanged",
+ "commit": "ce057923e9339043d4534ed31b0c6d1d91947dfa",
+ "subject": "nginx: temporary /livetest/ route to the test MediaMTX (new version) for ?mtxtest=1 pages",
  "log": [
-  "15:44:58 update 89ec345d \u2192 02a732d5 \u00b7 2 file(s): web/guest/hype-rtc.js, web/panel/hype-rtc.js",
-  "15:44:58 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "15:46:02 update 02a732d5 \u2192 ce057923 \u00b7 1 file(s): system/nginx-hype.conf",
+  "15:46:02 installed OK \u00b7 restarted: nginx-reload"
  ],
  "guard": {
   "song": "Frsh x KM \u2013 Bare Minimum (Starboy)",
   "listeners": 5,
   "obs": true,
-  "seg_age": 1.4,
+  "seg_age": 1.9,
   "problems": [
    {
     "id": "av_buffer",
