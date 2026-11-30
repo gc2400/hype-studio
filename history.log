@@ -616,3 +616,4 @@
 2026-11-30T13:19:57 ok 47b6ffb2 Broadcast page: Disconnect back in place of the Connect studio button (step 1)
 2026-11-30T13:30:13 ok b09a1e51 Broadcast page: Camera 2 and Share screen only shown when used (+ Camera 2 / + Share screen to open them); a short show report after END LIVE (duration, recording, studio drop-outs, camera quality, guests' internet) with Copy
 2026-11-30T13:49:26 ok df01b372 Small copies only while someone watches (panel preview / Broadcast page / a small copy itself; kept 90 s after); pages wait a few seconds for the copy before falling back to the full stream
+2026-11-30T13:50:30 ok d5664bf3 Panel slots: wait a few seconds for the small copy (made only while someone watches) before using the full stream

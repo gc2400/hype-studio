@@ -1,18 +1,17 @@
 {
- "time": "2026-11-30T13:49:26",
+ "time": "2026-11-30T13:50:30",
  "result": "ok",
- "commit": "df01b3725016738d46d18271af55a0000fbd4ed9",
- "subject": "Small copies only while someone watches (panel preview / Broadcast page / a small copy itself; kept 90 s after); pages wait a few seconds for the copy before falling back to the full stream",
+ "commit": "d5664bf307b4b925dd1522d378bdb605cad45d44",
+ "subject": "Panel slots: wait a few seconds for the small copy (made only while someone watches) before using the full stream",
  "log": [
-  "13:48:41 update b09a1e51 \u2192 df01b372 \u00b7 2 file(s): engine/smallcopies.py, web/panel/studio.html",
-  "13:48:41 restart hype-small",
-  "13:49:26 installed OK \u00b7 restarted: hype-small"
+  "13:50:30 update df01b372 \u2192 d5664bf3 \u00b7 1 file(s): web/panel/index.html",
+  "13:50:30 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
   "song": "Eve \u2013 Who's That Girl",
   "listeners": 2,
   "obs": true,
-  "seg_age": 1.9,
+  "seg_age": 1.3,
   "problems": [],
   "ok": true
  },
