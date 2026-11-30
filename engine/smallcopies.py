@@ -8,6 +8,9 @@ changes: OBS keeps using the full streams. A copy stops when its source goes awa
 import json, os, re, subprocess, time, urllib.request, signal, sys
 
 API = "http://127.0.0.1:9997/v3/paths/list"
+WEBRTC = "http://127.0.0.1:9997/v3/webrtcsessions/list"
+WATCH = {"preview", "return", "return2"}
+last_watch = time.time()
 SRC = re.compile(r"^(cam\d+|guest\d+|screen\d*)$")
 running = {}      # path -> (Popen, started)
 backoff = {}      # path -> earliest next try
@@ -42,6 +45,13 @@ while True:
         live = {i["name"] for i in items if SRC.match(i["name"]) and i.get("ready") and any(t.lower().startswith(("h264", "vp8", "vp9", "av1", "h265")) for t in (i.get("tracks") or []))}
     except Exception as e:
         print("paths:", e, flush=True); time.sleep(5); continue
+    # 30 Nov: only while someone watches – the panel's preview or the Broadcast page's music (a WebRTC reader of preview /
+    # return / return2) or a small copy itself; then kept 90 s after the last one, so a page reload doesn't restart them
+    try:
+        ses = json.load(urllib.request.urlopen(WEBRTC, timeout=4)).get("items", [])
+        if any(x.get("state") == "read" and (x.get("path") in WATCH or str(x.get("path", "")).endswith("_lo")) for x in ses): last_watch = time.time()
+    except Exception: last_watch = time.time()          # (not known: keep them)
+    if time.time() - last_watch > 90: live = set()
     for path in list(running):
         p, t0 = running[path]
         if path not in live: stop(path); print("stopped", path, flush=True)

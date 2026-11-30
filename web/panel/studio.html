@@ -508,7 +508,8 @@ function renderGuests(force) {
       const E = guestEls[s] = {};
       // 30 Nov: the voice alone from the guest's own stream; the picture here from the server's small copy (640x360)
       E.vconn = HypeRTC.keep(s + ' picture', async alive => { let r;
-        try { r = await HypeRTC.play(s + '_lo', {key: KEY, video: true, audio: false}); } catch (e) { r = await HypeRTC.play(s, {key: KEY, video: true, audio: false}); }
+        for (let i = 0; i < 3 && !r; i++) { try { r = await HypeRTC.play(s + '_lo', {key: KEY, video: true, audio: false}); } catch (e) { await new Promise(z => setTimeout(z, 2500)); } }      // (the small copy starts when someone watches: a few seconds)
+        if (!r) r = await HypeRTC.play(s, {key: KEY, video: true, audio: false});
         if (!alive()) return r; E.vstream = r.stream; showGuest(s, r.stream); return r; }, () => {});
       E.conn = HypeRTC.keep(s, async alive => { const r = await HypeRTC.play(s, {key: KEY, bufferMs: 150});      // voice: a smaller buffer than music = less delay into the show (lip sync) if (!alive()) return r;      // removed meanwhile: keep() closes it
         E.stream = r.stream;
