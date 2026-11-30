@@ -625,3 +625,4 @@
 2026-11-30T15:54:19 ok 1bcb4919 nginx: test route /livetest/ removed again (MediaMTX test done)
 2026-11-30T17:00:34 ok 403d2e55 hype-channels: ONE CLOCK test switch per theme station (flag /var/lib/hype/one_clock_<id>): the station on the TV line's Pulse clock, no 0.2 s cushion, 0.3 s Pulse latency, a mirror to clk_test_<id> to count holes; without the flag nothing changes (running stations are kept)
 2026-11-30T22:13:16 ok 4d22129e Engine: OBS-restart restore + show reports on the server + studio_in log noise; Hype Radio on ONE CLOCK (no TV cushion, 0.3 s Pulse latency, TV_AUDIO_BUF 0.30) – installed now at Gianno's request (30 Nov 22:10)
+2026-11-30T22:49:48 ok e9a41452 Option 1 lab (two players in lockstep): opt1_make.py makes a lab copy of radio.liq with a TV player + its own processing; pack_tv.py makes the paired videos' soundtracks on the song timeline (stereo, float). Lab only, not installed

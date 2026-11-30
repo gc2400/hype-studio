@@ -1,23 +1,17 @@
 {
- "time": "2026-11-30T22:13:16",
+ "time": "2026-11-30T22:49:48",
  "result": "ok",
- "commit": "4d22129e2d607630eb2ec0dc0db38dd11ae837d6",
- "subject": "Engine: OBS-restart restore + show reports on the server + studio_in log noise; Hype Radio on ONE CLOCK (no TV cushion, 0.3 s Pulse latency, TV_AUDIO_BUF 0.30) \u2013 installed now at Gianno's request (30 Nov 22:10)",
+ "commit": "e9a414520a2f77bf9fc0ead375ddc969c85385bc",
+ "subject": "Option 1 lab (two players in lockstep): opt1_make.py makes a lab copy of radio.liq with a TV player + its own processing; pack_tv.py makes the paired videos' soundtracks on the song timeline (stereo, float). Lab only, not installed",
  "log": [
-  "22:11:40 update 403d2e55 \u2192 4d22129e \u00b7 4 file(s): engine/engine.py, engine/live/studio_in.sh, radio/radio.liq, system/hype-radio.service",
-  "22:12:28 lab: PASS (6/6 good readings)",
-  "22:12:28 restart hype-engine@*",
-  "22:12:29 restart hype-studio-in",
-  "22:12:29 restart hype-channels",
-  "22:12:29 restart hype-engine",
-  "22:12:29 restart hype-radio",
-  "22:13:16 installed OK \u00b7 restarted: hype-engine, hype-engine@*, hype-studio-in, hype-radio, hype-channels"
+  "22:49:47 update 4d22129e \u2192 e9a41452 \u00b7 0 file(s): none (not server files)",
+  "22:49:48 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
-  "song": "PJ Scoolio x Rich Kalashh \u2013 HJB Dicht",
-  "listeners": 3,
+  "song": "Ozuna \u2013 Dile Que Tu Me Quieres",
+  "listeners": 2,
   "obs": true,
-  "seg_age": 0.1,
+  "seg_age": 1.7,
   "problems": [],
   "ok": true
  },
