@@ -4565,8 +4565,9 @@ def tv_show_station(n):
     if mode in ("clip", "jingle-video"): clip, kf = tv_file(c, path), keyframes(c, path)
     snd, gain = False, 0.0
     elif_pair = mode == "pair" and n.get("clip_path")
-    if elif_pair:      # its own video WITH its own sound, as on Hype Radio (28 Nov, Gianno); the station's IDs / pads on the FX line
-        clip, start, snd, gain = pair_clip(c, n["clip_path"]); kf = None
+    if elif_pair:      # its own video, picture only again (30 Nov): with its own sound OBS's audio buffering jumped to 960 ms
+        # (29 Nov 22:59, Once y Once on Hype Latina) – the station's sound is on TV
+        clip, start = pair_clip(c, n["clip_path"])[:2]; kf = keyframes(c, n["clip_path"])
     el = time.time() - (n.get("started") or time.time())
     if getattr(E.tv, "hold_song", False): E.tv.hold_song = False; E.tv.auto = True; E.tv.scene = None
     if el > 3 and clip:     # joined in the middle (block start): straight to the spot it is at now

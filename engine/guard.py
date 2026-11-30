@@ -257,7 +257,7 @@ class Guard:
             else: self.restart("obs", "hype-obs", "TV has no sound" + (" (OBS not connected to the audio bus)" if caps == 0 else ""))
             self.since["tv_silent"] = time.time()
         # --- OBS's audio buffering (from its log): above 0.3 s the TV's sound runs that much behind the picture, for every song,
-        #     until OBS restarts (16 + 18 Nov: 960 ms). Alarm; it is reset in the night window (04:00-05:00) by an OBS restart.
+        #     until OBS restarts (16 + 18 Nov: 960 ms). Alarm only (an OBS restart is Gianno's call).
         if time.time() - getattr(self, "_abuf_t", 0) >= 30:
             self._abuf_t = time.time()
             try:
@@ -268,8 +268,8 @@ class Guard:
             except Exception: pass
         st["obs_abuf_ms"] = getattr(self, "_abuf", 0)
         t = self.bad("av_buffer", bool(obs_on) and st["obs_abuf_ms"] > 300)
-        if t > 0 and not live and 4 <= time.localtime().tm_hour < 5:
-            self.restart("obs", "hype-obs", "OBS audio buffering %d ms (TV sound behind the picture) – reset in the night window" % st["obs_abuf_ms"]); self.since["av_buffer"] = time.time()
+        # 30 Nov (Gianno): no automatic OBS restart for this any more – it only reports. On 30 Nov 04:00-04:37 the restarts
+        # did not help (the next paired video set the buffering to 960 ms again) and the TV went off 4 times.
         # --- daily sync check (hype-synccheck, every night): TV picture vs sound on a few music videos – alarm only
         try:
             sc = json.load(open("/var/lib/hype/synccheck.json"))
