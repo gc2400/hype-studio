@@ -42,9 +42,9 @@ p.small{font-size:12px}p.small b{color:var(--txt)}
    Before joining: your camera left, devices + Join right. Header and long texts are hidden; upright stays as it was. */
 .gear{display:none}
 @media (orientation:landscape) and (max-height:520px){
-  .wrap{max-width:none!important;padding:10px max(10px,env(safe-area-inset-right)) 10px max(10px,env(safe-area-inset-left));gap:0}
+  .wrap{max-width:none!important;padding:8px max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));gap:0}
   .top,#turn,p.small{display:none!important}
-  #ok:not([hidden]){display:grid!important;gap:8px 12px;height:calc(var(--vh,100dvh) - 20px);grid-template-columns:minmax(0,1fr) 280px;grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"intro setup" "me setup" "me join"}
+  #ok:not([hidden]){display:grid!important;gap:8px 12px;height:calc(var(--vh,100dvh) - 16px - max(8px,env(safe-area-inset-bottom)));grid-template-columns:minmax(0,1fr) 280px;grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"intro setup" "me setup" "me join"}
   #ok>p{grid-area:intro;font-size:12px}
   .screens,body.incall .screens{display:contents!important}
   #me{grid-area:me;width:100%!important;height:100%;aspect-ratio:auto;min-height:0;border-radius:14px!important;align-self:stretch!important}
@@ -58,11 +58,11 @@ p.small{font-size:12px}p.small b{color:var(--txt)}
   body.incall #airBox{grid-area:air;min-height:0;height:100%;background:#000;border-radius:14px;overflow:hidden}
   body.incall #airBox video{height:100%;aspect-ratio:auto;border-radius:0}
   body.incall #me{grid-area:me;height:auto;aspect-ratio:16/9;border-radius:10px!important}
-  body.incall #inCall{grid-area:call;min-height:0;padding:10px;gap:8px;overflow:hidden}
-  body.incall #inCall .state{font-size:13px;flex-wrap:wrap}body.incall #tip{font-size:12px;line-height:1.35}
+  body.incall #inCall{grid-area:call;min-height:0;padding:8px;gap:6px;overflow:hidden}
+  body.incall #inCall .state{font-size:13px;flex-wrap:wrap}body.incall #tip{font-size:11px;line-height:1.3}
   /* iPhone Safari (30 Nov): the bars eat height – Mute + Leave side by side, Settings as a clear full-width button */
-  body.incall #inCall .row{flex-direction:row;gap:8px}body.incall #inCall .gear{margin-top:auto}body.incall #inCall .row .btn{min-height:46px;font-size:14px;padding:0 6px}
-  body.incall .gear{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:42px;border-radius:12px;border:1px solid var(--y);background:transparent;color:var(--y);font:inherit;font-size:14px;font-weight:800;cursor:pointer;padding:0}
+  body.incall #inCall .row{flex-direction:row;gap:8px}body.incall #inCall .gear{margin-top:auto}body.incall #inCall .row .btn{min-height:40px;font-size:13px;padding:0 6px;border-radius:11px}
+  body.incall .gear{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:36px;border-radius:11px;border:1px solid var(--y);background:transparent;color:var(--y);font:inherit;font-size:13px;font-weight:800;cursor:pointer;padding:0}
   /* devices during the call: behind the gear, as a panel over the right side */
   body.incall #setup{display:none}
   body.incall.showset #setup{display:flex;position:fixed;z-index:5;top:10px;right:10px;bottom:10px;width:290px;padding:12px;background:var(--card);border:1px solid var(--line2);border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
@@ -80,10 +80,10 @@ p.small{font-size:12px}p.small b{color:var(--txt)}
   .hp{font-size:12px}.hp span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   #joinRow{position:sticky;bottom:0;z-index:3;padding:8px 0 calc(8px + env(safe-area-inset-bottom));margin-bottom:-10px;background:var(--bg)}#joinRow .btn{min-height:50px;font-size:16px}
   body.incall #setup{display:none}
-  body.incall .gear{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;border-radius:12px;border:1px solid var(--y);background:transparent;color:var(--y);font:inherit;font-size:15px;font-weight:800;cursor:pointer}
+  body.incall .gear{display:flex;align-items:center;justify-content:center;width:100%;min-height:40px;border-radius:12px;border:1px solid var(--y);background:transparent;color:var(--y);font:inherit;font-size:14px;font-weight:800;cursor:pointer}
   body.incall.showset #setup{display:flex;position:fixed;z-index:5;left:10px;right:10px;bottom:10px;max-height:85%;overflow:auto;background:var(--card);border:1px solid var(--line2);box-shadow:0 10px 40px rgba(0,0,0,.6)}
   body.incall #ok>p{display:none}
-  body.incall #inCall{padding:12px;gap:8px}body.incall #inCall .row .btn{min-height:50px}
+  body.incall #inCall{padding:12px;gap:8px}body.incall #inCall .row .btn{min-height:44px;font-size:15px}
 }
 .setclose{display:none}body.incall.showset .setclose{display:block}
 .meter{height:8px;border-radius:5px;background:var(--deep);overflow:hidden}.meter i{display:block;height:100%;width:0;background:var(--g)}
