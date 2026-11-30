@@ -8,7 +8,7 @@ import os; os.environ["OMP_NUM_THREADS"] = "1"
 import json, time, socket, random, sqlite3, hashlib, threading, subprocess, datetime, http.server, numpy as np
 L = "/root/tvh/opt1/"; SR = 8000; env = dict(os.environ, XDG_RUNTIME_DIR="/run/hype"); ROOT = "/srv/hype"
 def log(s): open(L + "result.log", "a").write(datetime.datetime.now().strftime("%H:%M:%S") + "  " + s + "\n")
-c = sqlite3.connect("file:/srv/hype-data/library.db?mode=ro", uri=True)
+c = sqlite3.connect("file:/srv/hype-data/library.db?mode=ro", uri=True, check_same_thread=False)
 def item(path):
     r = c.execute("SELECT path, artist, title, COALESCE(cue_start,0), cue_mix, cue_end, duration, lufs FROM items WHERE path=?", (path,)).fetchone()
     return dict(zip(["path", "artist", "title", "cs", "cm", "ce", "dur", "lufs"], r))
