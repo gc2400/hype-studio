@@ -7,6 +7,7 @@ PartOf=hype-pulse.service
 ExecStartPre=/bin/mkdir -p -m 700 /run/hype
 Environment=HOME=/root
 Environment=XDG_RUNTIME_DIR=/run/hype
+Environment=PULSE_LATENCY_MSEC=300
 ExecStart=/usr/bin/liquidsoap /etc/hype/radio.liq
 Restart=always
 RestartSec=3

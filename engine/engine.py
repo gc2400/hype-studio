@@ -196,7 +196,7 @@ ID_OFFSET, ID_DUCK = 0.2, 0.5   # the ID starts 0.2 s into the song (26 Nov, Gia
 PUSH_LEAD = 15.0      # the next item goes to Liquidsoap 15 s before the song on air ends (see push_next)
 CLOCK_POS = SP("/var/lib/hype/clock_pos.json"); PLAN_FILE = SP("/var/lib/hype/upnext_plan.json")
 SNAPS_FILE = SP("/var/lib/hype/plan_snaps.json"); MINE_FILE = SP("/var/lib/hype/upnext_mine.json")
-TV_AUDIO_BUF = 0.20  # the radio's 0.2 s cushion on the line to OBS (radio.liq, 26 Nov): the videos start that much later too
+TV_AUDIO_BUF = 0.30  # 1 Dec: one clock, 0.3 s inside the sound system (was 0.20 = the cushion). the radio's 0.2 s cushion on the line to OBS (radio.liq, 26 Nov): the videos start that much later too
 MEDIA_STUDIO_PLAYOUT = 0.20   # LIVE: the studio mix in OBS ('Studio audio', a WebRTC player) plays ~0.2 s after it reaches the server
 def tv_lag():
     """How long after the radio starts a song its sound is heard on TV: normally AV_LAG (incl. the 0.2 s cushion); while LIVE the

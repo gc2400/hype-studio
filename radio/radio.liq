@@ -397,7 +397,11 @@ tv_vol = interactive.float("tv_vol", min=0., max=1., description="Hype Radio on 
 # 29 Nov: the adaptive cushion was tried (21:36) and taken back – crackles on TV (Gianno). Was: 28 Nov: an ADAPTIVE cushion – on its own clock the line to OBS ran a hair faster than the radio, so the plain 0.2 s buffer ran
 # dry every ~30 min (an 85-100 ms hole, regular as a clock in the gap watch). buffer.adaptative speeds up / slows down by a few
 # hundredths of a percent (inaudible) so it never runs dry or full.
-output.pulseaudio(device="hype_air", clock_safe=true, mksafe(buffer(buffer=0.2, max=2., amplify(override=null(), tv_vol, s))))
+# 1 Dec – ONE CLOCK (tested on Latina 30 Nov: 0 holes in 3 h vs a hole every 20-30 min here): the radio runs on this output's
+# clock, no cushion, so the TV line can't drift or run dry. The sound system itself holds 0.3 s (PULSE_LATENCY_MSEC=300 in
+# hype-radio.service) to ride out the short stalls when a file opens. The engine starts the music videos 0.3 s later (TV_AUDIO_BUF).
+# Back to the cushion: the line below with mksafe(buffer(buffer=0.2, max=2., ...)) and TV_AUDIO_BUF 0.20.
+output.pulseaudio(device="hype_air", clock_safe=true, mksafe(amplify(override=null(), tv_vol, s)))
 # FX line back on the engine's clock (28 Nov): on its own clock it broke up on TV during an ID over the intro of a paired-video
 # song (the only time TV hears this line); the main TV line (hype_air) stays on its own clock
 output.pulseaudio(device="hype_fx", clock_safe=false, mksafe(buffer(buffer=0.2, max=2., amplify(override=null(), tv_vol, fx))))   # (with tv_vol: during a station TV block its own FX line is heard, not Hype Radio's)
