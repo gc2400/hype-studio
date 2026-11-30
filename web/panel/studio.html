@@ -65,6 +65,7 @@ details.sec{border:1px solid var(--line2);border-radius:12px;background:var(--de
 details.sec>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:10px 12px;flex-wrap:wrap}
 details.sec>summary::-webkit-details-marker{display:none}details.sec>summary::before{content:'▸';color:var(--mut);transition:transform .15s}details.sec[open]>summary::before{transform:rotate(90deg)}
 details.sec>summary .btn{margin-left:auto}.secb{display:flex;flex-direction:column;gap:10px;padding:2px 12px 12px}
+.cams.n1{grid-template-columns:minmax(0,560px)}.cams.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .camcol{display:flex;flex-direction:column;gap:8px}.camrow{gap:8px}.camrow .lab{white-space:nowrap}.camsel{display:flex;align-items:center;gap:8px}.camsel b{font-size:13px;white-space:nowrap}
 .guest{grid-template-columns:150px 1fr!important}
 @media (max-width:560px){.guest{grid-template-columns:1fr!important}.guest .vbox{max-width:none}}
@@ -122,15 +123,21 @@ details.sec>summary .btn{margin-left:auto}.secb{display:flex;flex-direction:colu
     </div>
     <span class="muted" id="stHint" hidden style="font-size:12px"></span>
   </section>
+  <!-- 30 Nov: after END LIVE – what happened during the show, measured by this page (kept until the next show) -->
+  <section class="card" id="repCard" hidden>
+    <div class="row" style="gap:8px"><b style="font-size:15px">Show report</b><span class="muted" id="repWhen" style="font-size:12px"></span>
+      <span style="margin-left:auto" class="row"><button class="btn sm" id="repCopy" type="button">Copy</button><button class="btn sm" id="repClose" type="button">Close</button></span></div>
+    <div id="repBody" class="how"></div>
+  </section>
 
   <!-- 2 · DURING THE SHOW: your cameras · your guests -->
   <div class="grid2">
     <section class="card">
-      <span class="lab">Your cameras</span>
-      <div class="cams">
+      <div class="row" style="gap:8px"><span class="lab">Your cameras</span><span class="muted" style="font-size:12px" id="camOnly">only the cameras you use are shown</span><span style="margin-left:auto" class="row"><button class="btn sm" id="add2" type="button" hidden>+ Camera 2</button><button class="btn sm" id="addScr" type="button" hidden>+ Share screen</button></span></div>
+      <div class="cams" id="camsBox">
         <div class="camcol"><div class="vbox"><video id="vCam1" muted playsinline autoplay></video><span class="ph" id="phCam1">Camera 1: choose your USB cam below</span></div><label class="camsel"><b>Camera 1</b><select id="dCam1"></select></label><div class="row camrow"><span class="lab">SLOT</span><div class="camseg" data-src="cam1" role="group" aria-label="Studio cam 1 on TV in"></div></div></div>
-        <div class="camcol"><div class="vbox"><video id="vCam2" muted playsinline autoplay></video><span class="ph" id="phCam2">Camera 2: none</span></div><label class="camsel"><b>Camera 2</b><select id="dCam2"></select></label><div class="row camrow"><span class="lab">SLOT</span><div class="camseg" data-src="cam2" role="group" aria-label="Studio cam 2 on TV in"></div></div></div>
-        <div class="camcol"><div class="vbox"><video id="vScreen" muted playsinline autoplay></video><span class="ph" id="phScreen">Screen: share your screen, a window or a browser tab</span></div><div class="camsel"><button class="btn" id="scrBtn" type="button">Share screen</button><select id="scrHint" aria-label="What you share" style="flex:1;min-width:0"><option value="motion">Video, moving picture</option><option value="detail">Text, slides, websites</option></select></div><div class="row camrow"><span class="lab">SLOT</span><div class="camseg" data-src="screen" role="group" aria-label="Screen share on TV in"></div></div></div></div>
+        <div class="camcol" id="col2"><div class="vbox"><video id="vCam2" muted playsinline autoplay></video><span class="ph" id="phCam2">Camera 2: none</span></div><label class="camsel"><b>Camera 2</b><select id="dCam2"></select></label><div class="row camrow"><span class="lab">SLOT</span><div class="camseg" data-src="cam2" role="group" aria-label="Studio cam 2 on TV in"></div></div></div>
+        <div class="camcol" id="colScr"><div class="vbox"><video id="vScreen" muted playsinline autoplay></video><span class="ph" id="phScreen">Screen: share your screen, a window or a browser tab</span></div><div class="camsel"><button class="btn" id="scrBtn" type="button">Share screen</button><select id="scrHint" aria-label="What you share" style="flex:1;min-width:0"><option value="motion">Video, moving picture</option><option value="detail">Text, slides, websites</option></select></div><div class="row camrow"><span class="lab">SLOT</span><div class="camseg" data-src="screen" role="group" aria-label="Screen share on TV in"></div></div></div></div>
       <div id="camHealth" class="camhealth" hidden></div>
     </section>
   <section class="card">
@@ -207,7 +214,7 @@ async function listDevices(quiet) {
   ['dMix', 'dMinus', 'dMusic', 'dMusic2', 'dCue', 'dGuests', 'dCam1', 'dCam2'].forEach(id => { const v = store(id); if (v !== null && [...$('#' + id).options].some(o => o.value === v)) $('#' + id).value = v;
     $('#' + id).onchange = () => { store(id, $('#' + id).value); qNoteUpd();
       if (connected) return liveSwitch(id);        // while connected: switched on the running connection, no Disconnect needed
-      if (id === 'dCam1') camPreview(1); if (id === 'dCam2') camPreview(2); }; });
+      if (id === 'dCam1') camPreview(1); if (id === 'dCam2') { camPreview(2); if (!$('#dCam2').value) OPEN.cam2 = false; camUse(); } }; });
   if (!$('#dCam1').value && $('#dCam1').options.length > 1 && store('dCam1') === null) $('#dCam1').selectedIndex = 1;
   if (!connected && !quiet) { camPreview(1); camPreview(2); }      // while connected the cameras on air are never touched
   devSigNow().then(x => { devSig = x; }).catch(() => {});
@@ -578,6 +585,37 @@ function topHealth() {
   el.hidden = !h; if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; }
 }
 setInterval(topHealth, 2000);
+// ---------- show report (30 Nov): while LIVE every 2 s what the connection did; after END LIVE a short report ----------
+let REP = null, wasLive = null;
+function repTick() {
+  if (!L) return;
+  if (L.live && !REP) REP = {start: L.live_since || Date.now() / 1000, n: 0, cams: {}, studioLoss: 0, guests: {}, rec: null};
+  if (L.live && REP) { REP.n++; if (L.rec) REP.rec = L.rec.file; REP.drops = L.drops || 0;
+    if (STATE['studio mix'] && STATE['studio mix'] !== 'connected') REP.studioDown = (REP.studioDown || 0) + 2;
+    TOPH.forEach(x => { if (x.n === 'studio') REP.studioLoss = Math.max(REP.studioLoss, x.lossN || 0); });
+    ['cam1', 'cam2'].forEach(n => { const h = HEALTH[n] && HEALTH[n].top; if (!h) return; const c = REP.cams[n] || (REP.cams[n] = {n: 0, low: 0, why: {}, minH: 9999, maxH: 0});
+      const hgt = parseInt((h.pic.split('×')[1] || '0')) || 0; c.n++; if (hgt) { c.minH = Math.min(c.minH, hgt); c.maxH = Math.max(c.maxH, hgt); }
+      if (h.why) { c.low++; c.why[h.why] = (c.why[h.why] || 0) + 1; } });
+    Object.keys(L.guests || {}).forEach(g => { const gi = L.guests[g], n = (L.guest_net || {})[g], r = REP.guests[g] || (REP.guests[g] = {name: gi.name || g, worst: 0, on: 0});
+      if (gi.online) r.on++; if (n) r.worst = Math.max(r.worst, n.worst || n.loss || 0); });
+  }
+  if (wasLive === true && !L.live && REP) { repShow(REP); REP = null; }
+  wasLive = !!L.live;
+}
+function repShow(R) {
+  const mins = Math.round((Date.now() / 1000 - R.start) / 60), li = [];
+  li.push(`<b>Show:</b> ${Math.floor(mins / 60)}h ${mins % 60}m live${R.rec ? ' · recorded: ' + esc(R.rec) : ' · not recorded'}`);
+  li.push(`<b>Studio mix:</b> ${R.drops ? `<span class="warn">${R.drops} drop-out${R.drops > 1 ? 's' : ''}</span>` : '<span class="good">no drop-outs</span>'}${R.studioDown ? ` · not connected for ${R.studioDown} s` : ''}${R.studioLoss > 0.5 ? ` · up to ${R.studioLoss.toFixed(1)}% lost` : ''}`);
+  Object.entries(R.cams).forEach(([n, c]) => { const pct = c.n ? Math.round(100 * c.low / c.n) : 0, why = Object.entries(c.why).sort((a, b) => b[1] - a[1]).map(x => x[0]).join(', ');
+    li.push(`<b>${n === 'cam1' ? 'Camera 1' : 'Camera 2'}:</b> ${c.maxH ? c.minH + 'p – ' + c.maxH + 'p' : '?'} · ${pct ? `<span class="warn">lower quality ${pct}% of the time (${esc(why)})</span>` : '<span class="good">full quality all show</span>'}`); });
+  Object.values(R.guests).forEach(g => li.push(`<b>Guest ${esc(g.name)}:</b> ${g.on ? Math.round(g.on * 2 / 60) + ' min connected' : 'did not join'}${g.worst >= 2 ? ` · <span class="warn">their internet lost up to ${g.worst}%</span>` : g.on ? ' · <span class="good">their internet was fine</span>' : ''}`));
+  $('#repBody').innerHTML = li.join('<br>'); $('#repWhen').textContent = 'ended ' + new Date().toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'}); $('#repCard').hidden = false;
+  try { localStorage.setItem('hype_report', JSON.stringify({h: $('#repBody').innerHTML, w: $('#repWhen').textContent})); } catch (e) {}
+}
+$('#repClose').onclick = () => { $('#repCard').hidden = true; try { localStorage.removeItem('hype_report'); } catch (e) {} };
+$('#repCopy').onclick = () => { navigator.clipboard && navigator.clipboard.writeText('Show report ' + $('#repWhen').textContent + '\n' + $('#repBody').innerText).then(() => toast('Report copied')); };
+try { const r = JSON.parse(localStorage.getItem('hype_report') || 'null'); if (r) { $('#repBody').innerHTML = r.h; $('#repWhen').textContent = r.w; $('#repCard').hidden = false; } } catch (e) {}
+setInterval(repTick, 2000);
 // ---------- status ----------
 let since = null;
 function restRender() {    // Facebook / YouTube / … on and off here (moved from the panel's LIVE card, 19 Nov); add them in Settings
@@ -637,8 +675,18 @@ document.querySelectorAll('details.sec').forEach(d => { try { const v = localSto
 document.querySelector('#devRefresh').addEventListener('click', e => e.preventDefault(), true);   // (a button in a summary: never fold the section)
 
 /* screen share: your screen, a window or a Chrome tab as a TV source (like VDO.Ninja's screen share) – picture only, the sound goes through the Mixcast */
+// 30 Nov: Camera 2 and the screen share only show when used (a camera chosen / sharing) or opened with their + button
+const OPEN = {cam2: false, scr: false};
+function camUse() {
+  const s2 = !!$('#dCam2').value || OPEN.cam2, ss = !!SCR || OPEN.scr;
+  $('#col2').hidden = !s2; $('#colScr').hidden = !ss; $('#add2').hidden = s2; $('#addScr').hidden = ss;
+  const n = 1 + s2 + ss, box = $('#camsBox'); box.classList.toggle('n1', n === 1); box.classList.toggle('n2', n === 2); $('#camOnly').hidden = n === 3;
+}
+$('#add2').onclick = () => { OPEN.cam2 = true; camUse(); $('#dCam2').focus(); };
+$('#addScr').onclick = () => { OPEN.scr = true; camUse(); };
+setInterval(camUse, 1000);
 let SCR = null, SCRC = null;
-function stopScreen() { if (SCRC) { SCRC.close(); SCRC = null; } if (SCR) { SCR.getTracks().forEach(t => t.stop()); SCR = null; }
+function stopScreen() { OPEN.scr = false; setTimeout(camUse, 0); if (SCRC) { SCRC.close(); SCRC = null; } if (SCR) { SCR.getTracks().forEach(t => t.stop()); SCR = null; }
   $('#vScreen').srcObject = null; $('#phScreen').hidden = false; $('#scrBtn').textContent = 'Share screen'; $('#scrBtn').classList.remove('red'); }
 $('#scrBtn').onclick = async () => {
   if (SCR) return stopScreen();
