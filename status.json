@@ -1,17 +1,17 @@
 {
- "time": "2026-11-30T22:50:52",
+ "time": "2026-11-30T22:59:06",
  "result": "ok",
- "commit": "d40e11015d32b49af8266108499fdf6d09a67927",
- "subject": "Option 1 lab driver + meter",
+ "commit": "aa9728162d5d5a4181a233b2620893c97b17183d",
+ "subject": "Option 1 lab: soundtracks as float WAV (exact seek to the cue)",
  "log": [
-  "22:50:52 update e9a41452 \u2192 d40e1101 \u00b7 0 file(s): none (not server files)",
-  "22:50:52 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "22:59:06 update d40e1101 \u2192 aa972816 \u00b7 0 file(s): none (not server files)",
+  "22:59:06 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
-  "song": "Ozuna \u2013 Dile Que Tu Me Quieres",
+  "song": "Ryan Castro \u2013 BOTAPAFO",
   "listeners": 2,
   "obs": true,
-  "seg_age": 0.1,
+  "seg_age": 0.7,
   "problems": [],
   "ok": true
  },
