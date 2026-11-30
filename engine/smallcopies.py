@@ -3,8 +3,7 @@
 
 The panel's camera slots and the guest previews on the Broadcast page played every camera / guest at full quality
 (up to 1080p), so a laptop decoded 4-5 big live videos at once for small boxes. This makes a 640x360 picture-only copy of
-each camera / guest / screen while it is live ("cam1" -> "cam1_lo"), with the server's video chip (VA-API encode; the
-decode falls back to the processor for codecs the chip can't decode, at 360p that is light). On air and on TV nothing
+each camera / guest / screen while it is live ("cam1" -> "cam1_lo"), (processor decode, a small x264 encode). On air and on TV nothing
 changes: OBS keeps using the full streams. A copy stops when its source goes away."""
 import json, os, re, subprocess, time, urllib.request, signal, sys
 
@@ -15,10 +14,13 @@ backoff = {}      # path -> earliest next try
 
 def ffmpeg(path):
     cmd = ["nice", "-n", "10", "ffmpeg", "-hide_banner", "-loglevel", "error", "-nostdin",
-           "-vaapi_device", "/dev/dri/renderD128", "-hwaccel", "vaapi",
-           "-rtsp_transport", "tcp", "-fflags", "nobuffer", "-flags", "low_delay", "-i", f"rtsp://127.0.0.1:8554/{path}",
-           "-an", "-vf", "fps=25,scale=640:360:force_original_aspect_ratio=decrease,format=nv12,hwupload",
-           "-c:v", "h264_vaapi", "-bf", "0", "-g", "50", "-async_depth", "1", "-b:v", "500k", "-maxrate", "500k", "-bufsize", "500k",
+           # (30 Nov: no VA-API here – Chrome changes a camera's picture size while it adapts (270p -> 540p -> 720p), and at every
+           #  change the VA-API filter chain failed ("Function not implemented"): the copy restarted every few seconds, and every
+           #  restart asked the laptop for a fresh keyframe. Processor decode + a small x264 encode copes with size changes.)
+           "-rtsp_transport", "tcp", "-fflags", "nobuffer", "-flags", "low_delay", "-threads", "2", "-i", f"rtsp://127.0.0.1:8554/{path}",
+           "-an", "-vf", "fps=25,scale=640:360:force_original_aspect_ratio=decrease,pad=640:360:-1:-1,format=yuv420p",
+           "-c:v", "libx264", "-preset", "ultrafast", "-tune", "zerolatency", "-profile:v", "baseline", "-threads", "1",
+           "-g", "50", "-b:v", "500k", "-maxrate", "500k", "-bufsize", "500k",
            "-f", "rtsp", "-rtsp_transport", "tcp", f"rtsp://127.0.0.1:8554/{path}_lo"]
     return subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
 

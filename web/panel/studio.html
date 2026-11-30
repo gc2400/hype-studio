@@ -534,7 +534,7 @@ function renderSlots() {      // every source (studio cams, guests) has the same
 const LAST = {};
 let TOPH = [];
 async function health() {
-  const rows = []; TOPH = [];
+  const rows = [], th = [];
   for (const [n, c] of Object.entries(conns)) {
     const pc = c && c.pc; if (!pc) { rows.push([n, STATE[n] || '–']); continue; }
     let kbps = 0, pic = '', loss = '', rtt = '', lim = '';
@@ -548,8 +548,9 @@ async function health() {
       loss = sent ? (100 * lost / (sent + lost)).toFixed(1) + ' %' : ''; } catch (e) {}
     const lossN = parseFloat(loss) || 0, cst = pc.connectionState === 'connected' ? 'connected' : (STATE[n] || pc.connectionState);   // STATE is keyed by the connection's long name ('studio mix'), conns by the short one
     rows.push([n, cst, kbps ? (kbps >= 1000 ? (kbps / 1000).toFixed(1) + ' Mbps' : kbps + ' kbps') : '', pic + (lim ? ' <span class="warn">(' + lim + ' limits it)</span>' : ''), `<span class="${lossN > 2 ? 'badc' : lossN > 0.5 ? 'warn' : 'good'}">${loss}</span>`, rtt]);
-    TOPH.push({n, st: cst, kbps, pic, lim, lossN});
+    th.push({n, st: cst, kbps, pic, lim, lossN});
   }
+  TOPH = th;      // swapped in at once: topHealth() runs on its own timer and must never see a half-filled list
   $('#health').innerHTML = rows.length ? rows.map(r => `<tr><td><b>${esc(r[0])}</b></td><td class="${r[1] === 'connected' ? 'good' : 'warn'}">${esc(r[1])}</td><td class="mono">${r[2] || ''}</td><td>${r[3] || ''}</td><td>${r[4] || ''}</td><td class="mono">${r[5] || ''}</td></tr>`).join('') : '<tr><td colspan="6" class="muted">Connect the studio to see the connection.</td></tr>';
 }
 setInterval(health, 2000);
