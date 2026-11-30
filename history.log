@@ -621,3 +621,4 @@
 2026-11-30T14:31:25 ok 89ec345d pack6: 32-bit float WavPack (a soundtrack +19 dB over its song clipped in 16-bit FLAC)
 2026-11-30T15:44:58 ok 02a732d5 Pages: ?mtxtest=1 in the address makes that tab use the test stream server (/livetest/) – for testing the new MediaMTX version; everyone else unchanged
 2026-11-30T15:46:02 ok ce057923 nginx: temporary /livetest/ route to the test MediaMTX (new version) for ?mtxtest=1 pages
+2026-11-30T15:53:15 ok d467e424 Broadcast status row: 'below your setting' compared the HEIGHT (720) with the setting's WIDTH (1280) – now width with width
