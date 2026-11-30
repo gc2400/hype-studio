@@ -1,17 +1,17 @@
 {
- "time": "2026-11-30T13:15:45",
+ "time": "2026-11-30T13:16:49",
  "result": "ok",
- "commit": "8d5b6f5c13b042688e006b46094e330249e2afb1",
- "subject": "Guest page: Settings is a plain button right above Mute / Leave, the 'host brings you in' text is back; upright phones: compact so it fits one screen, Join stays visible at the bottom (also with the turn-sideways note), devices behind Settings during the call",
+ "commit": "ba8d1d3c97941c6c92fc03b04571fcaf40df717c",
+ "subject": "Panel preview: the decoding line is hidden by default; an i button in the preview's controls shows / hides it (remembered)",
  "log": [
-  "13:15:45 update 5993f0c4 \u2192 8d5b6f5c \u00b7 1 file(s): web/guest/index.html",
-  "13:15:45 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "13:16:49 update 8d5b6f5c \u2192 ba8d1d3c \u00b7 1 file(s): web/panel/index.html",
+  "13:16:49 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
-  "song": "Devi Dev x B'Jay \u2013 Lock You",
+  "song": "Spanker x KM x Cho x Jonna Fraser \u2013 LET ME LOVE U",
   "listeners": 7,
   "obs": true,
-  "seg_age": 1.7,
+  "seg_age": 1.0,
   "problems": [
    {
     "id": "av_buffer",
