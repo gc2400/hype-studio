@@ -1,17 +1,17 @@
 {
- "time": "2026-11-30T22:59:06",
+ "time": "2026-11-30T23:05:17",
  "result": "ok",
- "commit": "aa9728162d5d5a4181a233b2620893c97b17183d",
- "subject": "Option 1 lab: soundtracks as float WAV (exact seek to the cue)",
+ "commit": "bf0db6ef544d8fe63d08eb88fdd025d29a9f0ae1",
+ "subject": "opt1 lab driver: sqlite from the HTTP thread",
  "log": [
-  "22:59:06 update d40e1101 \u2192 aa972816 \u00b7 0 file(s): none (not server files)",
-  "22:59:06 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "23:05:17 update aa972816 \u2192 bf0db6ef \u00b7 0 file(s): none (not server files)",
+  "23:05:17 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
-  "song": "Ryan Castro \u2013 BOTAPAFO",
-  "listeners": 2,
+  "song": "Konshens \u2013 Badman",
+  "listeners": 3,
   "obs": true,
-  "seg_age": 0.7,
+  "seg_age": 1.9,
   "problems": [],
   "ok": true
  },
