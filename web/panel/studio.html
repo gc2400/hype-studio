@@ -115,7 +115,8 @@ details.sec>summary .btn{margin-left:auto}.secb{display:flex;flex-direction:colu
     <div class="step grow" id="airBox" hidden><span style="font-size:22px" id="airIcon">◌</span>
       <div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:900" id="airTitle"></div><div class="muted" id="airSub" style="font-size:12px"></div></div></div>
     <div class="statrow"><span class="lab">Status</span><span class="chip" id="stStudio">Studio: not connected</span><span class="chip" id="stOnAir">On air: automation</span><span class="chip" id="stRec">REC off</span><span class="chip" id="airDrops" hidden></span>
-      <span id="topHealth" class="tophealth" hidden></span></div>
+      <span id="topHealth" class="tophealth" hidden></span>
+      <button class="btn sm" id="repOpen" type="button" style="margin-left:auto">Show reports</button></div>
     <div class="setrow">
       <span class="row" style="gap:6px;align-items:center"><span class="lab">Music</span><span class="row" style="gap:6px" role="group" aria-label="Music routing"><button class="btn sm" id="rtSingle" title="Everything (both AUX, pads, media) on the Music output – the laptop jack stays free for a guest with mix-minus">Single studio mix</button><button class="btn sm" id="rtSplit" title="While LIVE: AUX 1 and AUX 2 are two decks, each on its own output of this laptop – you mix them on the Mixcast">Split</button></span><span class="row" id="rtPads" style="gap:6px;align-items:center" hidden><span class="muted" style="font-size:12px">pads + media with</span><button class="btn sm" data-pto="1">AUX 1</button><button class="btn sm" data-pto="2">AUX 2</button></span><span class="muted" id="rtNote" style="font-size:12px"></span></span>
       <span class="sep"></span>
@@ -126,8 +127,9 @@ details.sec>summary .btn{margin-left:auto}.secb{display:flex;flex-direction:colu
   <!-- 30 Nov: after END LIVE – what happened during the show, measured by this page (kept until the next show) -->
   <section class="card" id="repCard" hidden>
     <div class="row" style="gap:8px"><b style="font-size:15px">Show report</b><span class="muted" id="repWhen" style="font-size:12px"></span>
-      <span style="margin-left:auto" class="row"><button class="btn sm" id="repCopy" type="button">Copy</button><button class="btn sm" id="repClose" type="button">Close</button></span></div>
+      <span style="margin-left:auto" class="row"><button class="btn sm" id="repOld" type="button">Earlier shows</button><button class="btn sm" id="repCopy" type="button">Copy</button><button class="btn sm" id="repClose" type="button">Close</button></span></div>
     <div id="repBody" class="how"></div>
+    <div id="repList" class="how" hidden></div>
   </section>
 
   <!-- 2 · DURING THE SHOW: your cameras · your guests -->
@@ -506,7 +508,8 @@ function renderGuests(force) {
       const E = guestEls[s] = {};
       // 30 Nov: the voice alone from the guest's own stream; the picture here from the server's small copy (640x360)
       E.vconn = HypeRTC.keep(s + ' picture', async alive => { let r;
-        try { r = await HypeRTC.play(s + '_lo', {key: KEY, video: true, audio: false}); } catch (e) { r = await HypeRTC.play(s, {key: KEY, video: true, audio: false}); }
+        for (let i = 0; i < 3 && !r; i++) { try { r = await HypeRTC.play(s + '_lo', {key: KEY, video: true, audio: false}); } catch (e) { await new Promise(z => setTimeout(z, 2500)); } }      // (the small copy starts when someone watches: a few seconds)
+        if (!r) r = await HypeRTC.play(s, {key: KEY, video: true, audio: false});
         if (!alive()) return r; E.vstream = r.stream; showGuest(s, r.stream); return r; }, () => {});
       E.conn = HypeRTC.keep(s, async alive => { const r = await HypeRTC.play(s, {key: KEY, bufferMs: 150});      // voice: a smaller buffer than music = less delay into the show (lip sync) if (!alive()) return r;      // removed meanwhile: keep() closes it
         E.stream = r.stream;
@@ -611,7 +614,17 @@ function repShow(R) {
   Object.values(R.guests).forEach(g => li.push(`<b>Guest ${esc(g.name)}:</b> ${g.on ? Math.round(g.on * 2 / 60) + ' min connected' : 'did not join'}${g.worst >= 2 ? ` · <span class="warn">their internet lost up to ${g.worst}%</span>` : g.on ? ' · <span class="good">their internet was fine</span>' : ''}`));
   $('#repBody').innerHTML = li.join('<br>'); $('#repWhen').textContent = 'ended ' + new Date().toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'}); $('#repCard').hidden = false;
   try { localStorage.setItem('hype_report', JSON.stringify({h: $('#repBody').innerHTML, w: $('#repWhen').textContent})); } catch (e) {}
+  // kept on the server too (open it from any device; "Earlier shows" lists them)
+  const tmp = document.createElement('div'); const lines = li.map(h => { tmp.innerHTML = h; return tmp.textContent; });
+  post('live/report', {when: new Date().toLocaleString([], {weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}), lines}).catch(() => {});
 }
+async function repOld() {
+  const box = $('#repList'); if (!box.hidden) { box.hidden = true; return; }
+  let r = []; try { r = (await get('live_reports')).reports || []; } catch (e) {}
+  box.innerHTML = r.length ? r.slice(0, 15).map(x => `<details style="margin-top:6px"><summary style="cursor:pointer"><b>${esc(x.when)}</b> · ${esc((x.lines[0] || '').replace(/^Show: /, ''))}</summary><div style="padding:4px 0 4px 14px">${x.lines.map(esc).join('<br>')}</div></details>`).join('') : '<span class="muted">No earlier show reports yet.</span>';
+  box.hidden = false; $('#repCard').hidden = false;
+}
+$('#repOld').onclick = repOld; $('#repOpen').onclick = () => { $('#repList').hidden = true; if ($('#repBody').innerHTML === '') $('#repWhen').textContent = ''; repOld(); };
 $('#repClose').onclick = () => { $('#repCard').hidden = true; try { localStorage.removeItem('hype_report'); } catch (e) {} };
 $('#repCopy').onclick = () => { navigator.clipboard && navigator.clipboard.writeText('Show report ' + $('#repWhen').textContent + '\n' + $('#repBody').innerText).then(() => toast('Report copied')); };
 try { const r = JSON.parse(localStorage.getItem('hype_report') || 'null'); if (r) { $('#repBody').innerHTML = r.h; $('#repWhen').textContent = r.w; $('#repCard').hidden = false; } } catch (e) {}
