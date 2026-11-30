@@ -1,26 +1,20 @@
 {
- "time": "2026-11-30T12:30:49",
+ "time": "2026-11-30T12:42:50",
  "result": "ok",
- "commit": "afb3640132db2460a6926fce8c4e4264f1885498",
- "subject": "Broadcast page top, like the concept: one bar with steps 1-2 and GO LIVE; while LIVE a red ON AIR bar (station, recording, show time, END LIVE); one STATUS row with the connection and every camera's real quality (+ Disconnect); Music / Restream as a small settings row; the on-air box only appears when the studio signal is lost",
+ "commit": "bab7845590ca076df1cf82458e43b4f825e925fe",
+ "subject": "Small copies: processor decode + x264 (the VA-API chain failed at every picture-size change of a live camera and restarted every few seconds, each restart asking the laptop for a keyframe); Broadcast top row no longer races with the stats poll",
  "log": [
-  "12:30:49 update 549b2c73 \u2192 afb36401 \u00b7 1 file(s): web/panel/studio.html",
-  "12:30:49 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "12:42:05 update afb36401 \u2192 bab78455 \u00b7 2 file(s): engine/smallcopies.py, web/panel/studio.html",
+  "12:42:05 restart hype-small",
+  "12:42:50 installed OK \u00b7 restarted: hype-small"
  ],
  "guard": {
-  "song": "Maisak x Jay Wheeler \u2013 Casi Algo",
-  "listeners": 7,
+  "song": "Jeon x Ir Sais \u2013 Chukuru",
+  "listeners": 6,
   "obs": true,
-  "seg_age": 1.5,
-  "problems": [
-   {
-    "id": "av_buffer",
-    "text": "TV sound behind the picture (OBS audio buffering)",
-    "since": 1796037748.9978187,
-    "level": "bad"
-   }
-  ],
-  "ok": false
+  "seg_age": 0.3,
+  "problems": [],
+  "ok": true
  },
  "services": {
   "hype-radio": "active",

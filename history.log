@@ -604,3 +604,4 @@
 2026-11-30T12:22:33 ok d5cc0f0e Small preview copies capped at 25 fps (cameras/guests sending 30 fps decode 1/6 fewer frames on the laptop)
 2026-11-30T12:27:43 ok 549b2c73 Broadcast page top row: take the state from the connection itself (STATE is keyed by the long names, so every chip said 'not connected')
 2026-11-30T12:30:49 ok afb36401 Broadcast page top, like the concept: one bar with steps 1-2 and GO LIVE; while LIVE a red ON AIR bar (station, recording, show time, END LIVE); one STATUS row with the connection and every camera's real quality (+ Disconnect); Music / Restream as a small settings row; the on-air box only appears when the studio signal is lost
+2026-11-30T12:42:50 ok bab78455 Small copies: processor decode + x264 (the VA-API chain failed at every picture-size change of a live camera and restarted every few seconds, each restart asking the laptop for a keyframe); Broadcast top row no longer races with the stats poll
