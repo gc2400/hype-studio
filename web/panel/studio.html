@@ -101,7 +101,7 @@ details.sec>summary .btn{margin-left:auto}.secb{display:flex;flex-direction:colu
     <div class="tbar" id="tBar">
       <div class="tsteps" id="tSteps">
         <div class="tstep" id="s1"><span class="sn" id="s1n">1</span><div class="sb"><b id="s1t">Connect the studio</b><span class="muted">cameras + Mixcast to the server</span></div>
-          <button class="btn yellow" id="connect">Connect studio</button></div>
+          <button class="btn yellow" id="connect">Connect studio</button><button class="btn red" id="disconnect" hidden>Disconnect</button></div>
         <div class="tstep" id="tgStep" hidden><span class="sn">2</span><div class="sb"><b>Live on</b><span class="muted">TV + cameras follow</span></div>
           <span class="row" id="tgBtns" style="gap:6px" role="group" aria-label="Which station you go live on"></span>
           <span class="row" id="tjBox" style="gap:6px;align-items:center" hidden><span class="muted" style="font-size:12px" title="These stations play Hype Radio's live show too (their own music waits). Chosen per show: after END LIVE they go back to their own programme by themselves.">+ also on</span><span class="row" id="tjBtns" style="gap:6px" role="group" aria-label="Stations that join Hype Radio's live show"></span></span></div>
@@ -114,8 +114,7 @@ details.sec>summary .btn{margin-left:auto}.secb{display:flex;flex-direction:colu
     <div class="step grow" id="airBox" hidden><span style="font-size:22px" id="airIcon">◌</span>
       <div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:900" id="airTitle"></div><div class="muted" id="airSub" style="font-size:12px"></div></div></div>
     <div class="statrow"><span class="lab">Status</span><span class="chip" id="stStudio">Studio: not connected</span><span class="chip" id="stOnAir">On air: automation</span><span class="chip" id="stRec">REC off</span><span class="chip" id="airDrops" hidden></span>
-      <span id="topHealth" class="tophealth" hidden></span>
-      <button class="btn red sm" id="disconnect" hidden style="margin-left:auto">Disconnect</button></div>
+      <span id="topHealth" class="tophealth" hidden></span></div>
     <div class="setrow">
       <span class="row" style="gap:6px;align-items:center"><span class="lab">Music</span><span class="row" style="gap:6px" role="group" aria-label="Music routing"><button class="btn sm" id="rtSingle" title="Everything (both AUX, pads, media) on the Music output – the laptop jack stays free for a guest with mix-minus">Single studio mix</button><button class="btn sm" id="rtSplit" title="While LIVE: AUX 1 and AUX 2 are two decks, each on its own output of this laptop – you mix them on the Mixcast">Split</button></span><span class="row" id="rtPads" style="gap:6px;align-items:center" hidden><span class="muted" style="font-size:12px">pads + media with</span><button class="btn sm" data-pto="1">AUX 1</button><button class="btn sm" data-pto="2">AUX 2</button></span><span class="muted" id="rtNote" style="font-size:12px"></span></span>
       <span class="sep"></span>
