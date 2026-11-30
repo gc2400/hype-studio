@@ -282,10 +282,11 @@ setInterval(async () => {
       const enc = r.encoderImplementation ? ` · encoder: ${hw ? '<span class="ok">video chip</span>' : '<span class="bad">processor (software)</span>'}` : '';
       // the top STATUS row shows the same numbers and the same verdict as this line (30 Nov: two lines disagreed)
       HEALTH[n].top = {pic: `${r.frameWidth || '?'}×${r.frameHeight || '?'} · ${fps} fps`, kbps: Math.round(kbps),
+        sw: !!r.encoderImplementation && !hw,
         why: why === 'cpu' ? 'laptop busy – lower quality' : bwLong ? 'network – lower quality' : fps && fps < want - 4 ? 'camera only ' + fps + ' fps' : ''};
       lines.push(`<b>${label}</b> ${r.frameHeight || '?'}p · ${fps} fps · ${(kbps / 1000).toFixed(1)} Mbps${enc} · ${msg}`); });
   }
-  box.hidden = !lines.length; box.innerHTML = lines.join('<br>');
+  box.hidden = true;      // 30 Nov: shown only in the STATUS row at the top now (not twice)
   // guests: how much of their voice had to be filled in here (lost / late packets = stutter you hear)
   for (const [s, E] of Object.entries(guestEls)) { const pc = E.conn && E.conn.pc; if (!pc) continue;
     let st; try { st = await pc.getStats(); } catch (e) { continue; }
@@ -566,7 +567,7 @@ function topHealth() {
   const want = ($('#qRes') && $('#qRes').value || '').split('x').map(Number);
   const h = TOPH.filter(x => TOPN[x.n] || /^cam|screen/.test(x.n)).map(x => {
     const name = TOPN[x.n] || x.n, up = x.st === 'connected';
-    const ht = HEALTH[x.n] && HEALTH[x.n].top; if (ht && up) { x.pic = ht.pic; x.kbps = ht.kbps; x.lim = ''; x.camWhy = ht.why; }
+    const ht = HEALTH[x.n] && HEALTH[x.n].top; if (ht && up) { x.pic = ht.pic + (ht.sw ? ' · software encoder' : ''); x.kbps = ht.kbps; x.lim = ''; x.camWhy = ht.why; }
     if (!up) return `<span class="bad">${esc(name)}: ${esc(x.st || 'not connected')}</span>`;
     const w = parseInt(x.pic) || 0, low = /^cam/.test(x.n) && want[0] && w && w < want[0] * 0.9;
     const bits = [x.pic.replace(/<[^>]+>/g, ''), x.kbps ? (x.kbps >= 1000 ? (x.kbps / 1000).toFixed(1) + ' Mbps' : x.kbps + ' kbps') : ''].filter(Boolean).join(' · ');
