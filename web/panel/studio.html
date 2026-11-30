@@ -280,6 +280,9 @@ setInterval(async () => {
       // core is enough for "too busy" even when Task Manager shows the laptop at 30 %)
       const hw = r.powerEfficientEncoder === true || /MediaFoundation|Accelerat|VAAPI|Hardware/i.test(r.encoderImplementation || '');
       const enc = r.encoderImplementation ? ` · encoder: ${hw ? '<span class="ok">video chip</span>' : '<span class="bad">processor (software)</span>'}` : '';
+      // the top STATUS row shows the same numbers and the same verdict as this line (30 Nov: two lines disagreed)
+      HEALTH[n].top = {pic: `${r.frameWidth || '?'}×${r.frameHeight || '?'} · ${fps} fps`, kbps: Math.round(kbps),
+        why: why === 'cpu' ? 'laptop busy – lower quality' : bwLong ? 'network – lower quality' : fps && fps < want - 4 ? 'camera only ' + fps + ' fps' : ''};
       lines.push(`<b>${label}</b> ${r.frameHeight || '?'}p · ${fps} fps · ${(kbps / 1000).toFixed(1)} Mbps${enc} · ${msg}`); });
   }
   box.hidden = !lines.length; box.innerHTML = lines.join('<br>');
@@ -345,7 +348,7 @@ async function connect() {
 }
 function music2Start() { const mb = audEl('mb'); LIVE_.mb = mb; {
       conns.music2 = HypeRTC.keep('aux 2', async alive => { const r = await HypeRTC.play('return2', {key: KEY, bufferMs: 200}); if (!alive()) return r; await musicAttach(mb, r.stream, '#dMusic2', 'AUX 2'); meterTo(r.stream, 'mMusic2'); return r; }, setState); } }
-function camStart(n, cs) { LIVE_[n] = cs; conns[n] = HypeRTC.keep(n, () => HypeRTC.publish(n, LIVE_[n], {key: KEY, videoKbps: Q().v}), setState); }
+function camStart(n, cs) { LIVE_[n] = cs; conns[n] = HypeRTC.keep(n, () => HypeRTC.publish(n, LIVE_[n], {key: KEY, videoKbps: Q().v, floor: true}), setState); }
 
 // ---------- change things while connected / LIVE, without Disconnect (27 Nov, first live show) ----------
 // A new microphone or camera goes onto the running connection with replaceTrack (no new handshake, the stream on the
@@ -563,12 +566,13 @@ function topHealth() {
   const want = ($('#qRes') && $('#qRes').value || '').split('x').map(Number);
   const h = TOPH.filter(x => TOPN[x.n] || /^cam|screen/.test(x.n)).map(x => {
     const name = TOPN[x.n] || x.n, up = x.st === 'connected';
+    const ht = HEALTH[x.n] && HEALTH[x.n].top; if (ht && up) { x.pic = ht.pic; x.kbps = ht.kbps; x.lim = ''; x.camWhy = ht.why; }
     if (!up) return `<span class="bad">${esc(name)}: ${esc(x.st || 'not connected')}</span>`;
     const w = parseInt(x.pic) || 0, low = /^cam/.test(x.n) && want[0] && w && w < want[0] * 0.9;
     const bits = [x.pic.replace(/<[^>]+>/g, ''), x.kbps ? (x.kbps >= 1000 ? (x.kbps / 1000).toFixed(1) + ' Mbps' : x.kbps + ' kbps') : ''].filter(Boolean).join(' · ');
     if (!TOPS[x.n]) TOPS[x.n] = Date.now();
     if (x.lim === 'bandwidth' && Date.now() - TOPS[x.n] < 30000) x.lim = '';      // Chrome builds up the picture in the first 30 s
-    const why = x.lossN > 2 ? x.lossN.toFixed(1) + '% lost' : x.lim ? (x.lim === 'cpu' ? 'laptop busy' : x.lim === 'bandwidth' ? 'network' : x.lim) + ' – lower quality' : low ? 'below your setting' : '';
+    const why = x.lossN > 2 ? x.lossN.toFixed(1) + '% lost' : x.camWhy ? x.camWhy : x.lim ? (x.lim === 'cpu' ? 'laptop busy' : x.lim === 'bandwidth' ? 'network' : x.lim) + ' – lower quality' : low ? 'below your setting' : '';
     const cls = x.lossN > 2 ? 'bad' : (why ? 'warn' : 'ok');
     return `<span class="${cls}">${why ? '⚠ ' : '✓ '}${esc(name)}${bits ? ' · ' + esc(bits) : ''}${why ? ' · ' + esc(why) : ''}</span>`; }).join('');
   el.hidden = !h; if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; }
@@ -644,7 +648,7 @@ $('#scrBtn').onclick = async () => {
   const hint = $('#scrHint').value;
   $('#vScreen').srcObject = SCR; $('#phScreen').hidden = true; $('#scrBtn').textContent = 'Stop sharing'; $('#scrBtn').classList.add('red');
   SCR.getVideoTracks()[0].onended = stopScreen;                        // "Stop sharing" in the browser bar
-  SCRC = HypeRTC.keep('screen', () => HypeRTC.publish('screen', SCR, {key: KEY, videoKbps: Q().v, hint}), setState);     // the same ceiling as a camera; WebRTC goes lower by itself when the line is busy
+  SCRC = HypeRTC.keep('screen', () => HypeRTC.publish('screen', SCR, {key: KEY, videoKbps: Q().v, hint, floor: true}), setState);     // the same ceiling as a camera; WebRTC goes lower by itself when the line is busy
   const free = Object.entries((L && L.cams) || {}).find(([c, src]) => src === 'screen');
   toast(free ? 'Sharing – on TV in ' + free[0] : 'Sharing – choose a SLOT to put it on TV');
 };

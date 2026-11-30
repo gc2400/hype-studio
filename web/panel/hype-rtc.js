@@ -15,6 +15,12 @@ const HypeRTC = (() => {
       return `a=fmtp:${pt} ${rest};${st ? 'stereo=1;sprop-stereo=1;' : ''}maxaveragebitrate=${kbps * 1000};maxplaybackrate=48000`; });
   }
   const stereo = (sdp, kbps) => opusSdp(sdp, kbps, true);
+  function videoRate(sdp, kbps) {     // x-google start / min / max bitrate on every video codec line of the answer
+    const pts = []; let inV = false;
+    sdp.split('\r\n').forEach(l => { if (l.startsWith('m=')) inV = l.startsWith('m=video'); const m = inV && l.match(/^a=rtpmap:(\d+) (H264|VP8|VP9|AV1)\//i); if (m) pts.push(m[1]); });
+    const add = `x-google-start-bitrate=${kbps};x-google-min-bitrate=${Math.round(kbps * 0.6)};x-google-max-bitrate=${kbps}`;
+    return sdp.split('\r\n').map(l => { const m = l.match(/^a=fmtp:(\d+) /); return m && pts.includes(m[1]) && !/x-google-/.test(l) ? l + ';' + add : l; }).join('\r\n');
+  }
   function preferH264(tr) {
     try {
       const caps = RTCRtpSender.getCapabilities('video'); if (!caps || !tr.setCodecPreferences) return;
@@ -39,7 +45,12 @@ const HypeRTC = (() => {
       const st = o.stereo !== false;
       if (o.audioKbps) offer.sdp = opusSdp(offer.sdp, o.audioKbps, st);
       await pc.setLocalDescription(offer);
-      await exchange(`/live/${path}/whip`, pc, o.audioKbps ? (a => opusSdp(a, o.audioKbps, st)) : null, o.key);
+      // 30 Nov: the server (MediaMTX) sends Chrome no bandwidth feedback (no transport-cc / REMB), so Chrome's estimate creeps up
+      // slowly and stays stuck around 1-2 Mbps ("network – lower quality") on a 180 Mbps line with 0 % loss. The answer tells
+      // Chrome where to start and the floor (60 % of the chosen camera bitrate); a real loss still shows on the page.
+      // Only the studio's own cameras / screen (o.floor): guests on weak lines must still be able to go low.
+      const vk = o.floor ? o.videoKbps : 0, fix = a => { if (o.audioKbps) a = opusSdp(a, o.audioKbps, st); if (vk) a = videoRate(a, vk); return a; };
+      await exchange(`/live/${path}/whip`, pc, (o.audioKbps || vk) ? fix : null, o.key);
     } catch (e) { try { pc.close(); } catch (_) {} throw e; }
     // video adapts to the connection: on a weak line the browser lowers the resolution first and keeps the motion smooth
     pc.getSenders().forEach(s => { if (s.track && s.track.kind === 'video') { const p = s.getParameters(); p.encodings = p.encodings && p.encodings.length ? p.encodings : [{}];
