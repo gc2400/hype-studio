@@ -382,6 +382,7 @@ DECKS_FILE = SP("/var/lib/hype/decks.json")
 # Preloading the next clip (paused on its keyframe). 19 Nov: with the picture-only TV copies OBS 32 played a clip on while it
 # said PAUSED when we paused BEFORE seeking -> now seek, then pause, then check it stands still (else no preload).
 PRELOAD = True
+PAIR_PRELOAD = True      # 30 Nov: paired videos (own sound) are preloaded too – no seek with the sound on (OBS sound delay)
 def annotate_deck(it):
     """A song for a LIVE deck: START → END, no automatic mix (you mix on the Mixcast), the same loudness as on air."""
     cs = it.get("cue_start") or 0.0; dur = it.get("duration") or it.get("cue_end") or 0; ce = it.get("cue_end") or dur
@@ -848,12 +849,15 @@ class TV:
             elif self.cur in ("Clip A", "Clip B"): cl.set_input_mute(self.cur, False)   # back to the video: its sound again (it was muted while away)
             self.split = split; self._live_r = live; self._ext_r = ext
         except Exception as e: log.warning("TV audio: %s", e); self.cl = None
-    def preload(self, clip_file, cue_start, kf):
+    def preload(self, clip_file, cue_start, kf, pair=False):
         """The next song's clip waits in the free player, paused at the keyframe where it will start (≥ 0.3 s after its
         cue point), so at the song's start it only needs PLAY – no seek at that moment. Test bench 5 Nov: a seek at the
         moment started the picture 166 ms differently from song to song, PLAY of a preloaded clip only 38 ms."""
         if not kf: return
-        k = next((x for x in kf if x >= (cue_start or 0) + 0.3), None)
+        if pair:        # a paired clip (its own sound) starts AT the song's start: the keyframe on / just before its cue point
+            k = max([x for x in kf if x <= (cue_start or 0) + 0.05] or [kf[0]])
+            if abs(k - (cue_start or 0)) > 1.0: return
+        else: k = next((x for x in kf if x >= (cue_start or 0) + 0.3), None)
         if k is None or k - (cue_start or 0) > 3: return
         time.sleep(max(0.0, 2.0 - (time.time() - getattr(self, "t_show", 0))))   # the free player is hidden ~1.3 s after a switch
         with self.olock:
@@ -936,7 +940,7 @@ class TV:
                 nxt = "Clip A" if self.cur == "Clip B" else "Clip B"; old = self.cur
                 # preloaded (preload(): this clip waits paused at its keyframe in this player): only PLAY at the moment
                 pre = getattr(self, "pre", None); self.pre = None; self.pre_last = pre
-                use_pre = bool(not sound and pre and pre["file"] == clip_file and pre["name"] == nxt)
+                use_pre = bool((not sound or PAIR_PRELOAD) and pre and pre["file"] == clip_file and pre["name"] == nxt)
                 if use_pre:      # it must still wait paused on its spot – else the normal start (a moved / ended clip = wrong or black picture)
                     try:
                         stp = cl.get_media_input_status(nxt)
@@ -945,8 +949,10 @@ class TV:
                     except Exception: use_pre = False
                 lag_ = tv_lag(); live_ = bool(getattr(self, "live", False))
                 lag_s = 0.0 if (sound and not live_) else lag_      # a paired clip's own sound (not LIVE) needs no wait
-                if use_pre:
-                    when = (pre["k"] - (cue_start or 0)) + lag_ - (time.time() - t0)   # the radio reaches the keyframe in OBS then
+                if use_pre and sound and not live_:
+                    when = 0.0        # a paired clip with its own sound: PLAY now (it waits on / just before its cue point, < 1 s)
+                elif use_pre:
+                    when = (pre["k"] - (cue_start or 0)) + lag_s - (time.time() - t0)   # the radio reaches the keyframe in OBS then
                     if when < -0.05: use_pre = False; log.info("preloaded clip too late – started the normal way")
                 if not use_pre:
                   cl.set_input_settings(nxt, {"local_file": clip_file, "looping": False, "restart_on_activate": False,
@@ -1685,6 +1691,13 @@ class Engine:
                 cf, kf_ = tv_file(c, it["path"]), keyframes(c, it["path"])
                 threading.Thread(target=self.tv.preload, args=(cf, it.get("cue_start") or 0, kf_), daemon=True).start()
             except Exception as e: log.warning("preload: %s", e)
+        elif it.get("mode") == "pair" and it.get("clip_path") and PRELOAD and PAIR_PRELOAD and not TVF["ch"]:
+            # 30 Nov: a paired video (its own sound) waits paused at its spot too, so at the song's start OBS only gets PLAY –
+            # no seek while its sound is on (those seeks made OBS add sound delay, up to 960 ms in a day)
+            try:
+                src_, cs_, _s, _g = pair_clip(c, it["clip_path"]); kf_ = keyframes(c, it["clip_path"])
+                threading.Thread(target=self.tv.preload, args=(src_, cs_, kf_, True), daemon=True).start()
+            except Exception as e: log.warning("preload (paired): %s", e)
         if it.get("event"):    # a fixed-time item never goes out twice (a copy of the same event + file left in Up next goes)
             ev_ = tuple(it["event"]); n_ = len(self.plan)
             self.plan = [p_ for p_ in self.plan if not (p_.get("event") and tuple(p_["event"]) == ev_ and p_.get("path") == it.get("path"))]
