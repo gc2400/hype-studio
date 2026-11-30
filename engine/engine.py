@@ -4248,6 +4248,9 @@ class H(BaseHTTPRequestHandler):
                         if it["path"].startswith(VOICE_PFX): it["voice"] = True; it["played"] = played.get(it["path"])
                 return self.send(200, b)
             if p == "/live": return self.send(200, E.live.status())
+            if p == "/live_reports":
+                try: return self.send(200, {"reports": json.load(open(REPORTS))})
+                except Exception: return self.send(200, {"reports": []})
             if p == "/guest_info":      # public (guest page): who am I, which other guests are on
                 slot, info = E.live.guest_by_token((qs.get("t") or [""])[0])
                 if not slot: return self.send(404, {"error": "This guest link is not valid (any more). Ask Hype Radio for a new one."})
@@ -4348,6 +4351,12 @@ class H(BaseHTTPRequestHandler):
                     if not L.live and not L.status().get("studio_online"):    # never on air without the studio: that would be silence / the automation
                         return self.send(409, dict(L.status(), error="The studio is not connected – open Broadcast and connect the studio first"))
                     L.set_live(True)
+                elif a == "report":     # 30 Nov: the Broadcast page's show report after END LIVE – kept on the server (last 60)
+                    rep = {"t": time.time(), "when": str(d.get("when") or "")[:40], "lines": [str(x)[:400] for x in (d.get("lines") or [])][:30]}
+                    try: allr = json.load(open(REPORTS))
+                    except Exception: allr = []
+                    allr = ([rep] + allr)[:60]; tmp = REPORTS + ".tmp"; json.dump(allr, open(tmp, "w")); os.replace(tmp, REPORTS)
+                    return self.send(200, {"ok": True})
                 elif a == "target": L.set_target(d.get("target") or None)     # Broadcast → which station you go LIVE on
                 elif a == "off":
                     L.set_live(False)
@@ -5359,6 +5368,7 @@ def nowplaying_api():
                      "tv_station": None if CH else TVF.get("ch"), "live_station": None if CH else (E.live.target() if E.live.live else None)}}
 
 GUARD_CONF = "/var/lib/hype/guard_conf.json"
+REPORTS = "/var/lib/hype/show_reports.json"      # the Broadcast page's show reports (30 Nov)
 def rights_report(qs, as_csv):
     """Reports → Rights: every song that went on air between two dates (music only, no jingles / ads) as a playlist for the
     music rights organisations (BumaStemra / Sena), and a check of the usual webradio rule: max 4 songs by the same artist
