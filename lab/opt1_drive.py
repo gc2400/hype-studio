@@ -71,6 +71,23 @@ def listen(name, sink):
             z = 0
 for nm, sk in (("RADIO", "lab_fx"), ("TV", "lab_cur")): threading.Thread(target=listen, args=(nm, sk), daemon=True).start()
 time.sleep(3); push_next(); push_next()
+# (Liquidsoap's /track post did not arrive in the lab – poll what is on air instead)
+def poll():
+    last = None
+    while True:
+        try:
+            r = telnet("request.on_air").split()
+            rid = next((x for x in r if x.isdigit()), None)
+            if rid and rid != last:
+                md = telnet("request.metadata %s" % rid)
+                hp = next((l.split("=", 1)[1].strip().strip('"') for l in md.splitlines() if l.startswith("hype_path=")), None)
+                if hp and hp in state["plays"]:
+                    last = rid; state["now"] = (hp, time.time()); state["starts"] = state.get("starts", 0) + 1
+                    qn = telnet("q.queue").split(); 
+                    if len([x for x in qn if x.isdigit()]) < 2: push_next()
+        except Exception as e: log("poll err %s" % e)
+        time.sleep(0.5)
+threading.Thread(target=poll, daemon=True).start()
 while True:
     time.sleep(45)
     try:
