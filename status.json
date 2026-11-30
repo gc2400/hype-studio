@@ -1,19 +1,26 @@
 {
- "time": "2026-11-30T14:31:25",
+ "time": "2026-11-30T15:44:58",
  "result": "ok",
- "commit": "89ec345df2ff281101dd21e38da2ee920409ee30",
- "subject": "pack6: 32-bit float WavPack (a soundtrack +19 dB over its song clipped in 16-bit FLAC)",
+ "commit": "02a732d5d2270a35588135d0fad61226fa4c982c",
+ "subject": "Pages: ?mtxtest=1 in the address makes that tab use the test stream server (/livetest/) \u2013 for testing the new MediaMTX version; everyone else unchanged",
  "log": [
-  "14:31:25 update 0f94f3c7 \u2192 89ec345d \u00b7 0 file(s): none (not server files)",
-  "14:31:25 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "15:44:58 update 89ec345d \u2192 02a732d5 \u00b7 2 file(s): web/guest/hype-rtc.js, web/panel/hype-rtc.js",
+  "15:44:58 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
-  "song": "Boechi \u2013 Lipstick",
-  "listeners": 2,
+  "song": "Frsh x KM \u2013 Bare Minimum (Starboy)",
+  "listeners": 5,
   "obs": true,
-  "seg_age": 1.6,
-  "problems": [],
-  "ok": true
+  "seg_age": 1.4,
+  "problems": [
+   {
+    "id": "av_buffer",
+    "text": "TV sound behind the picture (OBS audio buffering)",
+    "since": 1796046293.6978424,
+    "level": "bad"
+   }
+  ],
+  "ok": false
  },
  "services": {
   "hype-radio": "active",
