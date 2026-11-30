@@ -1,20 +1,18 @@
 {
- "time": "2026-11-29T21:48:36",
+ "time": "2026-11-30T12:18:41",
  "result": "ok",
- "commit": "3c0b05059aec11342b057c2ed4517b8af77af84e",
- "subject": "TV sound line back to the plain 0.2 s buffer: the adaptive cushion gave crackles on TV (Gianno, 29 Nov 21:45)",
+ "commit": "3e52d3943285f4bcdf221e166a7f4ecb9afc321d",
+ "subject": "Small 360p copies of cameras / guests / screen for previews (hype-small: VA-API, picture only, cam1 -> cam1_lo); panel slots and Broadcast-page guest pictures play them (guest voice stays on its own stream), fallback to the full stream; Broadcast page: the connection's key facts at the top (per camera what it really sends, what limits it, loss); header fits one row on 900-1320 px wide windows",
  "log": [
-  "21:47:03 update c4f3a7ff \u2192 3c0b0505 \u00b7 2 file(s): engine/chan.py, radio/radio.liq",
-  "21:47:51 lab: PASS (6/6 good readings)",
-  "21:47:51 restart hype-channels",
-  "21:47:51 restart hype-radio",
-  "21:48:36 installed OK \u00b7 restarted: hype-channels, hype-radio"
+  "12:17:53 update 3c0b0505 \u2192 3e52d394 \u00b7 5 file(s): engine/smallcopies.py, system/hype-small.service, web/panel/header.js, web/panel/index.html, web/panel/studio.html",
+  "12:17:56 restart hype-small",
+  "12:18:41 installed OK \u00b7 restarted: hype-small"
  ],
  "guard": {
-  "song": "Tion Wayne \u2013 Old Dilemma",
-  "listeners": 2,
+  "song": "French Montana x Max B x Jamie Foxx \u2013 All I need is Somebody",
+  "listeners": 6,
   "obs": true,
-  "seg_age": 0.9,
+  "seg_age": 1.7,
   "problems": [],
   "ok": true
  },
