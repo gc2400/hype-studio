@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Option 1 (30 Nov, v3 – two players in lockstep): per paired song the video's own soundtrack as a STEREO file on the song's
+"""Option 1 (30 Nov, v4: plain float WAV – exact seeking to the cue; WavPack in Matroska started up to ~0.17 s off; v3 – two players in lockstep): per paired song the video's own soundtrack as a STEREO file on the song's
 own timeline (same length as the song file, lined up to the sample), for the radio's TV player. The radio player keeps
 playing the song file itself. (The 6-channel idea of v1/v2 could not work: Liquidsoap cannot decode normal stereo songs in a
 6-channel chain.)"""
@@ -27,8 +27,8 @@ def build(c, song, scue, slufs, clip, only=None):
     off = float(setting(c, "tv_clip_offset", 3.0))
     gain = ((slufs or -14.0) - (clufs if clufs is not None else -14.0)) + off               # = what the TV adds today, minus the song's own gain
     sh = (ccue or 0) - (scue or 0)
-    key = hashlib.sha1(song.encode()).hexdigest()[:16]; out = os.path.join(OUT, key + ".mka"); meta = os.path.join(OUT, key + ".json")
-    want = {"v": 3, "song": song, "clip": clip, "src": src, "scue": scue or 0, "ccue": ccue or 0, "gain": round(gain, 2),
+    key = hashlib.sha1(song.encode()).hexdigest()[:16]; out = os.path.join(OUT, key + ".wav"); meta = os.path.join(OUT, key + ".json")
+    want = {"v": 4, "song": song, "clip": clip, "src": src, "scue": scue or 0, "ccue": ccue or 0, "gain": round(gain, 2),
             "smtime": os.path.getmtime(sf), "cmtime": os.path.getmtime(src)}
     try: have = json.load(open(meta))
     except Exception: have = None
@@ -36,9 +36,9 @@ def build(c, song, scue, slufs, clip, only=None):
     D = dur(sf)
     b = ("[1:a]aresample=48000,atrim=start=%.3f,asetpts=PTS-STARTPTS" % sh) if sh >= 0 else ("[1:a]aresample=48000,adelay=%d:all=1" % round(-sh * 1000))
     fc = "%s,aformat=channel_layouts=stereo,volume=%.2fdB,apad=whole_dur=%.3f,atrim=end=%.3f[o]" % (b, gain, D, D)
-    tmp = out + ".tmp.mka"
+    tmp = out + ".tmp.wav"
     p = subprocess.run(["nice", "-n", "19", "ffmpeg", "-nostdin", "-v", "error", "-y", "-threads", "1", "-i", sf, "-i", src, "-filter_complex", fc,
-                        "-map", "[o]", "-map_metadata", "0", "-c:a", "wavpack", "-sample_fmt", "fltp", tmp], capture_output=True, text=True, timeout=1800)
+                        "-map", "[o]", "-map_metadata", "0", "-c:a", "pcm_f32le", tmp], capture_output=True, text=True, timeout=1800)
     if p.returncode != 0: return "ffmpeg: " + (p.stderr.strip().splitlines() or ["?"])[-1][:200]
     os.replace(tmp, out); json.dump(want, open(meta, "w"))
     return "made (%.1f MB, soundtrack %+.1f dB, shift %+.2f s)" % (os.path.getsize(out) / 1e6, gain, sh)

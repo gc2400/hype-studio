@@ -13,7 +13,7 @@ def item(path):
     r = c.execute("SELECT path, artist, title, COALESCE(cue_start,0), cue_mix, cue_end, duration, lufs FROM items WHERE path=?", (path,)).fetchone()
     return dict(zip(["path", "artist", "title", "cs", "cm", "ce", "dur", "lufs"], r))
 paired = [r[0] for r in c.execute("SELECT path FROM items WHERE mode='pair' AND problem IS NULL ORDER BY random()").fetchall()]
-paired = [p for p in paired if os.path.exists("/srv/hype-data/pairtv/%s.mka" % hashlib.sha1(p.encode()).hexdigest()[:16])]
+paired = [p for p in paired if os.path.exists("/srv/hype-data/pairtv/%s.wav" % hashlib.sha1(p.encode()).hexdigest()[:16])]
 normal = [r[0] for r in c.execute("SELECT path FROM items WHERE section='music' AND mode='clip' AND problem IS NULL AND lufs IS NOT NULL ORDER BY random() LIMIT 60").fetchall()]
 log("start: %d paired songs with a soundtrack file, %d normal songs" % (len(paired), len(normal)))
 def ann(it, f):
@@ -34,7 +34,7 @@ def push_next():
     state["n"] += 1
     p = paired[state["n"] % len(paired)] if state["n"] % 2 else random.choice(normal)       # every other song a paired video
     it = item(p); sf = os.path.join(ROOT, p)
-    tvf = "/srv/hype-data/pairtv/%s.mka" % hashlib.sha1(p.encode()).hexdigest()[:16] if p in paired else sf
+    tvf = "/srv/hype-data/pairtv/%s.wav" % hashlib.sha1(p.encode()).hexdigest()[:16] if p in paired else sf
     r = telnet("pair.push %s|%s" % (ann(it, sf), ann(it, tvf)))
     state["plays"][p] = {"it": it, "tv": tvf, "pair": p in paired}
 class H(http.server.BaseHTTPRequestHandler):
