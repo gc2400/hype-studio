@@ -1,19 +1,19 @@
 {
- "time": "2026-11-30T23:25:34",
+ "time": "2026-11-30T23:32:30",
  "result": "ok",
- "commit": "0658b23844a0ea5e2bbcd0a5635b81995cd6fc39",
- "subject": "Paired videos (own sound) preloaded too: waiting paused on the keyframe at / just before their cue, PLAY at the song's start \u2013 no seek with the sound on (the seeks made OBS add sound delay, up to 960 ms a day). PAIR_PRELOAD switch",
+ "commit": "ecda3f8c5b2fa1e612ce6336e617b477e28c5fff",
+ "subject": "Paired-video preload OFF again (on air 23:28: a paused clip with its own sound in OBS made its sound delay jump to 960 ms)",
  "log": [
-  "23:24:49 update f62834cc \u2192 0658b238 \u00b7 1 file(s): engine/engine.py",
-  "23:24:49 restart hype-engine@*",
-  "23:24:49 restart hype-engine",
-  "23:25:34 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "23:31:45 update 0658b238 \u2192 ecda3f8c \u00b7 1 file(s): engine/engine.py",
+  "23:31:45 restart hype-engine@*",
+  "23:31:45 restart hype-engine",
+  "23:32:30 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
  ],
  "guard": {
-  "song": "El Alfa x Nfasis \u2013 ESTE",
+  "song": "K Liber \u2013 Hasikiboke (Reloaded)",
   "listeners": 2,
   "obs": true,
-  "seg_age": 2.0,
+  "seg_age": 0.1,
   "problems": [],
   "ok": true
  },
