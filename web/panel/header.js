@@ -130,6 +130,9 @@ html[data-station] .card.hi{border-color:var(--line2)}
 #hhead a:focus-visible,#hhead .btn:focus-visible,#hhead .menu:focus-visible{outline:2px solid #05A9C6;outline-offset:1px}
 #hhead .menu{display:none;cursor:pointer;border:1px solid #23496B;background:#0F2B44;color:#F2F6FA;border-radius:10px;width:44px;height:40px;font-size:20px;line-height:1}
 @media (max-width:1180px){#hhead .hnav a{padding:9px 9px;font-size:12px}#hhead .show{display:none}}
+@media (min-width:901px) and (max-width:1320px){   /* 30 Nov: a laptop-wide window kept GO LIVE / REC / menu on a second row – a bit tighter so it fits on one */
+#hhead{gap:8px;padding:8px 12px}#hhead #clock{font-size:17px}#hhead .hdots{padding:6px 5px;gap:5px}
+#hhead .modes .btn{padding:0 7px;font-size:11px}#hhead .hlive,#hhead .hrec{padding:0 8px}#hhead .chsw{font-size:15px}#hhead .chsw #chLogo{width:34px;height:34px}}
 @media (max-width:1180px){#hhead .chsw{font-size:14px;padding:4px 6px}}@media (max-width:600px){#hhead #chName{display:none}#hhead .chmenu{min-width:220px}
   #hhead .chsw{padding:2px!important}#hhead .chsw .car{display:none}#hhead .chsw #chLogo{width:32px;height:32px}
   #hhead #stRadio,#hhead #stTv{width:16px;height:16px}

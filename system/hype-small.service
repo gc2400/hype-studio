@@ -1,0 +1,10 @@
+[Unit]
+Description=Hype small preview copies of cameras and guests (360p, for the panel slots and guest previews)
+After=hype-mediamtx.service
+[Service]
+ExecStart=/usr/bin/python3 /opt/hype/smallcopies.py
+Restart=always
+RestartSec=5
+CPUQuota=150%
+[Install]
+WantedBy=multi-user.target

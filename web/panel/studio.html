@@ -73,6 +73,8 @@ details.sec>summary .btn{margin-left:auto}.secb{display:flex;flex-direction:colu
 .camseg button+button{border-left:1px solid var(--line2)}.camseg button:hover:not(.on){background:var(--line2);color:#fff}.camseg button.on{background:var(--y);color:#061423}
 .btn.ic{width:34px;height:32px;min-height:32px;padding:0;justify-content:center;font-size:16px;flex:none}.btn.mute.on{background:#3A0E18;color:#FF8A97;border-color:var(--r)}.btn.wa{color:#25D366}.btn.wa:hover{border-color:#25D366}
 .gq{font-size:11.5px;line-height:1.45;color:var(--mut)}.gq b{color:var(--txt);font-weight:700}.gq .bad{color:#FFB547;font-weight:700}.gq .ok{color:var(--g)}
+.tophealth{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.tophealth span{font-size:12px;padding:5px 10px;border-radius:999px;border:1px solid var(--line2);background:var(--deep);color:var(--soft);white-space:nowrap}
+.tophealth .ok{border-color:#2E7D5B;color:var(--g)}.tophealth .warn{border-color:#8A6420;color:var(--o);font-weight:700}.tophealth .bad{border-color:var(--r);color:#FF8A97;font-weight:800}
 .camhealth{font-size:12px;line-height:1.5;padding:8px 10px;border-radius:10px;background:var(--deep);color:var(--mut)}.camhealth b{color:var(--txt)}.camhealth .bad{color:#FFB547;font-weight:700}
 #guests .chip{font-size:10px;font-weight:800;letter-spacing:.06em;padding:3px 7px;border:0;color:var(--mut)}#guests .chip.ok{color:var(--g)}
 </style>
@@ -97,6 +99,7 @@ details.sec>summary .btn{margin-left:auto}.secb{display:flex;flex-direction:colu
     </div>
     <div class="row" style="gap:6px;flex-wrap:wrap;align-items:center"><b style="font-size:13px">Music</b><span class="row" style="gap:6px" role="group" aria-label="Music routing"><button class="btn sm" id="rtSingle" title="Everything (both AUX, pads, media) on the Music output – the laptop jack stays free for a guest with mix-minus">Single studio mix</button><button class="btn sm" id="rtSplit" title="While LIVE: AUX 1 and AUX 2 are two decks, each on its own output of this laptop – you mix them on the Mixcast">Split</button></span><span class="row" id="rtPads" style="gap:6px;align-items:center" hidden><span class="muted" style="font-size:12px">pads + media with</span><button class="btn sm" data-pto="1">AUX 1</button><button class="btn sm" data-pto="2">AUX 2</button></span><span class="muted" id="rtNote" style="font-size:12px"></span></div>
     <div class="row" style="gap:6px;flex-wrap:wrap;align-items:center"><b style="font-size:13px">Restream</b><span class="muted" style="font-size:12px">your TV picture + sound also to:</span><span class="row" id="rest" style="gap:6px;flex-wrap:wrap"></span></div>
+    <div id="topHealth" class="tophealth" hidden></div>
     <span class="muted" id="stHint" hidden style="font-size:12px">Connect the studio below, then press GO LIVE. Your Mixcast mix goes on air; END LIVE goes back to the automation (music never stops).</span>
   </section>
 
@@ -464,14 +467,18 @@ function renderGuests(force) {
     Object.keys(guestEls).forEach(s => { if (!G[s] || !G[s].online) dropGuest(s); });
     renderSlots();
     // the list was drawn again: the guests that stay give their picture to the new video (their sound never stops)
-    Object.entries(guestEls).forEach(([s, E]) => { if (E.stream) showGuest(s, E.stream); });
+    Object.entries(guestEls).forEach(([s, E]) => { if (E.vstream) showGuest(s, E.vstream); });
   }
   // online guests: their picture here, their voice to the Mixcast TRRS (guests output)
   Object.entries(G).forEach(([s, g]) => {
     if (g.online && connected && !guestEls[s]) {
       const E = guestEls[s] = {};
-      E.conn = HypeRTC.keep(s, async alive => { const r = await HypeRTC.play(s, {key: KEY, video: true, bufferMs: 150});      // voice: a smaller buffer than music = less delay into the show (lip sync) if (!alive()) return r;      // removed meanwhile: keep() closes it
-        E.stream = r.stream; showGuest(s, r.stream);
+      // 30 Nov: the voice alone from the guest's own stream; the picture here from the server's small copy (640x360)
+      E.vconn = HypeRTC.keep(s + ' picture', async alive => { let r;
+        try { r = await HypeRTC.play(s + '_lo', {key: KEY, video: true, audio: false}); } catch (e) { r = await HypeRTC.play(s, {key: KEY, video: true, audio: false}); }
+        if (!alive()) return r; E.vstream = r.stream; showGuest(s, r.stream); return r; }, () => {});
+      E.conn = HypeRTC.keep(s, async alive => { const r = await HypeRTC.play(s, {key: KEY, bufferMs: 150});      // voice: a smaller buffer than music = less delay into the show (lip sync) if (!alive()) return r;      // removed meanwhile: keep() closes it
+        E.stream = r.stream;
         // the voice goes through a gain (0–200 %) to the Mixcast TRRS output
         try { E.ac && E.ac.close(); } catch (e) {}
         E.ac = new AudioContext(); E.gain = E.ac.createGain(); E.ac.createMediaStreamSource(r.stream).connect(E.gain); E.gain.connect(E.ac.destination);
@@ -486,7 +493,7 @@ function renderGuests(force) {
 
 function showGuest(s, stream) { const v = $('#guests').querySelector(`[data-slot="${s}"] video`); if (!v) return;
   if (v.srcObject !== stream) v.srcObject = stream; const ph = v.parentNode.querySelector('.ph'); if (ph) ph.hidden = true; v.muted = true; v.play().catch(() => {}); }
-function dropGuest(s) { const E = guestEls[s]; if (!E) return; E.conn && E.conn.close(); try { E.ac && E.ac.close(); } catch (e) {} meterOff('mGuests' + s); delete guestEls[s]; }
+function dropGuest(s) { const E = guestEls[s]; if (!E) return; E.conn && E.conn.close(); E.vconn && E.vconn.close(); try { E.ac && E.ac.close(); } catch (e) {} meterOff('mGuests' + s); delete guestEls[s]; }
 // guest levels: from this page or the panel (LIVE mode); 100 % = as they come in, up to 200 % (+6 dB)
 const GV_LOCAL = {};
 function applyVol() {
@@ -504,8 +511,9 @@ function renderSlots() {      // every source (studio cams, guests) has the same
 
 // ---------- connection health (what the browser really sends) ----------
 const LAST = {};
+let TOPH = [];
 async function health() {
-  const rows = [];
+  const rows = []; TOPH = [];
   for (const [n, c] of Object.entries(conns)) {
     const pc = c && c.pc; if (!pc) { rows.push([n, STATE[n] || '–']); continue; }
     let kbps = 0, pic = '', loss = '', rtt = '', lim = '';
@@ -519,10 +527,31 @@ async function health() {
       loss = sent ? (100 * lost / (sent + lost)).toFixed(1) + ' %' : ''; } catch (e) {}
     const lossN = parseFloat(loss) || 0;
     rows.push([n, STATE[n] || '–', kbps ? (kbps >= 1000 ? (kbps / 1000).toFixed(1) + ' Mbps' : kbps + ' kbps') : '', pic + (lim ? ' <span class="warn">(' + lim + ' limits it)</span>' : ''), `<span class="${lossN > 2 ? 'badc' : lossN > 0.5 ? 'warn' : 'good'}">${loss}</span>`, rtt]);
+    TOPH.push({n, st: STATE[n], kbps, pic, lim, lossN});
   }
   $('#health').innerHTML = rows.length ? rows.map(r => `<tr><td><b>${esc(r[0])}</b></td><td class="${r[1] === 'connected' ? 'good' : 'warn'}">${esc(r[1])}</td><td class="mono">${r[2] || ''}</td><td>${r[3] || ''}</td><td>${r[4] || ''}</td><td class="mono">${r[5] || ''}</td></tr>`).join('') : '<tr><td colspan="6" class="muted">Connect the studio to see the connection.</td></tr>';
 }
 setInterval(health, 2000);
+// 30 Nov: the important part of the connection table at the top of the page: per camera the picture it really sends
+// (and what holds it back), the studio mix, the music – green when fine, orange / red with the reason when it degrades
+let TOPS = {};
+const TOPN = {studio: 'Studio mix', minus: 'Mix-minus', music: 'Music', music2: 'AUX 2', cam1: 'CAM 1', cam2: 'CAM 2', screen: 'Screen'};
+function topHealth() {
+  const el = $('#topHealth'); if (!connected || !TOPH.length) { el.hidden = true; TOPS = {}; return; }
+  const want = ($('#qRes') && $('#qRes').value || '').split('x').map(Number);
+  const h = TOPH.filter(x => TOPN[x.n] || /^cam|screen/.test(x.n)).map(x => {
+    const name = TOPN[x.n] || x.n, up = x.st === 'connected';
+    if (!up) return `<span class="bad">${esc(name)}: ${esc(x.st || 'not connected')}</span>`;
+    const w = parseInt(x.pic) || 0, low = /^cam/.test(x.n) && want[0] && w && w < want[0] * 0.9;
+    const bits = [x.pic.replace(/<[^>]+>/g, ''), x.kbps ? (x.kbps >= 1000 ? (x.kbps / 1000).toFixed(1) + ' Mbps' : x.kbps + ' kbps') : ''].filter(Boolean).join(' · ');
+    if (!TOPS[x.n]) TOPS[x.n] = Date.now();
+    if (x.lim === 'bandwidth' && Date.now() - TOPS[x.n] < 30000) x.lim = '';      // Chrome builds up the picture in the first 30 s
+    const why = x.lossN > 2 ? x.lossN.toFixed(1) + '% lost' : x.lim ? (x.lim === 'cpu' ? 'laptop busy' : x.lim === 'bandwidth' ? 'network' : x.lim) + ' – lower quality' : low ? 'below your setting' : '';
+    const cls = x.lossN > 2 ? 'bad' : (why ? 'warn' : 'ok');
+    return `<span class="${cls}">${why ? '⚠ ' : '✓ '}${esc(name)}${bits ? ' · ' + esc(bits) : ''}${why ? ' · ' + esc(why) : ''}</span>`; }).join('');
+  el.hidden = !h; if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; }
+}
+setInterval(topHealth, 2000);
 // ---------- status ----------
 let since = null;
 function restRender() {    // Facebook / YouTube / … on and off here (moved from the panel's LIVE card, 19 Nov); add them in Settings

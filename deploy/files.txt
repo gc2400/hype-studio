@@ -109,3 +109,5 @@ system/hype-soundcheck.py|/opt/hype/hype-soundcheck.py|755|-
 system/hype-radio.service.d/soundcheck.conf|/etc/systemd/system/hype-radio.service.d/soundcheck.conf|644|daemon-reload
 system/hype-watchdog-modules.conf|/etc/modules-load.d/hype-watchdog.conf|644|-
 system/hype-watchdog.conf|/etc/systemd/system.conf.d/hype-watchdog.conf|644|-
+engine/smallcopies.py|/opt/hype/smallcopies.py|755|hype-small
+system/hype-small.service|/etc/systemd/system/hype-small.service|644|daemon-reload

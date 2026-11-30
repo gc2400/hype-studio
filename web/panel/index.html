@@ -638,6 +638,12 @@ function pvLive() {      // never two at once: one connection, one waiting retry
     (n, st) => { if (st === 'connected') { pvFails = 0; $('#pvv').hidden = false; $('#pv').hidden = true; $('#pvv').volume = +$('#pvVol').value; }
       else if (/error|failed/.test(st) && ++pvFails === 3) { $('#pvv').hidden = true; $('#pv').hidden = false; $('#pvInfo').textContent = 'Preview: a picture every second'; pv(); } });
 }
+// 30 Nov: the slots play the server's small copy (640x360, picture only: "cam1_lo") – a full camera is up to 1080p and
+// 4 slots + the preview were 5 big decodes for small boxes; no small copy (yet): the full stream, as before
+async function smallPlay(path) {
+  try { return await HypeRTC.play(path + '_lo', {key: LV.studio_key, video: true, audio: false}); }
+  catch (e) { return HypeRTC.play(path, {key: LV.studio_key, video: true}); }
+}
 // 29 Nov, lighter panel: a muted live video (preview, camera slots) scrolled out of view is paused – the connection stays and it
 // plays on at once when it comes back into view; with the preview sound on it always keeps playing
 const VIS = new IntersectionObserver(es => es.forEach(e => { const v = e.target;
@@ -1421,7 +1427,7 @@ function renderSlotsPv() {
     K.forEach(c => {
       const s_ = src(c), on = info(c).online && typeof HypeRTC !== 'undefined';
       if (SLV[c] && (SLV[c].src !== s_ || !on)) { if (SLV[c].rtc) SLV[c].rtc.close(); delete SLV[c]; }
-      if (on && !SLV[c]) SLV[c] = {src: s_, rtc: HypeRTC.keep('slot' + c.slice(4), async alive => { const r = await HypeRTC.play(s_, {key: LV.studio_key, video: true}); if (!alive()) return r; if (SLV[c]) SLV[c].stream = r.stream; const v = g.querySelector(`[data-slot="${c}"] video`); if (v) v.srcObject = r.stream; return r; }, () => {})};
+      if (on && !SLV[c]) SLV[c] = {src: s_, rtc: HypeRTC.keep('slot' + c.slice(4), async alive => { const r = await smallPlay(s_); if (!alive()) return r; if (SLV[c]) SLV[c].stream = r.stream; const v = g.querySelector(`[data-slot="${c}"] video`); if (v) v.srcObject = r.stream; return r; }, () => {})};
     });
     // a re-drawn grid has new <video> elements: hand them the running streams again
     K.forEach(c => { const v = g.querySelector(`[data-slot="${c}"] video`), st = SLV[c] && SLV[c].stream; if (v && st) v.srcObject = st; });
