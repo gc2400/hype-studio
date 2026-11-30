@@ -44,7 +44,7 @@ p.small{font-size:12px}p.small b{color:var(--txt)}
 @media (orientation:landscape) and (max-height:520px){
   .wrap{max-width:none!important;padding:10px max(10px,env(safe-area-inset-right)) 10px max(10px,env(safe-area-inset-left));gap:0}
   .top,#turn,p.small{display:none!important}
-  #ok:not([hidden]){display:grid!important;gap:8px 12px;height:calc(100dvh - 20px);grid-template-columns:minmax(0,1fr) 280px;grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"intro setup" "me setup" "me join"}
+  #ok:not([hidden]){display:grid!important;gap:8px 12px;height:calc(var(--vh,100dvh) - 20px);grid-template-columns:minmax(0,1fr) 280px;grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"intro setup" "me setup" "me join"}
   #ok>p{grid-area:intro;font-size:12px}
   .screens,body.incall .screens{display:contents!important}
   #me{grid-area:me;width:100%!important;height:100%;aspect-ratio:auto;min-height:0;border-radius:14px!important;align-self:stretch!important}
@@ -58,10 +58,11 @@ p.small{font-size:12px}p.small b{color:var(--txt)}
   body.incall #airBox{grid-area:air;min-height:0;height:100%;background:#000;border-radius:14px;overflow:hidden}
   body.incall #airBox video{height:100%;aspect-ratio:auto;border-radius:0}
   body.incall #me{grid-area:me;height:auto;aspect-ratio:16/9;border-radius:10px!important}
-  body.incall #inCall{grid-area:call;min-height:0;padding:10px;gap:8px}
-  body.incall #inCall .state{font-size:14px}body.incall #tip{font-size:12px;line-height:1.35}
-  body.incall #inCall .row{flex-direction:column;gap:8px;margin-top:auto}body.incall #inCall .row .btn{min-height:50px;font-size:15px}
-  body.incall .gear{display:inline-grid;place-items:center;margin-left:auto;width:34px;height:34px;border-radius:9px;border:1px solid var(--line2);background:var(--deep);color:var(--txt);cursor:pointer;padding:0}
+  body.incall #inCall{grid-area:call;min-height:0;padding:10px;gap:8px;overflow:hidden}
+  body.incall #inCall .state{font-size:13px;flex-wrap:wrap}body.incall #tip{display:none}
+  /* iPhone Safari (30 Nov): the bars eat height – Mute + Leave side by side, Settings as a clear full-width button */
+  body.incall #inCall .row{flex-direction:row;gap:8px;margin-top:auto}body.incall #inCall .row .btn{min-height:46px;font-size:14px;padding:0 6px}
+  body.incall .gear{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:42px;border-radius:12px;border:1px solid var(--y);background:transparent;color:var(--y);font:inherit;font-size:14px;font-weight:800;cursor:pointer;padding:0}
   /* devices during the call: behind the gear, as a panel over the right side */
   body.incall #setup{display:none}
   body.incall.showset #setup{display:flex;position:fixed;z-index:5;top:10px;right:10px;bottom:10px;width:290px;padding:12px;background:var(--card);border:1px solid var(--line2);border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
@@ -90,7 +91,8 @@ p.small{font-size:12px}p.small b{color:var(--txt)}
     </div>
     <div class="row" id="joinRow"><button class="btn y" id="joinV">Join with video</button><button class="btn o" id="joinA">Audio only</button></div>
     <div class="card" id="inCall" hidden>
-      <div class="state"><span class="dot" id="dot"></span><span id="st">Connecting…</span><button class="gear" id="gear" aria-label="Camera, microphone and headphones" title="Camera, microphone and headphones"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button></div>
+      <div class="state"><span class="dot" id="dot"></span><span id="st">Connecting…</span></div>
+      <button class="gear" id="gear" aria-label="Camera, microphone and headphones" title="Camera, microphone and headphones"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Settings</button>
       <p id="tip">You hear the studio. When the host brings you in, you're on air.</p>
       <div class="row"><button class="btn o" id="mute">Mute mic</button><button class="btn r" id="leave">Leave</button></div>
     </div>
@@ -199,6 +201,7 @@ function turnCheck() { const portrait = matchMedia('(orientation: portrait)').ma
 matchMedia('(orientation: portrait)').addEventListener('change', turnCheck); addEventListener('resize', turnCheck); setInterval(turnCheck, 2000);
 $('#turnBtn').onclick = async () => { try { await document.documentElement.requestFullscreen(); } catch (e) {} try { await screen.orientation.lock('landscape'); } catch (e) { $('#turn').querySelector('span').textContent = 'Turn your phone now – this phone does not turn by itself. (Turn off rotation lock.)'; } };
 $('#airFs').onclick = () => { const v = $('#air'); (v.requestFullscreen ? v.requestFullscreen() : v.webkitEnterFullscreen ? v.webkitEnterFullscreen() : $('#airBox').requestFullscreen()).catch?.(() => {}); };
+(function vh() { document.documentElement.style.setProperty('--vh', innerHeight + 'px'); addEventListener('resize', () => document.documentElement.style.setProperty('--vh', innerHeight + 'px')); })();      // iPhone Safari: the real visible height (100dvh can be taller)
 $('#gear').onclick = () => document.body.classList.toggle('showset'); $('#setClose').onclick = () => document.body.classList.remove('showset');
 $('#joinV').onclick = () => join(true); $('#joinA').onclick = () => join(false);
 $('#mute').onclick = () => { muted = !muted; stream.getAudioTracks().forEach(t => t.enabled = !muted); $('#mute').textContent = muted ? 'Unmute mic' : 'Mute mic'; $('#mute').className = 'btn ' + (muted ? 'y' : 'o'); };
