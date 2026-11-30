@@ -382,7 +382,7 @@ DECKS_FILE = SP("/var/lib/hype/decks.json")
 # Preloading the next clip (paused on its keyframe). 19 Nov: with the picture-only TV copies OBS 32 played a clip on while it
 # said PAUSED when we paused BEFORE seeking -> now seek, then pause, then check it stands still (else no preload).
 PRELOAD = True
-PAIR_PRELOAD = True      # 30 Nov: paired videos (own sound) are preloaded too – no seek with the sound on (OBS sound delay)
+PAIR_PRELOAD = False     # 30 Nov: tried on air 23:25 – OFF: loading a paused clip WITH its own sound into OBS (muted, at 31 s) made OBS jump its sound delay to 960 ms at once ("Clip B audio is lagging"). OBS must not get clips with sound: option 1
 def annotate_deck(it):
     """A song for a LIVE deck: START → END, no automatic mix (you mix on the Mixcast), the same loudness as on air."""
     cs = it.get("cue_start") or 0.0; dur = it.get("duration") or it.get("cue_end") or 0; ce = it.get("cue_end") or dur
