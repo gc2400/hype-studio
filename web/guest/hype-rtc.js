@@ -1,5 +1,7 @@
 /* Hype Studio – tiny WebRTC helper for the studio and guest pages.
    Sends (WHIP) and receives (WHEP) streams through MediaMTX on our own server: /live/<path>/whip|whep */
+// 30 Nov: ?mtxtest=1 in the page address = this tab uses the TEST stream server (new MediaMTX version) – everyone else the live one
+const MTX = new URLSearchParams(location.search).has('mtxtest') ? '/livetest/' : '/live/';
 const HypeRTC = (() => {
   const ICE = [{urls: 'stun:stun.l.google.com:19302'}];
   function waitIce(pc, ms = 2000) {
@@ -39,7 +41,7 @@ const HypeRTC = (() => {
       const st = o.stereo !== false;
       if (o.audioKbps) offer.sdp = opusSdp(offer.sdp, o.audioKbps, st);
       await pc.setLocalDescription(offer);
-      await exchange(`/live/${path}/whip`, pc, o.audioKbps ? (a => opusSdp(a, o.audioKbps, st)) : null, o.key);
+      await exchange(`${MTX}${path}/whip`, pc, o.audioKbps ? (a => opusSdp(a, o.audioKbps, st)) : null, o.key);
     } catch (e) { try { pc.close(); } catch (_) {} throw e; }
     // video adapts to the connection: on a weak line the browser lowers the resolution first and keeps the motion smooth
     pc.getSenders().forEach(s => { if (s.track && s.track.kind === 'video') { const p = s.getParameters(); p.encodings = p.encodings && p.encodings.length ? p.encodings : [{}];
@@ -59,7 +61,7 @@ const HypeRTC = (() => {
       if (jb) try { e.receiver.jitterBufferTarget = jb; } catch (_) {} stream.addTrack(e.track); };
     try {      // a failed handshake must close it (see publish)
       await pc.setLocalDescription(await pc.createOffer());
-      await exchange(`/live/${path}/whep`, pc, null, o.key);
+      await exchange(`${MTX}${path}/whep`, pc, null, o.key);
     } catch (e) { try { pc.close(); } catch (_) {} throw e; }
     return {pc, stream};
   }
