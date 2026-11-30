@@ -73,7 +73,19 @@ details.sec>summary .btn{margin-left:auto}.secb{display:flex;flex-direction:colu
 .camseg button+button{border-left:1px solid var(--line2)}.camseg button:hover:not(.on){background:var(--line2);color:#fff}.camseg button.on{background:var(--y);color:#061423}
 .btn.ic{width:34px;height:32px;min-height:32px;padding:0;justify-content:center;font-size:16px;flex:none}.btn.mute.on{background:#3A0E18;color:#FF8A97;border-color:var(--r)}.btn.wa{color:#25D366}.btn.wa:hover{border-color:#25D366}
 .gq{font-size:11.5px;line-height:1.45;color:var(--mut)}.gq b{color:var(--txt);font-weight:700}.gq .bad{color:#FFB547;font-weight:700}.gq .ok{color:var(--g)}
-.tophealth{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.tophealth span{font-size:12px;padding:5px 10px;border-radius:999px;border:1px solid var(--line2);background:var(--deep);color:var(--soft);white-space:nowrap}
+.tbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 14px;border-radius:14px;background:var(--deep);border:1px solid var(--line2)}
+.tbar.live{background:#2A0E16;border:2px solid var(--r)}
+.tsteps{display:flex;align-items:center;gap:10px 22px;flex-wrap:wrap;flex:1 1 auto;min-width:0}.tstep{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tstep .sb,.tlive .sb{display:flex;flex-direction:column;gap:2px;min-width:0}.tstep .sb b{font-size:14px}.tstep .sb .muted,.tlive .sb .muted{font-size:12px}
+.sn.done{background:var(--g);border-color:var(--g);color:#061423}
+.tlive{display:flex;align-items:center;gap:14px;flex:1 1 auto;min-width:0;flex-wrap:wrap}.tlive .sb b{font-size:20px;font-weight:900}
+.onair{background:var(--r);color:#fff;font-weight:900;font-size:14px;letter-spacing:.08em;padding:7px 12px;border-radius:9px;white-space:nowrap}
+.ttime{font-size:30px;font-weight:800}
+.tgo{display:flex;align-items:center;gap:12px;margin-left:auto}.tgo .muted{font-size:11.5px;text-align:right;line-height:1.35}
+.statrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.statrow .lab{margin-right:4px}.tophealth{display:contents}.tophealth[hidden]{display:none!important}
+.setrow{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;padding-top:10px;border-top:1px solid var(--line)}.setrow .sep{width:1px;align-self:stretch;background:var(--line2)}
+@media (max-width:700px){.setrow .sep{display:none}.tgo{margin-left:0}}
+.tophealth span{font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;border:1px solid var(--line2);background:var(--deep);color:var(--soft);white-space:nowrap}
 .tophealth .ok{border-color:#2E7D5B;color:var(--g)}.tophealth .warn{border-color:#8A6420;color:var(--o);font-weight:700}.tophealth .bad{border-color:var(--r);color:#FF8A97;font-weight:800}
 .camhealth{font-size:12px;line-height:1.5;padding:8px 10px;border-radius:10px;background:var(--deep);color:var(--mut)}.camhealth b{color:var(--txt)}.camhealth .bad{color:#FFB547;font-weight:700}
 #guests .chip{font-size:10px;font-weight:800;letter-spacing:.06em;padding:3px 7px;border:0;color:var(--mut)}#guests .chip.ok{color:var(--g)}
@@ -83,24 +95,33 @@ details.sec>summary .btn{margin-left:auto}.secb{display:flex;flex-direction:colu
 <div class="wrap">
   <header id="hhead"></header><script src="/panel/header.js?v=1793567541"></script>
 
-  <!-- 1 · CONTROL: connect → go live → what is on air -->
+  <!-- 1 · CONTROL (30 Nov, like the concept): one bar – steps 1-2 + GO LIVE; while LIVE it turns into the red ON AIR bar with the show time.
+       Under it one STATUS row (connection + every camera's real quality), then Music / Restream as a small settings row -->
   <section class="card ctl">
-    <div class="steps">
-      <div class="step"><span class="sn">1</span><div class="sb"><b>Connect the studio</b><span class="muted">cameras + Mixcast to the server</span></div>
-        <button class="btn yellow" id="connect">Connect studio</button><button class="btn red" id="disconnect" hidden>Disconnect</button></div>
-      <div class="step" id="tgStep" hidden><span class="sn">2</span><div class="sb"><b>Live on</b><span class="muted">TV + cameras follow</span></div>
-        <span class="row" id="tgBtns" style="gap:6px;flex-wrap:nowrap" role="group" aria-label="Which station you go live on"></span>
-        <span class="row" id="tjBox" style="gap:6px;flex-wrap:nowrap;align-items:center" hidden><span class="muted" style="font-size:12px" title="These stations play Hype Radio's live show too (their own music waits). Chosen per show: after END LIVE they go back to their own programme by themselves.">+ also on</span><span class="row" id="tjBtns" style="gap:6px" role="group" aria-label="Stations that join Hype Radio's live show"></span></span></div>
-      <div class="step"><span class="sn" id="goN">2</span><div class="sb"><b>Go live</b><span class="muted">your Mixcast mix on air · END LIVE = automation</span></div>
-        <button class="golive" id="goLive" disabled>GO LIVE</button></div>
-      <div class="step grow" id="airBox"><span style="font-size:26px" id="airIcon">◌</span>
-        <div style="flex:1;min-width:0"><div style="font-size:16px;font-weight:900" id="airTitle">On air: the automation</div><div class="muted" id="airSub" style="font-size:12px">When you are LIVE this turns green: only your studio mix is on the radio and the TV (no clip sound).</div>
-          <div class="row" style="margin-top:6px;gap:6px"><span class="chip" id="stStudio">Studio: not connected</span><span class="chip" id="stOnAir">On air: automation</span><span class="chip" id="stRec">REC off</span><span class="chip" id="airDrops" hidden></span></div></div></div>
+    <div class="tbar" id="tBar">
+      <div class="tsteps" id="tSteps">
+        <div class="tstep" id="s1"><span class="sn" id="s1n">1</span><div class="sb"><b id="s1t">Connect the studio</b><span class="muted">cameras + Mixcast to the server</span></div>
+          <button class="btn yellow" id="connect">Connect studio</button></div>
+        <div class="tstep" id="tgStep" hidden><span class="sn">2</span><div class="sb"><b>Live on</b><span class="muted">TV + cameras follow</span></div>
+          <span class="row" id="tgBtns" style="gap:6px" role="group" aria-label="Which station you go live on"></span>
+          <span class="row" id="tjBox" style="gap:6px;align-items:center" hidden><span class="muted" style="font-size:12px" title="These stations play Hype Radio's live show too (their own music waits). Chosen per show: after END LIVE they go back to their own programme by themselves.">+ also on</span><span class="row" id="tjBtns" style="gap:6px" role="group" aria-label="Stations that join Hype Radio's live show"></span></span></div>
+      </div>
+      <div class="tlive" id="tLive" hidden><span class="onair">● ON AIR</span>
+        <div class="sb"><b id="tLiveName">Hype Radio</b><span class="muted" id="tLiveSub">TV + radio</span></div>
+        <span class="mono ttime" id="tLiveTime">0:00:00</span></div>
+      <div class="tgo"><span class="muted" id="goHint">your Mixcast mix on air<br>END LIVE = automation</span><button class="golive" id="goLive" disabled>GO LIVE</button></div>
     </div>
-    <div class="row" style="gap:6px;flex-wrap:wrap;align-items:center"><b style="font-size:13px">Music</b><span class="row" style="gap:6px" role="group" aria-label="Music routing"><button class="btn sm" id="rtSingle" title="Everything (both AUX, pads, media) on the Music output – the laptop jack stays free for a guest with mix-minus">Single studio mix</button><button class="btn sm" id="rtSplit" title="While LIVE: AUX 1 and AUX 2 are two decks, each on its own output of this laptop – you mix them on the Mixcast">Split</button></span><span class="row" id="rtPads" style="gap:6px;align-items:center" hidden><span class="muted" style="font-size:12px">pads + media with</span><button class="btn sm" data-pto="1">AUX 1</button><button class="btn sm" data-pto="2">AUX 2</button></span><span class="muted" id="rtNote" style="font-size:12px"></span></div>
-    <div class="row" style="gap:6px;flex-wrap:wrap;align-items:center"><b style="font-size:13px">Restream</b><span class="muted" style="font-size:12px">your TV picture + sound also to:</span><span class="row" id="rest" style="gap:6px;flex-wrap:wrap"></span></div>
-    <div id="topHealth" class="tophealth" hidden></div>
-    <span class="muted" id="stHint" hidden style="font-size:12px">Connect the studio below, then press GO LIVE. Your Mixcast mix goes on air; END LIVE goes back to the automation (music never stops).</span>
+    <div class="step grow" id="airBox" hidden><span style="font-size:22px" id="airIcon">◌</span>
+      <div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:900" id="airTitle"></div><div class="muted" id="airSub" style="font-size:12px"></div></div></div>
+    <div class="statrow"><span class="lab">Status</span><span class="chip" id="stStudio">Studio: not connected</span><span class="chip" id="stOnAir">On air: automation</span><span class="chip" id="stRec">REC off</span><span class="chip" id="airDrops" hidden></span>
+      <span id="topHealth" class="tophealth" hidden></span>
+      <button class="btn red sm" id="disconnect" hidden style="margin-left:auto">Disconnect</button></div>
+    <div class="setrow">
+      <span class="row" style="gap:6px;align-items:center"><span class="lab">Music</span><span class="row" style="gap:6px" role="group" aria-label="Music routing"><button class="btn sm" id="rtSingle" title="Everything (both AUX, pads, media) on the Music output – the laptop jack stays free for a guest with mix-minus">Single studio mix</button><button class="btn sm" id="rtSplit" title="While LIVE: AUX 1 and AUX 2 are two decks, each on its own output of this laptop – you mix them on the Mixcast">Split</button></span><span class="row" id="rtPads" style="gap:6px;align-items:center" hidden><span class="muted" style="font-size:12px">pads + media with</span><button class="btn sm" data-pto="1">AUX 1</button><button class="btn sm" data-pto="2">AUX 2</button></span><span class="muted" id="rtNote" style="font-size:12px"></span></span>
+      <span class="sep"></span>
+      <span class="row" style="gap:6px;align-items:center"><span class="lab">Restream</span><span class="muted" style="font-size:12px">TV also to</span><span class="row" id="rest" style="gap:6px;flex-wrap:wrap"></span></span>
+    </div>
+    <span class="muted" id="stHint" hidden style="font-size:12px"></span>
   </section>
 
   <!-- 2 · DURING THE SHOW: your cameras · your guests -->
@@ -303,7 +324,7 @@ async function musicOut(el, sel, label) {
 }
 // ---------- connect the studio ----------
 async function connect() {
-  if (connected) return; connected = true; $('#connect').hidden = true; $('#disconnect').hidden = false;
+  if (connected) return; connected = true; $('#connect').hidden = true; $('#disconnect').hidden = false; s1Paint();
   try {
     const mix = await navigator.mediaDevices.getUserMedia(rawAudio($('#dMix').value)); MICS.push(mix); meterTo(mix, 'mMix'); LIVE_.mix = mix;
     conns.studio = HypeRTC.keep('studio mix', () => HypeRTC.publish('studio', LIVE_.mix, {key: KEY, audioKbps: Q().a}), setState);
@@ -406,7 +427,7 @@ function disconnect() {
   Object.keys(guestEls).forEach(dropGuest); renderGuests(true);
   MICS.forEach(m => m.getTracks().forEach(t => t.stop())); MICS = []; Object.keys(METERS).forEach(meterOff);      // the Mixcast inputs are let go
   Object.keys(LIVE_).forEach(k => { if (k === 'ma' || k === 'mb') { try { LIVE_[k].pause(); LIVE_[k].srcObject = null; } catch (e) {} } delete LIVE_[k]; });      // the players stay for the next Connect
-  $('#connect').hidden = false; $('#disconnect').hidden = true; $('#stStudio').textContent = 'Studio: not connected'; $('#stStudio').className = 'chip';
+  $('#connect').hidden = false; $('#disconnect').hidden = true; s1Paint(); $('#stStudio').textContent = 'Studio: not connected'; $('#stStudio').className = 'chip';
 }
 $('#connect').onclick = connect; $('#disconnect').onclick = () => { if (!L || !L.live || confirm('You are LIVE. Disconnect the studio? The radio goes back to the automation.')) disconnect(); };
 
@@ -422,7 +443,7 @@ let TGS = [];
 function tgLoad() { fetch('../api/channels').then(authed).then(r => r.json()).then(d => { TGS = (d.channels || []).filter(c => c.enabled && c.engine); tgRender(); }).catch(() => {}); }
 function tgName(t) { const c = TGS.find(x => x.id === t); return c ? c.name : 'Hype Radio'; }
 function tgRender() {
-  if (!L) return; $('#tgStep').hidden = !TGS.length; $('#goN').textContent = TGS.length ? '3' : '2';
+  if (!L) return; $('#tgStep').hidden = !TGS.length;
   const cur = L.target || '', opts = [['', 'Hype Radio']].concat(TGS.map(c => [c.id, c.name]));
   const h = opts.map(([id, nm]) => `<button class="btn sm ${cur === id ? 'yellow' : ''}" data-tg="${id}" ${L.live ? 'disabled' : ''} aria-pressed="${cur === id}">${nm}</button>`).join('');
   if ($('#tgBtns').dataset.h !== h) { $('#tgBtns').innerHTML = h; $('#tgBtns').dataset.h = h;
@@ -572,12 +593,21 @@ $('#rtSingle').onclick = () => post('live/settings', {audio_split: false}).then(
 $('#rtSplit').onclick = () => { if (!$('#dMusic2').value) toast('Choose the AUX 2 output under Setup → Audio devices (then Connect the studio again)', 1);
   post('live/settings', {audio_split: true}).then(d => { L = d; render(); toast('Split: AUX 1 and AUX 2 are two decks while LIVE'); }); };
 $$('[data-pto]').forEach(b => b.onclick = () => post('live/settings', {pads_to: b.dataset.pto}).then(d => { L = d; render(); }));
+// the show time in the ON AIR bar (from the server's live_since)
+function tTick() { if (!L || !L.live || !L.live_since) return; const t = Math.max(0, Math.floor(Date.now() / 1000 - L.live_since));
+  const v = Math.floor(t / 3600) + ':' + String(Math.floor(t / 60) % 60).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); if ($('#tLiveTime').textContent !== v) $('#tLiveTime').textContent = v; }
+setInterval(tTick, 1000);
+function s1Paint() { $('#s1n').textContent = connected ? '✓' : '1'; $('#s1n').classList.toggle('done', connected); $('#s1t').textContent = connected ? 'Studio connected' : 'Connect the studio'; }
 function render() {
   restRender(); rtRender();
   const g = $('#goLive'); g.disabled = false; g.textContent = L.live ? 'END LIVE' : (L.target ? 'GO LIVE on ' + tgName(L.target) : 'GO LIVE'); g.classList.toggle('live', L.live); tgRender();
   $('#stOnAir').textContent = L.live ? (L.studio_online ? 'On air: STUDIO' : 'On air: automation (studio lost!)') : 'On air: automation'; $('#stOnAir').className = 'chip ' + (L.live ? (L.studio_online ? 'bad' : 'wait') : '');
   const ab = $('#airBox'), studioAir = L.live && L.air === 'studio';
   ab.classList.toggle('on', studioAir); ab.classList.toggle('lost', L.live && !studioAir);
+  ab.hidden = !(L.live && !studioAir);      // the bar itself shows ON AIR; this box only speaks up when something is wrong
+  $('#tBar').classList.toggle('live', !!L.live); $('#tSteps').hidden = !!L.live; $('#tLive').hidden = !L.live; $('#goHint').innerHTML = L.live ? 'press to end<br>back to the automation' : 'your Mixcast mix on air<br>END LIVE = automation';
+  if (L.live) { $('#tLiveName').textContent = 'Live on ' + tgName(L.target); $('#tLiveSub').textContent = 'TV + radio' + (L.rec ? ' · recording' : '') + (L.studio_online ? '' : ' · studio signal lost!'); }
+  tTick();
   $('#airIcon').textContent = studioAir ? '✓' : L.live ? '⚠' : '◌';
   $('#airTitle').textContent = studioAir ? 'On air: ONLY your studio mix – radio + TV' : L.live ? 'LIVE, but your studio signal is not arriving – the automation fills in' : 'On air: the automation';
   $('#airSub').textContent = studioAir ? 'TV sound comes straight from your studio stream (in sync with the cameras); no clip sound.' : L.live ? 'Check Connect studio and the "studio" row in Connection.' : 'When you are LIVE this turns green: only your studio mix is on the radio and the TV (no clip sound).';
