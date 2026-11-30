@@ -1,17 +1,17 @@
 {
- "time": "2026-11-30T13:50:30",
+ "time": "2026-11-30T14:30:21",
  "result": "ok",
- "commit": "d5664bf307b4b925dd1522d378bdb605cad45d44",
- "subject": "Panel slots: wait a few seconds for the small copy (made only while someone watches) before using the full stream",
+ "commit": "0f94f3c7150fbe9474835ed170aa725a5a166afc",
+ "subject": "Option 1 step 1: pack6.py \u2013 one 6-channel file per paired song (radio version FL/FR + video soundtrack BL/BR, aligned); not installed yet, run by hand",
  "log": [
-  "13:50:30 update df01b372 \u2192 d5664bf3 \u00b7 1 file(s): web/panel/index.html",
-  "13:50:30 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "14:30:21 update d5664bf3 \u2192 0f94f3c7 \u00b7 0 file(s): none (not server files)",
+  "14:30:21 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
-  "song": "Eve \u2013 Who's That Girl",
+  "song": "Boechi \u2013 Lipstick",
   "listeners": 2,
   "obs": true,
-  "seg_age": 1.3,
+  "seg_age": 0.2,
   "problems": [],
   "ok": true
  },
