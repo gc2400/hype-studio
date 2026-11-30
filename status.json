@@ -1,17 +1,17 @@
 {
- "time": "2026-11-30T12:50:02",
+ "time": "2026-11-30T12:51:05",
  "result": "ok",
- "commit": "91b5df7d83c1a6883f12bdcd01068457e86e730b",
- "subject": "Studio cameras / screen: tell Chrome a start + floor bitrate (60 % of the chosen camera bitrate) in the server's answer - MediaMTX gives Chrome no bandwidth feedback, so it stayed stuck at 1-2 Mbps with 0 % loss; guests unchanged. Top STATUS row shows the same camera numbers and verdict as the camera line",
+ "commit": "88c715dd8ce5ffe11dc639a584539a405039313c",
+ "subject": "Camera detail line (encoder, advice) moved into the Connection section",
  "log": [
-  "12:50:01 update bab78455 \u2192 91b5df7d \u00b7 2 file(s): web/panel/hype-rtc.js, web/panel/studio.html",
-  "12:50:02 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "12:51:05 update 91b5df7d \u2192 88c715dd \u00b7 1 file(s): web/panel/studio.html",
+  "12:51:05 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
   "song": "ARLENE MC \u2013 MAMAZOTA",
-  "listeners": 7,
+  "listeners": 8,
   "obs": true,
-  "seg_age": 1.3,
+  "seg_age": 0.7,
   "problems": [
    {
     "id": "av_buffer",
