@@ -83,6 +83,7 @@ html.ch-eng:not(.ch-tv) #cScenes,html.ch-eng:not(.ch-tv) #cTvm,html.ch-eng #live
             <button class="pvb" id="pvTog" aria-label="Stop the preview" title="Stop / play the preview"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor"/></svg></button>
             <button class="pvb" id="pvMute" aria-label="Sound on" title="Sound on / off (what goes out on TV, about 1 s behind)"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path id="pvMx" d="m16 9 5 6m0-6-5 6"/><path id="pvWv" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" style="display:none"/></svg></button>
             <input type="range" id="pvVol" min="0" max="1" step="0.05" value="0.8" aria-label="Preview volume">
+            <button class="pvb" id="pvInfoB" aria-label="Preview info" aria-pressed="false" title="Show / hide how the preview plays on this laptop"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></button>
             <span class="pvst" id="pvSt"></span>
           </div>
         </div>
@@ -652,10 +653,14 @@ const visAll = () => document.querySelectorAll('video').forEach(v => { if (!v._v
 setInterval(visAll, 2000); visAll();      // (new <video>s appear when the camera slots are drawn)
 // 28 Nov: how this laptop decodes the live preview (video chip or processor), how long a frame takes and how many are dropped –
 // to find out why the laptop stutters with the preview + another video playing
-let PVD = null;
+let PVD = null, PVDON = false;
+try { PVDON = localStorage.getItem('hype_pvdec') === '1'; } catch (e) {}
+function pvInfoPaint() { const b = $('#pvInfoB'); b.setAttribute('aria-pressed', PVDON); b.style.color = PVDON ? 'var(--y)' : ''; if (!PVDON) $('#pvDec').hidden = true; }
+$('#pvInfoB').onclick = () => { PVDON = !PVDON; try { localStorage.setItem('hype_pvdec', PVDON ? '1' : '0'); } catch (e) {} pvInfoPaint(); };
+pvInfoPaint();
 setInterval(async () => {
   const el = $('#pvDec'), pc = PVC && PVC.pc;
-  if (!pc || document.hidden || $('#pvv').hidden) { el.hidden = true; return; }
+  if (!PVDON || !pc || document.hidden || $('#pvv').hidden) { el.hidden = true; PVD = null; return; }      // off by default (30 Nov): the i button shows it
   try {
     const st = await pc.getStats(); let r = null; st.forEach(x => { if (x.type === 'inbound-rtp' && x.kind === 'video') r = x; });
     if (!r) return;
