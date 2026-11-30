@@ -1,17 +1,17 @@
 {
- "time": "2026-11-30T13:18:54",
+ "time": "2026-11-30T13:19:57",
  "result": "ok",
- "commit": "bdd4d5871e2ce5ff7bec44421a9cd782a63e8221",
- "subject": "Guest page: smaller Mute / Leave / Settings so they are never cut off (iPhone), room for the home bar",
+ "commit": "47b6ffb21be4b29c5af001009e5b5b84a273e54c",
+ "subject": "Broadcast page: Disconnect back in place of the Connect studio button (step 1)",
  "log": [
-  "13:18:54 update ba8d1d3c \u2192 bdd4d587 \u00b7 1 file(s): web/guest/index.html",
-  "13:18:54 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "13:19:57 update bdd4d587 \u2192 47b6ffb2 \u00b7 1 file(s): web/panel/studio.html",
+  "13:19:57 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
-  "song": "Spanker x KM x Cho x Jonna Fraser \u2013 LET ME LOVE U",
+  "song": "Zlatan x Peruzzi x Shoday \u2013 Inferno",
   "listeners": 6,
   "obs": true,
-  "seg_age": 1.9,
+  "seg_age": 0.6,
   "problems": [
    {
     "id": "av_buffer",
