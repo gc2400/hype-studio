@@ -1,17 +1,17 @@
 {
- "time": "2026-11-30T12:58:16",
+ "time": "2026-11-30T13:02:24",
  "result": "ok",
- "commit": "92c5211402f00245f8b470a60c81a09defae4af7",
- "subject": "Camera detail line back under Your cameras; the STATUS row keeps a short camera label (CAM 1 \u00b7 720p, or the problem)",
+ "commit": "1f03933636ef799d8f57e755ce22ee335dedc6f3",
+ "subject": "Guest page with the phone sideways: no scrolling \u2013 the show fills the left, own camera + status + big Mute / Leave on the right; before joining camera left, devices + Join right; devices during the call behind a gear button; red status box while the show is live",
  "log": [
-  "12:58:16 update 88c715dd \u2192 92c52114 \u00b7 1 file(s): web/panel/studio.html",
-  "12:58:16 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "13:02:24 update 92c52114 \u2192 1f039336 \u00b7 1 file(s): web/guest/index.html",
+  "13:02:24 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
-  "song": "LilJuvie X PB \u2013 Hood",
+  "song": "Idaly x Ronnie Flex x Frenna \u2013 POPULAIR",
   "listeners": 7,
   "obs": true,
-  "seg_age": 1.4,
+  "seg_age": 1.0,
   "problems": [
    {
     "id": "av_buffer",
