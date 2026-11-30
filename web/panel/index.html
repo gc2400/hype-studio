@@ -642,8 +642,12 @@ function pvLive() {      // never two at once: one connection, one waiting retry
 // 30 Nov: the slots play the server's small copy (640x360, picture only: "cam1_lo") – a full camera is up to 1080p and
 // 4 slots + the preview were 5 big decodes for small boxes; no small copy (yet): the full stream, as before
 async function smallPlay(path) {
-  try { return await HypeRTC.play(path + '_lo', {key: LV.studio_key, video: true, audio: false}); }
-  catch (e) { return HypeRTC.play(path, {key: LV.studio_key, video: true}); }
+  // the server makes the small copy only while someone watches (30 Nov): the first viewer waits a few seconds for it
+  for (let i = 0; i < 3; i++) {
+    try { return await HypeRTC.play(path + '_lo', {key: LV.studio_key, video: true, audio: false}); }
+    catch (e) { await new Promise(r => setTimeout(r, 2500)); }
+  }
+  return HypeRTC.play(path, {key: LV.studio_key, video: true});
 }
 // 29 Nov, lighter panel: a muted live video (preview, camera slots) scrolled out of view is paused – the connection stays and it
 // plays on at once when it comes back into view; with the preview sound on it always keeps playing
