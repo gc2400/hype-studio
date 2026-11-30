@@ -607,3 +607,4 @@
 2026-11-30T12:42:50 ok bab78455 Small copies: processor decode + x264 (the VA-API chain failed at every picture-size change of a live camera and restarted every few seconds, each restart asking the laptop for a keyframe); Broadcast top row no longer races with the stats poll
 2026-11-30T12:50:02 ok 91b5df7d Studio cameras / screen: tell Chrome a start + floor bitrate (60 % of the chosen camera bitrate) in the server's answer - MediaMTX gives Chrome no bandwidth feedback, so it stayed stuck at 1-2 Mbps with 0 % loss; guests unchanged. Top STATUS row shows the same camera numbers and verdict as the camera line
 2026-11-30T12:51:05 ok 88c715dd Camera detail line (encoder, advice) moved into the Connection section
+2026-11-30T12:58:16 ok 92c52114 Camera detail line back under Your cameras; the STATUS row keeps a short camera label (CAM 1 · 720p, or the problem)

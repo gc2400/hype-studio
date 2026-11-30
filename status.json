@@ -1,17 +1,17 @@
 {
- "time": "2026-11-30T12:51:05",
+ "time": "2026-11-30T12:58:16",
  "result": "ok",
- "commit": "88c715dd8ce5ffe11dc639a584539a405039313c",
- "subject": "Camera detail line (encoder, advice) moved into the Connection section",
+ "commit": "92c5211402f00245f8b470a60c81a09defae4af7",
+ "subject": "Camera detail line back under Your cameras; the STATUS row keeps a short camera label (CAM 1 \u00b7 720p, or the problem)",
  "log": [
-  "12:51:05 update 91b5df7d \u2192 88c715dd \u00b7 1 file(s): web/panel/studio.html",
-  "12:51:05 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "12:58:16 update 88c715dd \u2192 92c52114 \u00b7 1 file(s): web/panel/studio.html",
+  "12:58:16 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
-  "song": "ARLENE MC \u2013 MAMAZOTA",
-  "listeners": 8,
+  "song": "LilJuvie X PB \u2013 Hood",
+  "listeners": 7,
   "obs": true,
-  "seg_age": 0.7,
+  "seg_age": 1.4,
   "problems": [
    {
     "id": "av_buffer",
