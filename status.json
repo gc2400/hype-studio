@@ -1,17 +1,17 @@
 {
- "time": "2026-11-30T22:49:48",
+ "time": "2026-11-30T22:50:52",
  "result": "ok",
- "commit": "e9a414520a2f77bf9fc0ead375ddc969c85385bc",
- "subject": "Option 1 lab (two players in lockstep): opt1_make.py makes a lab copy of radio.liq with a TV player + its own processing; pack_tv.py makes the paired videos' soundtracks on the song timeline (stereo, float). Lab only, not installed",
+ "commit": "d40e11015d32b49af8266108499fdf6d09a67927",
+ "subject": "Option 1 lab driver + meter",
  "log": [
-  "22:49:47 update 4d22129e \u2192 e9a41452 \u00b7 0 file(s): none (not server files)",
-  "22:49:48 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "22:50:52 update e9a41452 \u2192 d40e1101 \u00b7 0 file(s): none (not server files)",
+  "22:50:52 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
   "song": "Ozuna \u2013 Dile Que Tu Me Quieres",
   "listeners": 2,
   "obs": true,
-  "seg_age": 1.7,
+  "seg_age": 0.1,
   "problems": [],
   "ok": true
  },
