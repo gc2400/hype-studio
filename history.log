@@ -618,3 +618,4 @@
 2026-11-30T13:49:26 ok df01b372 Small copies only while someone watches (panel preview / Broadcast page / a small copy itself; kept 90 s after); pages wait a few seconds for the copy before falling back to the full stream
 2026-11-30T13:50:30 ok d5664bf3 Panel slots: wait a few seconds for the small copy (made only while someone watches) before using the full stream
 2026-11-30T14:30:21 ok 0f94f3c7 Option 1 step 1: pack6.py – one 6-channel file per paired song (radio version FL/FR + video soundtrack BL/BR, aligned); not installed yet, run by hand
+2026-11-30T14:31:25 ok 89ec345d pack6: 32-bit float WavPack (a soundtrack +19 dB over its song clipped in 16-bit FLAC)

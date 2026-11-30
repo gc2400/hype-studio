@@ -1,17 +1,17 @@
 {
- "time": "2026-11-30T14:30:21",
+ "time": "2026-11-30T14:31:25",
  "result": "ok",
- "commit": "0f94f3c7150fbe9474835ed170aa725a5a166afc",
- "subject": "Option 1 step 1: pack6.py \u2013 one 6-channel file per paired song (radio version FL/FR + video soundtrack BL/BR, aligned); not installed yet, run by hand",
+ "commit": "89ec345df2ff281101dd21e38da2ee920409ee30",
+ "subject": "pack6: 32-bit float WavPack (a soundtrack +19 dB over its song clipped in 16-bit FLAC)",
  "log": [
-  "14:30:21 update d5664bf3 \u2192 0f94f3c7 \u00b7 0 file(s): none (not server files)",
-  "14:30:21 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "14:31:25 update 0f94f3c7 \u2192 89ec345d \u00b7 0 file(s): none (not server files)",
+  "14:31:25 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
   "song": "Boechi \u2013 Lipstick",
   "listeners": 2,
   "obs": true,
-  "seg_age": 0.2,
+  "seg_age": 1.6,
   "problems": [],
   "ok": true
  },
