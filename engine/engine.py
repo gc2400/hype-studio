@@ -683,6 +683,10 @@ class TV:
             try: self.prog = self.cl.get_current_program_scene().current_program_scene_name   # what OBS really shows now
             except Exception: self.prog = None
             self._tr = None
+            # a NEW OBS (OBS or engine restarted – not just a reconnect after a hiccup): the main loop puts everything back once OBS is ready
+            try: pid = subprocess.run(["pgrep", "-xo", "obs"], capture_output=True, text=True, timeout=3).stdout.strip()
+            except Exception: pid = None
+            if pid != getattr(self, "obs_pid", None): self.obs_pid = pid; self.fresh = time.time()
             try: self.layer_alpha(self.cl)
             except Exception as e: log.warning("Live Layer transparency: %s", e)
             try: self.layer_top(self.cl)
@@ -4707,6 +4711,21 @@ def tv_info():
     return {"ch": TVF["ch"], "since": TVF["since"], "manual": b["manual"], "grid": b["grid"],
             "stations": [{"id": x["id"], "name": x["name"], "color": x.get("color"), "ok": tv_station_ok(x["id"])} for x in chancfg.load()]}
 
+def obs_restored():
+    """30 Nov: after OBS (re)starts, once it is ready: the logo + Live Layer back to what they should be (the restart had left
+    them at 75 % – stopped halfway through a jingle fade), the logo's Fade filter at full, and the music video put at the
+    right spot at once (the first try came while OBS was not ready yet, and the normal check only corrects drifts over 0.6 s).
+    Raises while OBS is not ready – the main loop tries again every second (up to 90 s)."""
+    with E.tv.olock:
+        cl = E.tv.client(); cl.get_current_program_scene()           # (raises "not ready" until OBS is)
+        want = 0.0 if GFX["hide"] else 1.0
+        for src in GFX_SRC:
+            fl = [f["filterName"] for f in cl.get_source_filter_list(src).filters]
+            if "JHide" in fl: cl.set_source_filter_settings(src, "JHide", {"opacity": want}, True)
+            if src == "Logo" and "Fade" in fl: cl.set_source_filter_settings("Logo", "Fade", {"opacity": 1.0}, True)
+    resync_tv(force=True)
+    E.tv.fresh = 0
+    log.info("after OBS restart: logo / graphics at %d %%, the music video put back in step", 0 if GFX["hide"] else 100)
 def resync_tv(force=False):
     """After an OBS or engine restart: show the clip of the song on air again, at the right spot. force: right now (after a jump)."""
     if (E.stopped and not TVF["ch"]) or (TVF["ch"] and TVF.get("stopped")):      # stopped: Branding stays
@@ -6207,6 +6226,10 @@ def loop():
         if int(time.time()) % 10 == 0:
             try: reload_changed_pages()
             except Exception as e: log.warning("pages: %s", e)
+        if getattr(E.tv, "fresh", 0) and time.time() - E.tv.fresh > 3:
+            try: obs_restored()
+            except Exception as e:
+                if time.time() - E.tv.fresh > 90: E.tv.fresh = 0; log.warning("after OBS restart: gave up – %s", e)
         if time.time() - last_sync > 20:
             last_sync = time.time()
             try: resync_tv()
