@@ -1,17 +1,18 @@
 {
- "time": "2026-11-30T13:30:13",
+ "time": "2026-11-30T13:49:26",
  "result": "ok",
- "commit": "b09a1e515f8602328e6f52b79ab3255bbd0fe64e",
- "subject": "Broadcast page: Camera 2 and Share screen only shown when used (+ Camera 2 / + Share screen to open them); a short show report after END LIVE (duration, recording, studio drop-outs, camera quality, guests' internet) with Copy",
+ "commit": "df01b3725016738d46d18271af55a0000fbd4ed9",
+ "subject": "Small copies only while someone watches (panel preview / Broadcast page / a small copy itself; kept 90 s after); pages wait a few seconds for the copy before falling back to the full stream",
  "log": [
-  "13:30:13 update 47b6ffb2 \u2192 b09a1e51 \u00b7 1 file(s): web/panel/studio.html",
-  "13:30:13 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "13:48:41 update b09a1e51 \u2192 df01b372 \u00b7 2 file(s): engine/smallcopies.py, web/panel/studio.html",
+  "13:48:41 restart hype-small",
+  "13:49:26 installed OK \u00b7 restarted: hype-small"
  ],
  "guard": {
-  "song": "Clarence x Jeon \u2013 Kalor",
-  "listeners": 4,
+  "song": "Eve \u2013 Who's That Girl",
+  "listeners": 2,
   "obs": true,
-  "seg_age": 0.2,
+  "seg_age": 1.9,
   "problems": [],
   "ok": true
  },
