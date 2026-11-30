@@ -1,5 +1,7 @@
 /* Hype Studio – tiny WebRTC helper for the studio and guest pages.
    Sends (WHIP) and receives (WHEP) streams through MediaMTX on our own server: /live/<path>/whip|whep */
+// 30 Nov: ?mtxtest=1 in the page address = this tab uses the TEST stream server (new MediaMTX version) – everyone else the live one
+const MTX = new URLSearchParams(location.search).has('mtxtest') ? '/livetest/' : '/live/';
 const HypeRTC = (() => {
   const ICE = [{urls: 'stun:stun.l.google.com:19302'}];
   function waitIce(pc, ms = 2000) {
@@ -50,7 +52,7 @@ const HypeRTC = (() => {
       // Chrome where to start and the floor (60 % of the chosen camera bitrate); a real loss still shows on the page.
       // Only the studio's own cameras / screen (o.floor): guests on weak lines must still be able to go low.
       const vk = o.floor ? o.videoKbps : 0, fix = a => { if (o.audioKbps) a = opusSdp(a, o.audioKbps, st); if (vk) a = videoRate(a, vk); return a; };
-      await exchange(`/live/${path}/whip`, pc, (o.audioKbps || vk) ? fix : null, o.key);
+      await exchange(`${MTX}${path}/whip`, pc, (o.audioKbps || vk) ? fix : null, o.key);
     } catch (e) { try { pc.close(); } catch (_) {} throw e; }
     // video adapts to the connection: on a weak line the browser lowers the resolution first and keeps the motion smooth
     pc.getSenders().forEach(s => { if (s.track && s.track.kind === 'video') { const p = s.getParameters(); p.encodings = p.encodings && p.encodings.length ? p.encodings : [{}];
@@ -77,7 +79,7 @@ const HypeRTC = (() => {
       const offer = await pc.createOffer();
       offer.sdp = opusSdp(offer.sdp, 256, true);        // receive in STEREO (without stereo=1 Chrome folds Opus down to mono)
       await pc.setLocalDescription(offer);
-      await exchange(`/live/${path}/whep`, pc, null, o.key);
+      await exchange(`${MTX}${path}/whep`, pc, null, o.key);
     } catch (e) { try { pc.close(); } catch (_) {} throw e; }
     return {pc, stream};
   }
