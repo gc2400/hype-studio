@@ -59,14 +59,31 @@ p.small{font-size:12px}p.small b{color:var(--txt)}
   body.incall #airBox video{height:100%;aspect-ratio:auto;border-radius:0}
   body.incall #me{grid-area:me;height:auto;aspect-ratio:16/9;border-radius:10px!important}
   body.incall #inCall{grid-area:call;min-height:0;padding:10px;gap:8px;overflow:hidden}
-  body.incall #inCall .state{font-size:13px;flex-wrap:wrap}body.incall #tip{display:none}
+  body.incall #inCall .state{font-size:13px;flex-wrap:wrap}body.incall #tip{font-size:12px;line-height:1.35}
   /* iPhone Safari (30 Nov): the bars eat height – Mute + Leave side by side, Settings as a clear full-width button */
-  body.incall #inCall .row{flex-direction:row;gap:8px;margin-top:auto}body.incall #inCall .row .btn{min-height:46px;font-size:14px;padding:0 6px}
+  body.incall #inCall .row{flex-direction:row;gap:8px}body.incall #inCall .gear{margin-top:auto}body.incall #inCall .row .btn{min-height:46px;font-size:14px;padding:0 6px}
   body.incall .gear{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:42px;border-radius:12px;border:1px solid var(--y);background:transparent;color:var(--y);font:inherit;font-size:14px;font-weight:800;cursor:pointer;padding:0}
   /* devices during the call: behind the gear, as a panel over the right side */
   body.incall #setup{display:none}
   body.incall.showset #setup{display:flex;position:fixed;z-index:5;top:10px;right:10px;bottom:10px;width:290px;padding:12px;background:var(--card);border:1px solid var(--line2);border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
   body.incall.onair #inCall{background:#2A0E16;border:1px solid var(--r)}
+}
+/* 30 Nov: a phone held UPRIGHT – compact, so it fits one screen; Join stays visible at the bottom (also with the "turn your
+   phone" note); in the call the devices sit behind Settings, like sideways */
+@media (orientation:portrait) and (max-width:520px){
+  .wrap{padding:10px 12px;gap:10px}
+  .top{padding:0;gap:10px}.top img{width:38px;height:38px}h1{font-size:17px}.top .sub{font-size:10px}
+  #ok:not([hidden]){gap:10px!important}#ok>p{font-size:13px;line-height:1.4}
+  .turn{padding:8px 10px;gap:10px;border-radius:12px}.turn span{display:none}.turn b{font-size:14px}.turn .btn{min-height:38px;font-size:13px;padding:0 10px}
+  #me{max-height:26vh}
+  #setup{padding:10px 12px;gap:7px}#setup select{min-height:40px;font-size:14px}#setup label{font-size:12px;gap:3px}p.small{display:none}
+  .hp{font-size:12px}.hp span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  #joinRow{position:sticky;bottom:0;z-index:3;padding:8px 0 calc(8px + env(safe-area-inset-bottom));margin-bottom:-10px;background:var(--bg)}#joinRow .btn{min-height:50px;font-size:16px}
+  body.incall #setup{display:none}
+  body.incall .gear{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;border-radius:12px;border:1px solid var(--y);background:transparent;color:var(--y);font:inherit;font-size:15px;font-weight:800;cursor:pointer}
+  body.incall.showset #setup{display:flex;position:fixed;z-index:5;left:10px;right:10px;bottom:10px;max-height:85%;overflow:auto;background:var(--card);border:1px solid var(--line2);box-shadow:0 10px 40px rgba(0,0,0,.6)}
+  body.incall #ok>p{display:none}
+  body.incall #inCall{padding:12px;gap:8px}body.incall #inCall .row .btn{min-height:50px}
 }
 .setclose{display:none}body.incall.showset .setclose{display:block}
 .meter{height:8px;border-radius:5px;background:var(--deep);overflow:hidden}.meter i{display:block;height:100%;width:0;background:var(--g)}
@@ -92,8 +109,8 @@ p.small{font-size:12px}p.small b{color:var(--txt)}
     <div class="row" id="joinRow"><button class="btn y" id="joinV">Join with video</button><button class="btn o" id="joinA">Audio only</button></div>
     <div class="card" id="inCall" hidden>
       <div class="state"><span class="dot" id="dot"></span><span id="st">Connecting…</span></div>
-      <button class="gear" id="gear" aria-label="Camera, microphone and headphones" title="Camera, microphone and headphones"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Settings</button>
       <p id="tip">You hear the studio. When the host brings you in, you're on air.</p>
+      <button class="gear" id="gear" aria-label="Settings: camera, microphone and headphones">Settings</button>
       <div class="row"><button class="btn o" id="mute">Mute mic</button><button class="btn r" id="leave">Leave</button></div>
     </div>
   </div>
