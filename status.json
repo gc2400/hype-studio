@@ -1,26 +1,19 @@
 {
- "time": "2026-11-30T13:19:57",
+ "time": "2026-11-30T13:30:13",
  "result": "ok",
- "commit": "47b6ffb21be4b29c5af001009e5b5b84a273e54c",
- "subject": "Broadcast page: Disconnect back in place of the Connect studio button (step 1)",
+ "commit": "b09a1e515f8602328e6f52b79ab3255bbd0fe64e",
+ "subject": "Broadcast page: Camera 2 and Share screen only shown when used (+ Camera 2 / + Share screen to open them); a short show report after END LIVE (duration, recording, studio drop-outs, camera quality, guests' internet) with Copy",
  "log": [
-  "13:19:57 update bdd4d587 \u2192 47b6ffb2 \u00b7 1 file(s): web/panel/studio.html",
-  "13:19:57 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "13:30:13 update 47b6ffb2 \u2192 b09a1e51 \u00b7 1 file(s): web/panel/studio.html",
+  "13:30:13 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
-  "song": "Zlatan x Peruzzi x Shoday \u2013 Inferno",
-  "listeners": 6,
+  "song": "Clarence x Jeon \u2013 Kalor",
+  "listeners": 4,
   "obs": true,
-  "seg_age": 0.6,
-  "problems": [
-   {
-    "id": "av_buffer",
-    "text": "TV sound behind the picture (OBS audio buffering)",
-    "since": 1796038969.2450712,
-    "level": "bad"
-   }
-  ],
-  "ok": false
+  "seg_age": 0.2,
+  "problems": [],
+  "ok": true
  },
  "services": {
   "hype-radio": "active",

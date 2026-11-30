@@ -614,3 +614,4 @@
 2026-11-30T13:16:49 ok ba8d1d3c Panel preview: the decoding line is hidden by default; an i button in the preview's controls shows / hides it (remembered)
 2026-11-30T13:18:54 ok bdd4d587 Guest page: smaller Mute / Leave / Settings so they are never cut off (iPhone), room for the home bar
 2026-11-30T13:19:57 ok 47b6ffb2 Broadcast page: Disconnect back in place of the Connect studio button (step 1)
+2026-11-30T13:30:13 ok b09a1e51 Broadcast page: Camera 2 and Share screen only shown when used (+ Camera 2 / + Share screen to open them); a short show report after END LIVE (duration, recording, studio drop-outs, camera quality, guests' internet) with Copy
