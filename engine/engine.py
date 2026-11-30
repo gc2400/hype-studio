@@ -196,7 +196,7 @@ ID_OFFSET, ID_DUCK = 0.2, 0.5   # the ID starts 0.2 s into the song (26 Nov, Gia
 PUSH_LEAD = 15.0      # the next item goes to Liquidsoap 15 s before the song on air ends (see push_next)
 CLOCK_POS = SP("/var/lib/hype/clock_pos.json"); PLAN_FILE = SP("/var/lib/hype/upnext_plan.json")
 SNAPS_FILE = SP("/var/lib/hype/plan_snaps.json"); MINE_FILE = SP("/var/lib/hype/upnext_mine.json")
-TV_AUDIO_BUF = 0.20  # the radio's 0.2 s cushion on the line to OBS (radio.liq, 26 Nov): the videos start that much later too
+TV_AUDIO_BUF = 0.30  # 1 Dec: one clock, 0.3 s inside the sound system (was 0.20 = the cushion). the radio's 0.2 s cushion on the line to OBS (radio.liq, 26 Nov): the videos start that much later too
 MEDIA_STUDIO_PLAYOUT = 0.20   # LIVE: the studio mix in OBS ('Studio audio', a WebRTC player) plays ~0.2 s after it reaches the server
 def tv_lag():
     """How long after the radio starts a song its sound is heard on TV: normally AV_LAG (incl. the 0.2 s cushion); while LIVE the
@@ -683,6 +683,10 @@ class TV:
             try: self.prog = self.cl.get_current_program_scene().current_program_scene_name   # what OBS really shows now
             except Exception: self.prog = None
             self._tr = None
+            # a NEW OBS (OBS or engine restarted – not just a reconnect after a hiccup): the main loop puts everything back once OBS is ready
+            try: pid = subprocess.run(["pgrep", "-xo", "obs"], capture_output=True, text=True, timeout=3).stdout.strip()
+            except Exception: pid = None
+            if pid != getattr(self, "obs_pid", None): self.obs_pid = pid; self.fresh = time.time()
             try: self.layer_alpha(self.cl)
             except Exception as e: log.warning("Live Layer transparency: %s", e)
             try: self.layer_top(self.cl)
@@ -4244,6 +4248,9 @@ class H(BaseHTTPRequestHandler):
                         if it["path"].startswith(VOICE_PFX): it["voice"] = True; it["played"] = played.get(it["path"])
                 return self.send(200, b)
             if p == "/live": return self.send(200, E.live.status())
+            if p == "/live_reports":
+                try: return self.send(200, {"reports": json.load(open(REPORTS))})
+                except Exception: return self.send(200, {"reports": []})
             if p == "/guest_info":      # public (guest page): who am I, which other guests are on
                 slot, info = E.live.guest_by_token((qs.get("t") or [""])[0])
                 if not slot: return self.send(404, {"error": "This guest link is not valid (any more). Ask Hype Radio for a new one."})
@@ -4344,6 +4351,12 @@ class H(BaseHTTPRequestHandler):
                     if not L.live and not L.status().get("studio_online"):    # never on air without the studio: that would be silence / the automation
                         return self.send(409, dict(L.status(), error="The studio is not connected – open Broadcast and connect the studio first"))
                     L.set_live(True)
+                elif a == "report":     # 30 Nov: the Broadcast page's show report after END LIVE – kept on the server (last 60)
+                    rep = {"t": time.time(), "when": str(d.get("when") or "")[:40], "lines": [str(x)[:400] for x in (d.get("lines") or [])][:30]}
+                    try: allr = json.load(open(REPORTS))
+                    except Exception: allr = []
+                    allr = ([rep] + allr)[:60]; tmp = REPORTS + ".tmp"; json.dump(allr, open(tmp, "w")); os.replace(tmp, REPORTS)
+                    return self.send(200, {"ok": True})
                 elif a == "target": L.set_target(d.get("target") or None)     # Broadcast → which station you go LIVE on
                 elif a == "off":
                     L.set_live(False)
@@ -4707,6 +4720,21 @@ def tv_info():
     return {"ch": TVF["ch"], "since": TVF["since"], "manual": b["manual"], "grid": b["grid"],
             "stations": [{"id": x["id"], "name": x["name"], "color": x.get("color"), "ok": tv_station_ok(x["id"])} for x in chancfg.load()]}
 
+def obs_restored():
+    """30 Nov: after OBS (re)starts, once it is ready: the logo + Live Layer back to what they should be (the restart had left
+    them at 75 % – stopped halfway through a jingle fade), the logo's Fade filter at full, and the music video put at the
+    right spot at once (the first try came while OBS was not ready yet, and the normal check only corrects drifts over 0.6 s).
+    Raises while OBS is not ready – the main loop tries again every second (up to 90 s)."""
+    with E.tv.olock:
+        cl = E.tv.client(); cl.get_current_program_scene()           # (raises "not ready" until OBS is)
+        want = 0.0 if GFX["hide"] else 1.0
+        for src in GFX_SRC:
+            fl = [f["filterName"] for f in cl.get_source_filter_list(src).filters]
+            if "JHide" in fl: cl.set_source_filter_settings(src, "JHide", {"opacity": want}, True)
+            if src == "Logo" and "Fade" in fl: cl.set_source_filter_settings("Logo", "Fade", {"opacity": 1.0}, True)
+    resync_tv(force=True)
+    E.tv.fresh = 0
+    log.info("after OBS restart: logo / graphics at %d %%, the music video put back in step", 0 if GFX["hide"] else 100)
 def resync_tv(force=False):
     """After an OBS or engine restart: show the clip of the song on air again, at the right spot. force: right now (after a jump)."""
     if (E.stopped and not TVF["ch"]) or (TVF["ch"] and TVF.get("stopped")):      # stopped: Branding stays
@@ -5340,6 +5368,7 @@ def nowplaying_api():
                      "tv_station": None if CH else TVF.get("ch"), "live_station": None if CH else (E.live.target() if E.live.live else None)}}
 
 GUARD_CONF = "/var/lib/hype/guard_conf.json"
+REPORTS = "/var/lib/hype/show_reports.json"      # the Broadcast page's show reports (30 Nov)
 def rights_report(qs, as_csv):
     """Reports → Rights: every song that went on air between two dates (music only, no jingles / ads) as a playlist for the
     music rights organisations (BumaStemra / Sena), and a check of the usual webradio rule: max 4 songs by the same artist
@@ -6207,6 +6236,10 @@ def loop():
         if int(time.time()) % 10 == 0:
             try: reload_changed_pages()
             except Exception as e: log.warning("pages: %s", e)
+        if getattr(E.tv, "fresh", 0) and time.time() - E.tv.fresh > 3:
+            try: obs_restored()
+            except Exception as e:
+                if time.time() - E.tv.fresh > 90: E.tv.fresh = 0; log.warning("after OBS restart: gave up – %s", e)
         if time.time() - last_sync > 20:
             last_sync = time.time()
             try: resync_tv()
