@@ -248,13 +248,28 @@ function mainTv() {
     return window.__mainFetch('/api/state').then(r => r.json()).then(d => { MTV = d; });
   }).catch(() => {});
 }
-setInterval(mainTv, 1000); mainTv();
+setInterval(() => { if (!document.hidden) mainTv(); }, 3000); mainTv();   // (2 Dec, lighter: was every 1 s, also in a hidden tab – 2-3 calls a second on a station's panel)
 // (27 Nov, first live show: the RADIO dot went red now and then while the radio played fine – any hiccup painted it red:
 //  one missed answer from Studio, or an error while drawing the page. Now: red only when the radio is really stopped, or
 //  after 3 answers in a row did not come (and then the dot says so: "no answer from Studio").)
 let stFails = 0;
-function refresh() { return api('state').then(d => { stFails = 0; S = d; if (MTV && document.documentElement.classList.contains('ch-tv')) TVKEYS.forEach(k => { if (k in MTV) S[k] = MTV[k]; }); skew = Date.now() / 1000 - d.server_time; try { localStorage.setItem('hypeSkew', skew); } catch (e) {}
-  try { render(); } catch (e) { console.error('On Air: drawing the page failed', e); } }).catch(() => { if (++stFails >= 3) { const r = $('#stRadio'); r.className = 'chip bad'; r.title = 'No answer from Studio (network?) – the radio itself may be fine'; } }); }
+// 2 Dec, lighter panel: ONE call every 2 s for the state + LIVE + the lower third (was 3 calls: ~62 → 30 a minute). Only on Hype
+// Radio's own panel (a station's panel asks its own engine). A Studio without /poll yet answers "not found": then the separate
+// calls, as before.
+const POLLOK = (() => { try { return (localStorage.getItem('hypeCh') || 'main') === 'main'; } catch (e) { return true; } })();
+let POLL = POLLOK ? null : false, LTJ = '';
+function stFail() { if (++stFails >= 3) { const r = $('#stRadio'); r.className = 'chip bad'; r.title = 'No answer from Studio (network?) – the radio itself may be fine'; } }
+function refresh() {
+  if (POLL !== false) return api('poll').then(d => {
+    if (!d || !d.state) { POLL = false; return refresh(); }
+    POLL = true; stateIn(d.state);
+    if (d.live) { LV = d.live; lvRender(); window.hypeRec && hypeRec(d.live.rec, d.live); }
+    if (d.lower) { const j = JSON.stringify(d.lower); if (j !== LTJ) { LTJ = j; LT = d.lower; ltRender(); } }
+  }).catch(stFail);
+  return api('state').then(stateIn).catch(stFail);
+}
+function stateIn(d) { stFails = 0; S = d; if (MTV && document.documentElement.classList.contains('ch-tv')) TVKEYS.forEach(k => { if (k in MTV) S[k] = MTV[k]; }); skew = Date.now() / 1000 - d.server_time; try { localStorage.setItem('hypeSkew', skew); } catch (e) {}
+  try { render(); } catch (e) { console.error('On Air: drawing the page failed', e); } }
 function render() {
   const n = S.now || {};
   $('#bAuto').classList.toggle('on', S.auto); $('#bManual').classList.toggle('on', !S.auto);
@@ -611,7 +626,7 @@ $('#lvGo').onclick = () => {
 };
 $('#lvRec').onclick = () => api(LV.rec ? 'live/rec_stop' : 'live/rec_start', {}).then(d => { LV = d; lvRender(); window.hypeRec && hypeRec(d.rec, d); toast(LV.rec ? 'Recording – Library → Recordings' : 'Recording saved in /recordings'); });
 // hidden tab: no polling - except with the preview sound on (it plays on in the background and must be muted when LIVE starts)
-lvLoad(); setInterval(() => { if (!document.hidden || !$('#pvv').muted) lvLoad(); }, 3000); setInterval(lvRender, 1000);
+lvLoad(); setInterval(() => { if (POLL === true && !document.hidden) return; if (!document.hidden || !$('#pvv').muted) lvLoad(); }, 3000); setInterval(() => { if (!document.hidden) lvRender(); }, 1000);   // (2 Dec: on /poll the 2 s state call brings LIVE too)
 // ---------- lower third ----------
 let LT = null;
 function ltLoad() { api('lower').then(L => { LT = L; ltRender(); }).catch(() => {}); }
@@ -626,7 +641,7 @@ function ltRender() {
 function ltSend(action) { const [style, size] = $('#ltStyle').value.split('|');
   return api('cmd/lower', {action, style, size, name: $('#ltName').value, role: $('#ltRole').value, handle: ''}).then(r => { if (r.ok === false) toast(r.error, 1); else { LT = r.lower; ltRender(); } }); }
 $('#ltShow').onclick = () => ltSend('show'); $('#ltHide').onclick = () => ltSend('hide');
-ltLoad(); setInterval(() => { if (!document.hidden) ltLoad(); }, 5000);
+ltLoad(); setInterval(() => { if (!document.hidden && POLL !== true) ltLoad(); }, 5000);   // (2 Dec: on /poll the lower third comes with the state)
 // ---------- preview ----------
 // live video preview of the TV (WebRTC from our own server, ~0.5 s delay); falls back to pictures if it can't connect
 let PVC = null, pvFails = 0, pvWait = null;
@@ -654,6 +669,14 @@ async function smallPlay(path) {
 const VIS = new IntersectionObserver(es => es.forEach(e => { const v = e.target;
   if (e.isIntersecting) { if (v.paused && v.srcObject) v.play().catch(() => {}); } else if (v.muted && !v.paused && v.srcObject) v.pause(); }), {threshold: 0.01});
 const visAll = () => document.querySelectorAll('video').forEach(v => { if (!v._vis) { v._vis = true; VIS.observe(v); } });
+// 2 Dec, lighter: a box with live videos (camera slots, guests) out of view for 20 s closes its connections – the server stops
+// sending (a paused video still received everything); back in view it reconnects (a few seconds)
+const FAR = {}, FAROBS = new IntersectionObserver(es => es.forEach(e => { FAR['#' + e.target.id] = e.isIntersecting ? 0 : (FAR['#' + e.target.id] || Date.now()); }), {threshold: 0.01});
+function farAway(sel) { const el = $(sel); if (!el) return false; if (!el._far) { el._far = true; FAR[sel] = 0; FAROBS.observe(el); } return !!FAR[sel] && Date.now() - FAR[sel] > 20000; }
+let GFAR = false;
+setInterval(() => { if (!$('#gList')) return;
+  if (farAway('#gList')) { if (!GFAR) { GFAR = true; Object.keys(GV).forEach(s => { GV[s].close(); delete GV[s]; }); } }
+  else if (GFAR) { GFAR = false; $('#gList').dataset.sig = ''; if (MODE === 'live') renderGuests(); } }, 2000);
 setInterval(visAll, 2000); visAll();      // (new <video>s appear when the camera slots are drawn)
 // 28 Nov: how this laptop decodes the live preview (video chip or processor), how long a frame takes and how many are dropped –
 // to find out why the laptop stutters with the preview + another video playing
@@ -801,7 +824,7 @@ $('#tvPrev').onclick = () => { TVPG[String(tvb)] = Math.max(0, (TVPG[String(tvb)
 $('#tvNext').onclick = () => { TVPG[String(tvb)] = (TVPG[String(tvb)] || 0) + 1; renderTv(); };
 $('#tvEdit').onclick = () => { TEDIT = !TEDIT; renderTv(); };
 let mvBusy = 0, mvT = null;
-setInterval(() => { if (!S || S.media_vol === undefined || Date.now() - mvBusy < 1500) return; $('#mediaVol').value = S.media_vol; $('#mediaVolV').textContent = dbTxt(S.media_vol); }, 1000);
+setInterval(() => { if (document.hidden || !S || S.media_vol === undefined || Date.now() - mvBusy < 1500) return; $('#mediaVol').value = S.media_vol; $('#mediaVolV').textContent = dbTxt(S.media_vol); }, 1000);
 $('#mediaVol').oninput = () => { mvBusy = Date.now(); const v = +$('#mediaVol').value; $('#mediaVolV').textContent = dbTxt(v); clearTimeout(mvT); mvT = setTimeout(() => api('cmd/media_vol', {value: v}), 120); };
 $('#mediaVol').ondblclick = () => { $('#mediaVol').value = 1; $('#mediaVol').oninput(); };
 // ---------- media pads: a picture or video from branding/media in the MEDIA scenes ----------
@@ -898,9 +921,9 @@ setInterval(() => { if (!document.hidden && !TEDIT) loadListeners(); }, 20000); 
 $('#mScene').onchange = () => { MSCENE = $('#mScene').value; try { localStorage.setItem('hypeMScene', MSCENE); } catch (e) {} };
 $$('#mSound [data-ms]').forEach(b => b.onclick = () => { MSOUND = b.dataset.ms; try { localStorage.setItem('hypeMSound', MSOUND); } catch (e) {} renderMediaPads(); });
 setInterval(() => { if (tvb === -1 && !document.hidden && !MUP) { loadMedia(); } }, 20000);
-setInterval(() => { $$('[data-livet]').forEach(e => { const s_ = Math.max(0, Date.now() / 1000 - +e.dataset.livet); e.textContent = Math.floor(s_ / 3600) + ':' + String(Math.floor(s_ % 3600 / 60)).padStart(2, '0') + ':' + String(Math.floor(s_ % 60)).padStart(2, '0'); });
+setInterval(() => { if (document.hidden) return; $$('[data-livet]').forEach(e => { const s_ = Math.max(0, Date.now() / 1000 - +e.dataset.livet); e.textContent = Math.floor(s_ / 3600) + ':' + String(Math.floor(s_ % 3600 / 60)).padStart(2, '0') + ':' + String(Math.floor(s_ % 60)).padStart(2, '0'); });
   if (S && S.stream_note && S.stream_note.t !== window._snT) { window._snT = S.stream_note.t; toast(S.stream_note.text, 1); } }, 1000);
-setInterval(() => { { const k = JSON.stringify([(S && S.media) || null, (S && S.streams) || null, (S && S.web) || null]); if (k !== renderMediaPads._k) { renderMediaPads._k = k; renderTv(); } } }, 1000);
+setInterval(() => { if (document.hidden) return; { const k = JSON.stringify([(S && S.media) || null, (S && S.streams) || null, (S && S.web) || null]); if (k !== renderMediaPads._k) { renderMediaPads._k = k; renderTv(); } } }, 1000);
 function padTick() {   // the playing bar on each pad
   const now = Date.now();
   if (tvb === -2) $$('#tvPads [data-li]').forEach(b => { const x = LSN.items[+b.dataset.li]; if (!x) return; const end = PLAYING[x.id], len = (x.duration || 5) * 1000, on = end && end > now;
@@ -913,7 +936,7 @@ function padTick() {   // the playing bar on each pad
     setW(b.querySelector('.bar'), on ? (100 * (end - now) / len).toFixed(1) + '%' : '0'); });
 }
 function setW(el, v) { if (el && el._w !== v) { el._w = v; el.style.width = v; } }      // (29 Nov: no style writes 10x a second when nothing plays)
-setInterval(padTick, 100);
+setInterval(() => { if (document.hidden) return; const now = Date.now(); if (!Object.values(PLAYING).some(e => e > now) && !(S && S.pad_loops && S.pad_loops.length) && !document.querySelector('#pads .playing, #tvPads .playing')) return; padTick(); }, 100);   // (2 Dec: only while a pad plays)
 // drop pictures / videos on the MEDIA pads (✎ EDIT): uploaded in pieces to branding/media, like the Library upload
 let MUP = 0;
 $('#mFile').onchange = () => { mediaUpload([...$('#mFile').files]); $('#mFile').value = ''; };
@@ -949,7 +972,7 @@ let DUCK = false; try { DUCK = localStorage.getItem('hypeDuck') === '1'; } catch
 // pads volume (also the intro sweepers): Liquidsoap vol_pads, 0 … +4 dB, double-click = 0 dB
 const dbTxt = v => v <= 0.001 ? '−∞' : ((v = 20 * Math.log10(v)) > 0 ? '+' : '') + v.toFixed(1) + ' dB';
 let padBusy = 0, padT;
-setInterval(() => { if (!S || !S.faders || Date.now() - padBusy < 1500) return; const v = S.faders.vol_pads ?? 1; $('#padVol').value = v; $('#padVolV').textContent = dbTxt(v); }, 1000);
+setInterval(() => { if (document.hidden || !S || !S.faders || Date.now() - padBusy < 1500) return; const v = S.faders.vol_pads ?? 1; $('#padVol').value = v; $('#padVolV').textContent = dbTxt(v); }, 1000);
 $('#padVol').oninput = () => { padBusy = Date.now(); const v = +$('#padVol').value; $('#padVolV').textContent = dbTxt(v); clearTimeout(padT); padT = setTimeout(() => api('cmd/fader', {name: 'vol_pads', value: v}), 80); };
 $('#padVol').ondblclick = () => { $('#padVol').value = 1; $('#padVol').oninput(); };
 let PVID = false; try { PVID = localStorage.getItem('hypePVid') === '1'; } catch (e) {}
@@ -1293,7 +1316,7 @@ const gearToggle = (g, box) => { const o = $(box).hidden; $(box).hidden = !o; $(
 $('#padGear').onclick = () => gearToggle('#padGear', '#padOpts');
 $('#tvGear').onclick = () => gearToggle('#tvGear', '#tvOpts');
 $('#bMediaStop').onclick = () => cmd('media_stop', {}).then(() => toast('Media off – back to the automatic scene'));
-setInterval(() => { $('#padSum').textContent = [DUCK && 'Duck', PVID && 'Video', PLOOP && 'Loop'].filter(Boolean).join(' · ');
+setInterval(() => { if (document.hidden) return; $('#padSum').textContent = [DUCK && 'Duck', PVID && 'Video', PLOOP && 'Loop'].filter(Boolean).join(' · ');
   $('#tvSum').textContent = {mute: 'Mute', duck: 'Duck', off: 'Music off'}[MSOUND] || ''; $('#bMediaStop').disabled = !(S && S.media); }, 1000);
 function applyMode(m) {
   MODE = m; try { localStorage.setItem('hypeMode', m); } catch (e) {}
@@ -1409,7 +1432,7 @@ function renderGuests() {
     el.querySelector('[data-lt]').onclick = () => { $('#ltName').value = g.name; $('#ltRole').value = LT && LT.visible ? $('#ltRole').value : ''; ltSend('show').then(() => toast(g.name + ' on screen')); };
     el.querySelector('[data-copy]').onclick = () => navigator.clipboard.writeText(location.origin + '/guest/?t=' + encodeURIComponent(g.token)).then(() => toast('Guest link copied'));
     el.querySelector('[data-rmg]').onclick = () => { if (confirm('Remove ' + g.name + '?')) api('live/guest_remove', {slot: s}).then(d => { LV = d; renderGuests(); }); };
-    if (g.online && (typeof HypeRTC !== 'undefined')) { if (GV[s]) GV[s].close(); GV[s] = HypeRTC.keep(s, async alive => { const r = await HypeRTC.play(s, {key: LV.studio_key, video: true}); if (!alive()) return r; const v = el.querySelector('video'); if (v) v.srcObject = r.stream; return r; }, () => {}); }
+    if (g.online && (typeof HypeRTC !== 'undefined') && !GFAR) { if (GV[s]) GV[s].close(); GV[s] = HypeRTC.keep(s, async alive => { const r = await HypeRTC.play(s, {key: LV.studio_key, video: true}); if (!alive()) return r; const v = el.querySelector('video'); if (v) v.srcObject = r.stream; return r; }, () => {}); }
     else if (GV[s]) { GV[s].close(); delete GV[s]; }
   });
 }
@@ -1426,7 +1449,7 @@ function renderSlotsPv() {
   const K = ['CAM 1', 'CAM 2', 'CAM 3', 'CAM 4'], src = c => LV.cams[c], info = c => (LV.sources || {})[src(c)] || {};
   const onl = K.filter(c => info(c).online).length;
   $('#slotsSum').textContent = onl + ' of 4 online'; $('#bSlots').title = 'Slots – ' + onl + ' of 4 online';
-  if (!slotsBox.open || document.hidden) { if (Object.keys(SLV).length) slotsClose(); return; }
+  if (!slotsBox.open || document.hidden || farAway('#slotsGrid')) { if (Object.keys(SLV).length) slotsClose(); return; }
   const scene = (S && S.scene) || '';
   const sig = K.map(c => src(c) + ':' + (info(c).online ? 1 : 0)).join('|');
   const g = $('#slotsGrid');
@@ -1445,17 +1468,24 @@ function renderSlotsPv() {
 }
 $('#bSlots').onclick = () => { slotsBox.open = !slotsBox.open; };
 slotsBox.addEventListener('toggle', () => { $('#bSlots').classList.toggle('on', slotsBox.open); $('#bSlots').setAttribute('aria-expanded', slotsBox.open); try { localStorage.setItem('hypeSlots', slotsBox.open ? '1' : '0'); } catch (e) {} if (!slotsBox.open) slotsClose(); renderSlotsPv(); });
-setInterval(renderSlotsPv, 1000);
+setInterval(renderSlotsPv, 1000);   // (closes the slots in a hidden tab by itself)
 // ---------- go ----------
-refresh(); setInterval(() => { if (!document.hidden) refresh(); }, 2000); setInterval(tick, 250); lib(); pvLive();
+refresh(); setInterval(() => { if (!document.hidden) refresh(); }, 2000); setInterval(() => { if (!document.hidden) tick(); }, 250); lib(); pvLive();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { refresh(); lvLoad(); ltLoad(); } });      // back on the tab: fresh at once
 </script>
 <div id="webWin" hidden></div>
 <style>#webWin{position:fixed;z-index:80;left:50%;top:60px;transform:translateX(-50%);width:min(1000px,96vw);background:var(--card);border:1px solid var(--line2);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.6);padding:10px}</style>
-<script src="browser.js"></script>
 <script>
-const WBX = HypeBrowser($('#webWin'), {api, cmd, toast, getState: () => S, scene: () => MSCENE, sound: () => MSOUND, popout: true, close: true, onClose: () => { $('#webWin').hidden = true; }});
-function webOpen() { $('#webWin').hidden = false; WBX.start(); }
+// 2 Dec, lighter: the browser window's script loads the first time you open it (it isn't needed until then)
+let WBX = null;
+function webOpen() {
+  const go = () => { $('#webWin').hidden = false; WBX.start(); };
+  if (WBX) return go();
+  const sc = document.createElement('script'); sc.src = 'browser.js';
+  sc.onload = () => { WBX = HypeBrowser($('#webWin'), {api, cmd, toast, getState: () => S, scene: () => MSCENE, sound: () => MSOUND, popout: true, close: true, onClose: () => { $('#webWin').hidden = true; }}); go(); };
+  sc.onerror = () => toast('The browser window could not load – try again', 1);
+  document.head.appendChild(sc);
+}
 </script>
 </body>
 </html>
