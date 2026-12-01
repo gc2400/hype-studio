@@ -3657,15 +3657,19 @@ def agc_loop():
             if lift > 0.3 or time.time() - lift_t < 4.0:              # lifting (or just done): the song AGC keeps still, the 3 s meter still has the lift in it
                 state = "lift" if lift > 0.3 else "hold"
                 if lvl > TARGET + 4.0: lift = max(0.0, lift - 1.0)     # safety: still too loud -> lift away fast
+                if age_ < HOLD_S: g += (0.0 - g) * DT / 5.0; avg = None      # 2 Dec: the previous song's gain glides back to 0 during the intro (songs are loudness-matched)
             elif st <= 0.01: g += (0.0 - g) * DT / 1.5; state = "off"       # off: back to 0 dB
             elif lvl > -40.0 and E.now and not E.stopped:
                 raw = lvl - g                                             # the level without our own gain
                 age = time.time() - (E.now.get("started") or 0)
                 if age >= HOLD_S: body = raw if body is None else body + (raw - body) * DT / 20.0   # intros never shape the body
-                if lvl > TARGET + 3.0:                                    # real overshoot: catch it fast, always
+                if lvl > TARGET + 3.5:                                    # real overshoot: catch it, always (2 Dec: over ~1 s, was 0.6 s – the limiter stops real peaks)
                     want = max(down_max, min(up_max, g - (lvl - TARGET)))
-                    g += (want - g) * min(1.0, DT / 0.6); state = "catch"
-                elif age < HOLD_S: state = "hold"                         # intro: judge the song by its body, not its intro
+                    g += (want - g) * min(1.0, DT / 1.0); state = "catch"
+                elif age < HOLD_S:                                        # intro: judge the song by its body, not its intro
+                    state = "hold"; g += (0.0 - g) * DT / 5.0; avg = None      # 2 Dec: the previous song's gain glides back to 0; the body is measured fresh
+                    # (it came into the body with the old song's gain + an average that still had the intro in it: it rode up, then the
+                    #  first loud part made it "catch" 1-3 dB down within a second – Gianno heard "goes high, then lower" after intros)
                 elif body is not None and raw < body - GATE_DB: state = "gate"                 # quiet part: freeze
                 else:
                     avg = raw if avg is None else avg + (raw - avg) * DT / 3.0
@@ -4088,6 +4092,8 @@ class H(BaseHTTPRequestHandler):
         u = urlparse(self.path); qs = parse_qs(u.query); p = u.path.replace("/api", "", 1)
         try:
             if p == "/state": return self.send(200, E.state())
+            if p == "/poll":      # 2 Dec, lighter panel: the state + LIVE + the lower third in ONE call (the panel asks every 2 s)
+                return self.send(200, {"state": E.state(), "live": E.live.status(), "lower": dict(LOWER, scene=E.tv.scene, live_layer=getattr(E.tv, "ll_on", True))})
             if p == "/tvnow": return self.send(200, {"now": E.now or None, "next": E.liq_next or None, "stopped": E.stopped, "t": time.time()})
             if p == "/tv": return self.send(200, tv_info())
             if p == "/library": return self.send(200, library(qs))
