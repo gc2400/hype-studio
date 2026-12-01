@@ -637,3 +637,4 @@
 2026-12-01T14:43:53 ok 8e66d590 Hype Radio TV sound: method B – one clock with a real 0.4 s buffer (pipe into pacat, clock sync none). Clock lab 2: 0 holes / 0.0 ms drift vs 12 holes / 1.6 s drift
 2026-12-01T15:40:17 ok d47f1652 paircap: search near the expected spot (fast)
 2026-12-01T17:36:42 ok a451de1e TV resync: the drift check counts the TV lag (with method B every clip looked 0.7 s behind and was re-cued once or twice)
+2026-12-01T20:51:00 ok 3013d29d Theme stations (Ambiente, Latina): method B on the TV line, as on Hype Radio – one clock with a real 0.4 s buffer (pipe into pacat, clock sync none)

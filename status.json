@@ -1,19 +1,18 @@
 {
- "time": "2026-12-01T17:36:42",
+ "time": "2026-12-01T20:51:00",
  "result": "ok",
- "commit": "a451de1e9b411c78dad3282d8050370c738df877",
- "subject": "TV resync: the drift check counts the TV lag (with method B every clip looked 0.7 s behind and was re-cued once or twice)",
+ "commit": "3013d29d61e0b62d2eb108e6ad3b10dde39536cd",
+ "subject": "Theme stations (Ambiente, Latina): method B on the TV line, as on Hype Radio \u2013 one clock with a real 0.4 s buffer (pipe into pacat, clock sync none)",
  "log": [
-  "17:35:56 update d47f1652 \u2192 a451de1e \u00b7 1 file(s): engine/engine.py",
-  "17:35:57 restart hype-engine@*",
-  "17:35:57 restart hype-engine",
-  "17:36:42 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "20:50:15 update a451de1e \u2192 3013d29d \u00b7 1 file(s): engine/chan.py",
+  "20:50:15 restart hype-channels",
+  "20:51:00 installed OK \u00b7 restarted: hype-channels"
  ],
  "guard": {
-  "song": "Tyla x Gunna x Skillibeng \u2013 Jump",
-  "listeners": 3,
+  "song": "ROA x Anuel AA \u2013 Vamo a Vel",
+  "listeners": 4,
   "obs": true,
-  "seg_age": 1.7,
+  "seg_age": 1.8,
   "problems": [],
   "ok": true
  },
