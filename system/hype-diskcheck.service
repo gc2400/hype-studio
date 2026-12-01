@@ -1,0 +1,7 @@
+[Unit]
+Description=Hype monthly disk check (SMART health + RAID state – only reads)
+
+[Service]
+Type=oneshot
+Nice=15
+ExecStart=/usr/bin/python3 /opt/hype/diskcheck.py

@@ -111,3 +111,8 @@ system/hype-watchdog-modules.conf|/etc/modules-load.d/hype-watchdog.conf|644|-
 system/hype-watchdog.conf|/etc/systemd/system.conf.d/hype-watchdog.conf|644|-
 engine/smallcopies.py|/opt/hype/smallcopies.py|755|hype-small
 system/hype-small.service|/etc/systemd/system/hype-small.service|644|daemon-reload
+engine/gapwatch.py|/opt/hype/gapwatch.py|755|hype-gapwatch
+system/hype-gapwatch.service|/etc/systemd/system/hype-gapwatch.service|644|daemon-reload
+engine/diskcheck.py|/opt/hype/diskcheck.py|755|-
+system/hype-diskcheck.service|/etc/systemd/system/hype-diskcheck.service|644|daemon-reload
+system/hype-diskcheck.timer|/etc/systemd/system/hype-diskcheck.timer|644|daemon-reload

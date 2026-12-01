@@ -186,12 +186,6 @@ class Channel:
                 self.liq_fail += 1; log.warning("%s: radio engine stopped (exit %s) – starting again", self.id, self.liq.returncode)
             if self.liq_fail > 5: time.sleep(min(60, 5 * self.liq_fail))       # keeps failing: slow down, never a busy loop
             env = dict(os.environ, HOME="/root", XDG_RUNTIME_DIR="/run/hype")
-            if one_clock(self.id):          # ONE CLOCK TEST: 0.3 s inside the sound system instead of the cushion; its test sink must exist
-                env["PULSE_LATENCY_MSEC"] = "300"
-                try:
-                    if subprocess.run(["pactl", "list", "short", "sinks"], env=env, capture_output=True, text=True, timeout=5).stdout.find("clk_test_%s" % self.id) < 0:
-                        subprocess.run(["pactl", "load-module", "module-null-sink", "sink_name=clk_test_%s" % self.id], env=env, capture_output=True, timeout=5)
-                except Exception as e: log.warning("%s: test sink: %s", self.id, e)
             try: subprocess.run(["python3", "/opt/hype/hype-soundcheck.py", "/var/lib/hype/sound-%s.json" % self.id], timeout=10)   # a broken sound file never keeps the station off air
             except Exception: pass
             self.liq = subprocess.Popen(["nice", "-n", "2", "liquidsoap", self.liq_file()], env=env,
@@ -749,10 +743,8 @@ def one_clock(cid): return os.path.exists("/var/lib/hype/one_clock_%s" % cid)
 def tv_line(cid):
     """The TV sound line of a theme station. Normal: the radio on its own clock + a 0.2 s cushion to Pulse (it slowly drains:
     a ~90 ms hole every ~28 min, and the TV sound's timing drifts by up to 0.1 s – measured 30 Nov).
-    TEST (30 Nov, flag /var/lib/hype/one_clock_<id>): ONE clock – the whole station runs on the TV line's Pulse clock, no
-    cushion; the sound system itself holds 0.3 s (PULSE_LATENCY_MSEC=300, set when the engine starts) to ride out the short
-    stalls when a file opens. A copy of the line goes to the sink clk_test_<id> (full volume) so the holes can be counted.
-    Back to normal: remove the flag (the station's radio engine restarts once)."""
+    Flag /var/lib/hype/one_clock_<id> (set for Ambiente + Latina): METHOD B since 1 Dec – one clock with a real 0.4 s buffer
+    (below). Back to the cushion: remove the flag (the station's radio engine restarts once)."""
     if not one_clock(cid):
         return 'output.pulseaudio(device="hype_air", clock_safe=true, mksafe(buffer(buffer=0.2, max=2., amplify(override=null(), tv_vol, s))))'
     # 1 Dec 20:50 – METHOD B (as on Hype Radio since 14:43: 1 hole in 6 h vs one every ~15 min): one clock with a REAL buffer.

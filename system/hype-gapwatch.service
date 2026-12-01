@@ -1,0 +1,12 @@
+[Unit]
+Description=Hype gap watch – logs every dropout on the TV sound bus, the radio stream and the TV program (/var/log/hype-gapwatch.log)
+After=hype-pulse.service hype-radio.service
+
+[Service]
+ExecStart=/usr/bin/nice -n 15 /usr/bin/python3 /opt/hype/gapwatch.py
+Restart=always
+RestartSec=20
+CPUQuota=20%
+
+[Install]
+WantedBy=multi-user.target

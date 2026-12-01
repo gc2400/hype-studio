@@ -283,6 +283,22 @@ class Guard:
                 self.event("warn", "TV picture %+d ms out of sync with the sound (nightly check, %d songs) – a measurement, no outage" % (sc["median_ms"], sc.get("good", 0)))
             self.since.pop("av_sync", None)
         except (OSError, ValueError): st["av_sync_ms"] = None
+        # --- disks (1 Dec): the monthly disk check (hype-diskcheck, SMART + RAID) and the RAID state every round – ONE warning
+        #     in Hype Live per new finding (the server's two old hard disks: a warning in time = a new disk before data is lost)
+        try:
+            dk = json.load(open("/var/lib/hype/diskcheck.json"))
+            if dk.get("ok") is False and getattr(self, "_disk_warned", None) != dk.get("t") and time.time() - dk.get("t", 0) < 3600:
+                self._disk_warned = dk.get("t")
+                self.event("warn", "Disk check: %s – plan a disk swap with Hetzner (a measurement, no outage)" % "; ".join(dk.get("problems", []))[:300])
+        except (OSError, ValueError): pass
+        try:
+            raid = re.findall(r"^(md\d+) : .*?\n.*?\[([U_]+)\]", open("/proc/mdstat").read(), re.M)
+            bad_ = ",".join("%s[%s]" % r_ for r_ in raid if "_" in r_[1])
+            st["raid_ok"] = not bad_
+            if bad_ and getattr(self, "_raid_warned", None) != bad_:
+                self.event("warn", "A server disk dropped out of the RAID (%s) – everything still runs on the other disk; ask Hetzner for a new disk" % bad_)
+            self._raid_warned = bad_ or None
+        except OSError: pass
         self.bad("mount", not st["mount"])
         ra = st.get("radio_hls_age")
         t = self.bad("radio_hls", ra is None or ra > 20)
