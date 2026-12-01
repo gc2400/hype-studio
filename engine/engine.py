@@ -4793,7 +4793,7 @@ def resync_tv(force=False):
                 if n["mode"] == "jingle-video" or el < 10 or (n.get("cue_mix") or n.get("cue_end") or n.get("duration") or 999) - start < 15 or RESYNC_N.get(n.get("started"), 0) >= 2: return
                 with E.tv.olock: cur_ = E.tv.client().get_media_input_status(on[0]).media_cursor
                 if cur_ is None: return
-                off_ = cur_ / 1000.0 - start
+                off_ = cur_ / 1000.0 - (start - tv_lag())   # 1 Dec: minus the TV lag – with method B (0.7 s) every clip was "0.7 s behind" and got re-cued
                 if abs(off_) < 0.6: return
                 RESYNC_N[n.get("started")] = RESYNC_N.get(n.get("started"), 0) + 1
                 log.info("TV resync: %s was %.1f s %s the radio – put back in step", n["title"], abs(off_), "ahead of" if off_ > 0 else "behind")
