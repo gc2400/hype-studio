@@ -1,17 +1,20 @@
 {
- "time": "2026-12-01T14:25:51",
+ "time": "2026-12-01T14:43:53",
  "result": "ok",
- "commit": "85ee36d2126bc275e8560a369f887148e46a76fe",
- "subject": "Option 1 lab: NSONGS env (a few songs with a cue-in, repeated: is the start offset the same every time?)",
+ "commit": "8e66d590bcaf49339969a39f5d1e5e8e4d4b991c",
+ "subject": "Hype Radio TV sound: method B \u2013 one clock with a real 0.4 s buffer (pipe into pacat, clock sync none). Clock lab 2: 0 holes / 0.0 ms drift vs 12 holes / 1.6 s drift",
  "log": [
-  "14:25:51 update 857b5d6a \u2192 85ee36d2 \u00b7 0 file(s): none (not server files)",
-  "14:25:51 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "14:42:17 update 85ee36d2 \u2192 8e66d590 \u00b7 1 file(s): radio/radio.liq",
+  "14:43:07 lab: PASS (6/6 good readings)",
+  "14:43:07 restart hype-channels",
+  "14:43:07 restart hype-radio",
+  "14:43:53 installed OK \u00b7 restarted: hype-radio, hype-channels"
  ],
  "guard": {
-  "song": "Ir Sais x Ronnie Flex \u2013 Caribbean Girl",
-  "listeners": 4,
+  "song": "Zion x Chencho Corleone \u2013 Caducaste",
+  "listeners": 3,
   "obs": true,
-  "seg_age": 0.4,
+  "seg_age": 0.1,
   "problems": [],
   "ok": true
  },
