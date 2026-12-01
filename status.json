@@ -1,17 +1,19 @@
 {
- "time": "2026-12-01T15:40:17",
+ "time": "2026-12-01T17:36:42",
  "result": "ok",
- "commit": "d47f1652d64c2fdeb5ea728d9ff867b1dc9a0162",
- "subject": "paircap: search near the expected spot (fast)",
+ "commit": "a451de1e9b411c78dad3282d8050370c738df877",
+ "subject": "TV resync: the drift check counts the TV lag (with method B every clip looked 0.7 s behind and was re-cued once or twice)",
  "log": [
-  "15:40:17 update 8e66d590 \u2192 d47f1652 \u00b7 0 file(s): none (not server files)",
-  "15:40:17 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "17:35:56 update d47f1652 \u2192 a451de1e \u00b7 1 file(s): engine/engine.py",
+  "17:35:57 restart hype-engine@*",
+  "17:35:57 restart hype-engine",
+  "17:36:42 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
  ],
  "guard": {
-  "song": "Noano x KM \u2013 BADBAD",
-  "listeners": 4,
+  "song": "Tyla x Gunna x Skillibeng \u2013 Jump",
+  "listeners": 3,
   "obs": true,
-  "seg_age": 1.3,
+  "seg_age": 1.7,
   "problems": [],
   "ok": true
  },
