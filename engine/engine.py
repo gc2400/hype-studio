@@ -4088,6 +4088,8 @@ class H(BaseHTTPRequestHandler):
         u = urlparse(self.path); qs = parse_qs(u.query); p = u.path.replace("/api", "", 1)
         try:
             if p == "/state": return self.send(200, E.state())
+            if p == "/poll":      # 2 Dec, lighter panel: the state + LIVE + the lower third in ONE call (the panel asks every 2 s)
+                return self.send(200, {"state": E.state(), "live": E.live.status(), "lower": dict(LOWER, scene=E.tv.scene, live_layer=getattr(E.tv, "ll_on", True))})
             if p == "/tvnow": return self.send(200, {"now": E.now or None, "next": E.liq_next or None, "stopped": E.stopped, "t": time.time()})
             if p == "/tv": return self.send(200, tv_info())
             if p == "/library": return self.send(200, library(qs))
