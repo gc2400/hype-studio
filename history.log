@@ -638,3 +638,4 @@
 2026-12-01T15:40:17 ok d47f1652 paircap: search near the expected spot (fast)
 2026-12-01T17:36:42 ok a451de1e TV resync: the drift check counts the TV lag (with method B every clip looked 0.7 s behind and was re-cued once or twice)
 2026-12-01T20:51:00 ok 3013d29d Theme stations (Ambiente, Latina): method B on the TV line, as on Hype Radio – one clock with a real 0.4 s buffer (pipe into pacat, clock sync none)
+2026-12-01T23:47:44 ok b3287df0 Gap watch as a permanent service (hype-gapwatch); monthly disk check (SMART + RAID, hype-diskcheck.timer) with ONE warning in Hype Live via the guard, plus the RAID state every guard round; tidy: the one-clock test leftovers (PULSE_LATENCY_MSEC, clk_test sinks)

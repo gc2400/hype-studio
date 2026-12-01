@@ -1,18 +1,20 @@
 {
- "time": "2026-12-01T20:51:00",
+ "time": "2026-12-01T23:47:44",
  "result": "ok",
- "commit": "3013d29d61e0b62d2eb108e6ad3b10dde39536cd",
- "subject": "Theme stations (Ambiente, Latina): method B on the TV line, as on Hype Radio \u2013 one clock with a real 0.4 s buffer (pipe into pacat, clock sync none)",
+ "commit": "b3287df05c891454eb0be12ea6733639343bea4e",
+ "subject": "Gap watch as a permanent service (hype-gapwatch); monthly disk check (SMART + RAID, hype-diskcheck.timer) with ONE warning in Hype Live via the guard, plus the RAID state every guard round; tidy: the one-clock test leftovers (PULSE_LATENCY_MSEC, clk_test sinks)",
  "log": [
-  "20:50:15 update a451de1e \u2192 3013d29d \u00b7 1 file(s): engine/chan.py",
-  "20:50:15 restart hype-channels",
-  "20:51:00 installed OK \u00b7 restarted: hype-channels"
+  "23:46:59 update 3013d29d \u2192 b3287df0 \u00b7 8 file(s): engine/chan.py, engine/diskcheck.py, engine/gapwatch.py, engine/guard.py, system/hype-diskcheck.service, system/hype-diskcheck.timer, system/hype-gapwatch.service, system/hype-radio.service",
+  "23:46:59 restart hype-channels",
+  "23:46:59 restart hype-gapwatch",
+  "23:46:59 restart hype-guard",
+  "23:47:44 installed OK \u00b7 restarted: hype-channels, hype-gapwatch, hype-guard"
  ],
  "guard": {
-  "song": "ROA x Anuel AA \u2013 Vamo a Vel",
-  "listeners": 4,
+  "song": "Wisin x Tito El Bambino \u2013 Pa' La Girl",
+  "listeners": 3,
   "obs": true,
-  "seg_age": 1.8,
+  "seg_age": 0.5,
   "problems": [],
   "ok": true
  },
