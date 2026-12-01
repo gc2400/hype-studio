@@ -1,19 +1,17 @@
 {
- "time": "2026-11-30T23:32:30",
+ "time": "2026-12-01T13:43:51",
  "result": "ok",
- "commit": "ecda3f8c5b2fa1e612ce6336e617b477e28c5fff",
- "subject": "Paired-video preload OFF again (on air 23:28: a paused clip with its own sound in OBS made its sound delay jump to 960 ms)",
+ "commit": "857b5d6ad3ccfc264a02276933f528e4b425a620",
+ "subject": "Option 1 lab, exact: radio line left / TV line right in one recording; normal songs paired with an exact copy (must match to the ms), real paired videos, panel actions (skip/seek/cut)",
  "log": [
-  "23:31:45 update 0658b238 \u2192 ecda3f8c \u00b7 1 file(s): engine/engine.py",
-  "23:31:45 restart hype-engine@*",
-  "23:31:45 restart hype-engine",
-  "23:32:30 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "13:43:51 update ecda3f8c \u2192 857b5d6a \u00b7 0 file(s): none (not server files)",
+  "13:43:51 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
-  "song": "K Liber \u2013 Hasikiboke (Reloaded)",
-  "listeners": 2,
+  "song": "Chencho Corleone X Jay Wheeler \u2013 Cinco Estrellas",
+  "listeners": 7,
   "obs": true,
-  "seg_age": 0.1,
+  "seg_age": 0.3,
   "problems": [],
   "ok": true
  },
