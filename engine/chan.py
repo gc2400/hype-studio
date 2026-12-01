@@ -755,9 +755,14 @@ def tv_line(cid):
     Back to normal: remove the flag (the station's radio engine restarts once)."""
     if not one_clock(cid):
         return 'output.pulseaudio(device="hype_air", clock_safe=true, mksafe(buffer(buffer=0.2, max=2., amplify(override=null(), tv_vol, s))))'
-    return ('# ONE CLOCK TEST (30 Nov): the station runs on this output clock, no cushion\n'
-            'output.pulseaudio(device="hype_air", clock_safe=true, mksafe(amplify(override=null(), tv_vol, s)))\n'
-            'output.pulseaudio(device="clk_test_%s", clock_safe=false, mksafe(s))' % cid)
+    # 1 Dec 20:50 – METHOD B (as on Hype Radio since 14:43: 1 hole in 6 h vs one every ~15 min): one clock with a REAL buffer.
+    # The TV sound goes through a pipe into pacat (0.4 s); the station's clock does not sync on its own (sync="none"), the pipe
+    # blocking paces it. The engine starts the music videos later to match (av_lag +0.35 s vs one clock).
+    return ('# METHOD B (1 Dec): one clock, a real 0.4 s buffer in pacat – the pipe paces the station\n'
+            'tv_out = mksafe(amplify(override=null(), tv_vol, s))\n'
+            'clock.assign_new(id="tvline", sync="none", [tv_out])\n'
+            'output.external(id="hype_air", reopen_on_error=fun (_) -> null(1.), %%wav(header=false, stereo=true, samplerate=48000, samplesize=16),\n'
+            '  "pacat --raw --format=s16le --rate=48000 --channels=2 --latency-msec=400 --client-name=hype_tv_%s -d hype_air", tv_out)' % cid)
 
 
 class EngineChannel(Channel):
