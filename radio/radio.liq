@@ -401,7 +401,15 @@ tv_vol = interactive.float("tv_vol", min=0., max=1., description="Hype Radio on 
 # clock, no cushion, so the TV line can't drift or run dry. The sound system itself holds 0.3 s (PULSE_LATENCY_MSEC=300 in
 # hype-radio.service) to ride out the short stalls when a file opens. The engine starts the music videos 0.3 s later (TV_AUDIO_BUF).
 # Back to the cushion: the line below with mksafe(buffer(buffer=0.2, max=2., ...)) and TV_AUDIO_BUF 0.20.
-output.pulseaudio(device="hype_air", clock_safe=true, mksafe(amplify(override=null(), tv_vol, s)))
+# 1 Dec 14:40 – METHOD B (clock lab 2: 0 holes and 0.0 ms drift vs 12 holes / 1.6 s drift): the one clock above only got a
+# ~0.07 s Pulse buffer (PULSE_LATENCY_MSEC is not used by output.pulseaudio), too short for the file-open stalls. Now the TV
+# sound goes through a pipe into pacat with a real 0.4 s buffer; the radio's clock does not sync on its own (sync="none"):
+# the pipe blocking when pacat's buffer is full is what paces the whole radio. One clock, a real buffer, nothing to drift.
+# The engine starts the music videos later to match (av_lag). Back: the output.pulseaudio line above (one clock).
+tv_out = mksafe(amplify(override=null(), tv_vol, s))
+clock.assign_new(id="tvline", sync="none", [tv_out])
+output.external(id="hype_air", reopen_on_error=fun (_) -> null(1.), %wav(header=false, stereo=true, samplerate=48000, samplesize=16),
+  "pacat --raw --format=s16le --rate=48000 --channels=2 --latency-msec=400 --client-name=hype_radio_tv -d hype_air", tv_out)
 # FX line back on the engine's clock (28 Nov): on its own clock it broke up on TV during an ID over the intro of a paired-video
 # song (the only time TV hears this line); the main TV line (hype_air) stays on its own clock
 output.pulseaudio(device="hype_fx", clock_safe=false, mksafe(buffer(buffer=0.2, max=2., amplify(override=null(), tv_vol, fx))))   # (with tv_vol: during a station TV block its own FX line is heard, not Hype Radio's)
