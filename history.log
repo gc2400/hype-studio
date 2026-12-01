@@ -635,3 +635,4 @@
 2026-12-01T13:43:51 ok 857b5d6a Option 1 lab, exact: radio line left / TV line right in one recording; normal songs paired with an exact copy (must match to the ms), real paired videos, panel actions (skip/seek/cut)
 2026-12-01T14:25:51 ok 85ee36d2 Option 1 lab: NSONGS env (a few songs with a cue-in, repeated: is the start offset the same every time?)
 2026-12-01T14:43:53 ok 8e66d590 Hype Radio TV sound: method B – one clock with a real 0.4 s buffer (pipe into pacat, clock sync none). Clock lab 2: 0 holes / 0.0 ms drift vs 12 holes / 1.6 s drift
+2026-12-01T15:40:17 ok d47f1652 paircap: search near the expected spot (fast)
