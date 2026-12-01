@@ -640,3 +640,4 @@
 2026-12-01T20:51:00 ok 3013d29d Theme stations (Ambiente, Latina): method B on the TV line, as on Hype Radio – one clock with a real 0.4 s buffer (pipe into pacat, clock sync none)
 2026-12-01T23:47:44 ok b3287df0 Gap watch as a permanent service (hype-gapwatch); monthly disk check (SMART + RAID, hype-diskcheck.timer) with ONE warning in Hype Live via the guard, plus the RAID state every guard round; tidy: the one-clock test leftovers (PULSE_LATENCY_MSEC, clk_test sinks)
 2026-12-01T23:48:48 ok dd656198 Lab: streamwatch – MP3 stream delivery + AGC gain next to the song changes (20 min)
+2026-12-02T00:40:00 ok 6e888394 Panel lighter (2 Dec): one /poll call for state + LIVE + lower third when the engine has it (falls back to the 3 calls); camera slots + guest videos out of view for 20 s close their connections; fewer timers (hidden tab, pads only while one plays, the station TV check every 3 s); the browser window's script loads on first open

@@ -1,17 +1,17 @@
 {
- "time": "2026-12-01T23:48:48",
+ "time": "2026-12-02T00:40:00",
  "result": "ok",
- "commit": "dd6561988fe68979e0962723f002c6cd44bec7b2",
- "subject": "Lab: streamwatch \u2013 MP3 stream delivery + AGC gain next to the song changes (20 min)",
+ "commit": "6e88839489fa1f90cadf08fb7ccdd083a6dae458",
+ "subject": "Panel lighter (2 Dec): one /poll call for state + LIVE + lower third when the engine has it (falls back to the 3 calls); camera slots + guest videos out of view for 20 s close their connections; fewer timers (hidden tab, pads only while one plays, the station TV check every 3 s); the browser window's script loads on first open",
  "log": [
-  "23:48:48 update b3287df0 \u2192 dd656198 \u00b7 0 file(s): none (not server files)",
-  "23:48:48 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "00:40:00 update dd656198 \u2192 6e888394 \u00b7 1 file(s): web/panel/index.html",
+  "00:40:00 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
-  "song": "Wisin x Tito El Bambino \u2013 Pa' La Girl",
+  "song": "Ryan Castro \u2013 que te vaya bien",
   "listeners": 3,
   "obs": true,
-  "seg_age": 1.1,
+  "seg_age": 0.2,
   "problems": [],
   "ok": true
  },
