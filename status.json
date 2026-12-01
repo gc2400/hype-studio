@@ -1,20 +1,17 @@
 {
- "time": "2026-12-01T23:47:44",
+ "time": "2026-12-01T23:48:48",
  "result": "ok",
- "commit": "b3287df05c891454eb0be12ea6733639343bea4e",
- "subject": "Gap watch as a permanent service (hype-gapwatch); monthly disk check (SMART + RAID, hype-diskcheck.timer) with ONE warning in Hype Live via the guard, plus the RAID state every guard round; tidy: the one-clock test leftovers (PULSE_LATENCY_MSEC, clk_test sinks)",
+ "commit": "dd6561988fe68979e0962723f002c6cd44bec7b2",
+ "subject": "Lab: streamwatch \u2013 MP3 stream delivery + AGC gain next to the song changes (20 min)",
  "log": [
-  "23:46:59 update 3013d29d \u2192 b3287df0 \u00b7 8 file(s): engine/chan.py, engine/diskcheck.py, engine/gapwatch.py, engine/guard.py, system/hype-diskcheck.service, system/hype-diskcheck.timer, system/hype-gapwatch.service, system/hype-radio.service",
-  "23:46:59 restart hype-channels",
-  "23:46:59 restart hype-gapwatch",
-  "23:46:59 restart hype-guard",
-  "23:47:44 installed OK \u00b7 restarted: hype-channels, hype-gapwatch, hype-guard"
+  "23:48:48 update b3287df0 \u2192 dd656198 \u00b7 0 file(s): none (not server files)",
+  "23:48:48 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
   "song": "Wisin x Tito El Bambino \u2013 Pa' La Girl",
   "listeners": 3,
   "obs": true,
-  "seg_age": 0.5,
+  "seg_age": 1.1,
   "problems": [],
   "ok": true
  },
