@@ -1,17 +1,17 @@
 {
- "time": "2026-12-01T13:43:51",
+ "time": "2026-12-01T14:25:51",
  "result": "ok",
- "commit": "857b5d6ad3ccfc264a02276933f528e4b425a620",
- "subject": "Option 1 lab, exact: radio line left / TV line right in one recording; normal songs paired with an exact copy (must match to the ms), real paired videos, panel actions (skip/seek/cut)",
+ "commit": "85ee36d2126bc275e8560a369f887148e46a76fe",
+ "subject": "Option 1 lab: NSONGS env (a few songs with a cue-in, repeated: is the start offset the same every time?)",
  "log": [
-  "13:43:51 update ecda3f8c \u2192 857b5d6a \u00b7 0 file(s): none (not server files)",
-  "13:43:51 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "14:25:51 update 857b5d6a \u2192 85ee36d2 \u00b7 0 file(s): none (not server files)",
+  "14:25:51 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
-  "song": "Chencho Corleone X Jay Wheeler \u2013 Cinco Estrellas",
-  "listeners": 7,
+  "song": "Ir Sais x Ronnie Flex \u2013 Caribbean Girl",
+  "listeners": 4,
   "obs": true,
-  "seg_age": 0.3,
+  "seg_age": 0.4,
   "problems": [],
   "ok": true
  },

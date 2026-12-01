@@ -633,3 +633,4 @@
 2026-11-30T23:25:34 ok 0658b238 Paired videos (own sound) preloaded too: waiting paused on the keyframe at / just before their cue, PLAY at the song's start – no seek with the sound on (the seeks made OBS add sound delay, up to 960 ms a day). PAIR_PRELOAD switch
 2026-11-30T23:32:30 ok ecda3f8c Paired-video preload OFF again (on air 23:28: a paused clip with its own sound in OBS made its sound delay jump to 960 ms)
 2026-12-01T13:43:51 ok 857b5d6a Option 1 lab, exact: radio line left / TV line right in one recording; normal songs paired with an exact copy (must match to the ms), real paired videos, panel actions (skip/seek/cut)
+2026-12-01T14:25:51 ok 85ee36d2 Option 1 lab: NSONGS env (a few songs with a cue-in, repeated: is the start offset the same every time?)
