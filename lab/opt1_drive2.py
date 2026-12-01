@@ -15,7 +15,7 @@ def item(path):
     return dict(zip(["path", "artist", "title", "cs", "cm", "ce", "dur", "lufs"], r))
 key = lambda p: hashlib.sha1(p.encode()).hexdigest()[:16]
 paired = [r[0] for r in c.execute("SELECT path FROM items WHERE mode='pair' AND problem IS NULL").fetchall() if os.path.exists("/srv/hype-data/pairtv/%s.wav" % key(r[0]))]
-normal = [r[0] for r in c.execute("SELECT path FROM items WHERE section='music' AND mode='audio' AND problem IS NULL AND lufs IS NOT NULL AND path LIKE '%.mp3' ORDER BY random() LIMIT 14").fetchall()]
+normal = [r[0] for r in c.execute("SELECT path FROM items WHERE section='music' AND mode='audio' AND problem IS NULL AND lufs IS NOT NULL AND path LIKE '%.mp3' AND cue_start > 0.2 AND duration < 260 ORDER BY random() LIMIT " + os.environ.get("NSONGS", "14")).fetchall()]
 os.makedirs(FAKE, exist_ok=True)
 for p in normal:      # the exact copy: the same song decoded to float WAV at 48 kHz (what the TV files of option 1 are)
     f = FAKE + key(p) + ".wav"
