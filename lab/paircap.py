@@ -54,23 +54,33 @@ for s in songs:
         if cp and cp[0]: srcs.append((s.get("title")[:16] + " CLIP", os.path.join(ROOT, cp[0]), s))
 cache = {}
 for name, f, s in srcs:
-    st0 = s["started"] - t_rec   # the song started this many s into the recording
-    t0 = max(0, -st0 - 5)        # load from where the recording begins (song time) ...
-    cache[name] = (t0, pcm(f, t0, len(a) / SR + 10))
+    cache[name] = (0.0, pcm(f, 0, 900), s)
+def xcorr(x, seg):
+    n_ = 1 << int(np.ceil(np.log2(len(x) + len(seg))))
+    cc = np.fft.irfft(np.fft.rfft(x, n_) * np.conj(np.fft.rfft(seg, n_)), n_)[: len(x) - len(seg) + 1]
+    k = int(np.argmax(cc)); e = np.sqrt(np.sum(x[k:k + len(seg)] ** 2)) + 1e-9
+    return k, float(cc[k] / (np.linalg.norm(seg) * e))
+# song time of each source at recording time w:  pos = w + off[name]  (songs: from the engine's start; the clip: measured)
+off = {}
+for name, (_, x, s) in cache.items():
+    off[name] = (s.get("cue_start") or 0) - (s["started"] - t_rec)
+    if name.endswith("CLIP"):
+        w = s["started"] - t_rec + 40; seg = a[int(w * SR): int((w + 4) * SR)]; seg = seg - seg.mean()
+        k, m = xcorr(x, seg); off[name] = k / SR - w; log("clip offset found (match %.2f)" % m)
 log("\n  rec s | best match: source @ position (match)   [jump = position change minus time passed]")
 last = None
 for w in np.arange(0, len(a) / SR - 1.0, 0.5):
     seg = a[int(w * SR): int((w + 1.0) * SR)]; seg = seg - seg.mean()
     if np.std(seg) < 30: log("%7.1f | quiet" % w); continue
     best = None
-    for name, (t0, x) in cache.items():
-        if len(x) < len(seg): continue
-        n_ = 1 << int(np.ceil(np.log2(len(x) + len(seg))))
-        cc = np.fft.irfft(np.fft.rfft(x, n_) * np.conj(np.fft.rfft(seg, n_)), n_)[: len(x) - len(seg)]
-        if not len(cc): continue
-        k = int(np.argmax(cc)); e = np.sqrt(np.convolve(x * x, np.ones(len(seg)), "valid")[k]) + 1e-9
-        m = float(cc[k] / (np.linalg.norm(seg) * e))
-        if best is None or m > best[2]: best = (name, t0 + k / SR, m)
+    for name, (_, x, s_) in cache.items():
+        e0 = w + off[name] - 8
+        if e0 + 16 < 0: continue
+        lo = int(max(0, e0) * SR); xx = x[lo: lo + 17 * SR]
+        if len(xx) < len(seg): continue
+        k, m = xcorr(xx, seg)
+        if best is None or m > best[2]: best = (name, lo / SR + k / SR, m)
+    if best is None: log("%7.1f | no source" % w); continue
     j = ""
     if last and best[0] == last[0] and best[2] > 0.5 and last[2] > 0.5:
         dj = (best[1] - last[1]) - (w - last[3])
