@@ -75,9 +75,10 @@ server.register(namespace="radio", "skip"''', 1)
 t = re.sub(r'output\.icecast\(%mp3\([^)]*\), host="127\.0\.0\.1", port=8000,\n  password=conf\.icecast_source, mount="rec\.mp3"[^\n]*\n', 'output.dummy(s)\n', t)
 t = re.sub(r'output\.icecast\(%mp3\([^)]*\), host="127\.0\.0\.1", port=8000,\n  password=conf\.icecast_source, mount="radio\.mp3"[^\n]*\n[^\n]*\n', '', t)
 sub('output.pulseaudio(device="hype_air", clock_safe=true, mksafe(amplify(override=null(), tv_vol, s)))',
-    '# LAB: the radio line and the TV line side by side, on one clock (the radio line is the clock)\n'
-    'output.pulseaudio(device="lab_fx", clock_safe=true, mksafe(amplify(override=null(), tv_vol, s)))\n'
-    'output.pulseaudio(device="lab_cur", clock_safe=false, mksafe(amplify(override=null(), tv_vol, tvl)))')
+    '# LAB: ONE recording with the radio line on the LEFT and the TV line on the RIGHT – so the time between them is exact\n'
+    'labl = stereo.pan(pan=-1., audio_to_stereo(mean(s)))\n'
+    'labr = stereo.pan(pan=1., audio_to_stereo(mean(tvl)))\n'
+    'output.pulseaudio(device="lab_cur", clock_safe=true, mksafe(add(normalize=false, [labl, labr])))')
 t = re.sub(r'output\.pulseaudio\(device="hype_fx"[^\n]*\n', 'output.dummy(fx)\n', t)
 t = re.sub(r'output\.url\(url="rtsp://127\.0\.0\.1:8554/return",\n[^\n]*\n', 'output.dummy(ret)\n', t)
 t = re.sub(r'output\.url\(url="rtsp://127\.0\.0\.1:8554/return2",\n[^\n]*\n', 'output.dummy(ret2)\n', t)
