@@ -14,8 +14,8 @@ body.branding #showbox,body.branding #showimg,body.branding #screen .it.top10{op
 body.pip #showbox,body.pip #showimg,body.pip #screen .it.top10{visibility:hidden}   /* PIP scene: the video window is where the show name sits */
 body.upnext #screen .it.top10{opacity:0!important}
 /* a jingle / sweeper / TOH plays: no show name, clock or Top 10 number (the logo is hidden in OBS) – back with the song */
-#showbox,#clockw,#screen .it.top10,#chq{transition:opacity .4s}body.jingle #showbox,body.jingle #showimg,body.jingle #clockw,body.jingle #screen .it.top10{opacity:0!important}   /* Up next PIP: no Top 10 number either */
-#screen .it{position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:contain;opacity:0;transition:opacity .45s}
+#showbox,#clockw,#screen .it.top10,#chq{transition:opacity .4s}body.jingle #showbox,body.jingle #showimg,body.jingle #clockw,body.jingle #screen .it{opacity:0!important}   /* 2 Dec: ALL on-screen items (New Music, Throwback …) go and come back with the logo + the rest at a jingle (was: only the Top 10 number) */   /* Up next PIP: no Top 10 number either */
+#screen .it{position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:contain;opacity:0;transition:opacity .4s}
 #screen .it.on{opacity:1}
 #slides img{position:absolute;left:0;top:0;width:1920px;height:1080px;opacity:0;transition:opacity .8s}#slides img.on{opacity:1}
 #slides img{position:absolute;left:0;top:0;width:1920px;height:1080px;opacity:0;transition:opacity .8s}#slides img.on{opacity:1}

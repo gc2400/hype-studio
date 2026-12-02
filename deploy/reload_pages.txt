@@ -7,3 +7,4 @@
 2026-12-02T01:49:37Z reload OBS pages: the ad box slideshow random + carries on
 2026-12-02T09:30:49Z reload OBS pages: Hype Stations PIP layout F1
 2026-12-02T10:10:50Z reload OBS pages: Up next badges all yellow
+2026-12-02T10:57:04Z reload OBS pages: New Music / Throwback badges hide + return with the logo at a jingle
