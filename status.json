@@ -1,19 +1,20 @@
 {
- "time": "2026-12-02T13:07:10",
+ "time": "2026-12-02T20:05:26",
  "result": "ok",
- "commit": "97119d375681c0bf52d48e101b29b75903db00d8",
- "subject": "TV station switch (Planning \u2192 TV): waits for the song on TV to end \u2013 the Keep listening card covers its last seconds, the new station comes in at the mix point (or its own song start, if within 10 s after); at most 3 minutes late. By hand / LIVE: at once, as before",
+ "commit": "57dfbfe21ac4f2272439cbbec1276ef5648c3390",
+ "subject": "Library upload: indexer woken at once, upload dialog waits until ready and opens the cue editor",
  "log": [
-  "13:06:25 update 419bcbb0 \u2192 97119d37 \u00b7 1 file(s): engine/engine.py",
-  "13:06:25 restart hype-engine@*",
-  "13:06:25 restart hype-engine",
-  "13:07:10 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "20:04:41 update 97119d37 \u2192 57dfbfe2 \u00b7 3 file(s): engine/engine.py, engine/indexer.py, web/panel/library.html",
+  "20:04:41 restart hype-engine@*",
+  "20:04:41 restart hype-indexer",
+  "20:04:41 restart hype-engine",
+  "20:05:26 installed OK \u00b7 restarted: hype-engine, hype-engine@*, hype-indexer"
  ],
  "guard": {
-  "song": "Ryan Castro x J Balvin \u2013 UNA A LA VEZ",
-  "listeners": 12,
+  "song": "Kapo \u2013 BOMB\u00d3N",
+  "listeners": 3,
   "obs": true,
-  "seg_age": 0.4,
+  "seg_age": 1.6,
   "problems": [],
   "ok": true
  },
