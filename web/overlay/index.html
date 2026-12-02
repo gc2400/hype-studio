@@ -187,12 +187,31 @@ function tkRun(ts) {
 }
 requestAnimationFrame(tkRun);
 // ad box slideshow as an element in the other scenes (in the Hype Screen scene its own source, under the Live Layer, does it)
-let SL = [], slI = -1, slT = 0;
+// 2 Dec – random and it carries on: every round is shuffled (each picture once before any repeats, never the same one twice in a
+// row across rounds); when the scene goes away and comes back it continues with the NEXT picture of the round (before: back
+// to the first picture, same order every time); a new picture joins the round at a random spot. Kept across page reloads.
+const SLK = 'hype_slides_' + (location.pathname.includes('adbox') ? 'adbox' : 'graphics');
+let SL = [], SALL = [], SQ = [], SCUR = null, slT = 0, SOFF = true;   // SALL: the last list it had (also while off air)
+try { const s_ = JSON.parse(localStorage.getItem(SLK) || '{}'); SQ = s_.q || []; SCUR = s_.cur || null; SALL = s_.all || []; } catch (e) {}
+const slSave = () => { try { localStorage.setItem(SLK, JSON.stringify({q: SQ, cur: SCUR, all: SALL})); } catch (e) {} };
+const slShuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 function slideshow(list, secs) {
-  const box = $('#slides');
-  if (list.join() !== SL.join()) { SL = list; box.innerHTML = list.map(u => `<img src="${String(u).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]))}" alt="">`).join(''); slI = -1; slT = 0; }
-  if (!SL.length) return;
-  if (Date.now() - slT > secs * 1000) { slI = (slI + 1) % SL.length; slT = Date.now(); [...box.children].forEach((im, i) => im.classList.toggle('on', i === slI)); }
+  const box = document.getElementById('slides');
+  if (!list.length) { if (SL.length) { SL = []; box.innerHTML = ''; } SOFF = true; return; }     // not on air: the round is kept
+  if (list.join() !== SL.join()) {
+    const old = new Set(SALL), now = new Set(list);
+    SQ = SQ.filter(u => now.has(u));
+    list.filter(u => !old.has(u) && u !== SCUR).forEach(u => SQ.splice(Math.floor(Math.random() * (SQ.length + 1)), 0, u));   // new: into the round
+    SL = list.slice(); SALL = list.slice(); slSave();
+    box.innerHTML = list.map(u => `<img src="${String(u).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]))}" alt="">`).join('');
+    [...box.children].forEach((im, i) => im.classList.toggle('on', SL[i] === SCUR && !SOFF));
+  }
+  const back = SOFF; SOFF = false;
+  if (back || !SCUR || !SL.includes(SCUR) || Date.now() - slT > secs * 1000) {
+    if (!SQ.length) { SQ = slShuffle(SL); if (SQ.length > 1 && SQ[0] === SCUR) SQ.push(SQ.shift()); }      // a new round
+    SCUR = SQ.shift(); slT = Date.now(); slSave();
+    [...box.children].forEach((im, i) => im.classList.toggle('on', SL[i] === SCUR));
+  }
 }
 // Now Playing box with artist + title (Music video scene only): the 18 s animation, text on top
 let NP = {key: null};
