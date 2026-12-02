@@ -61,21 +61,23 @@ body.branding #chq,body.pip #chq,body.upnext #chq,body.jingle #chq{opacity:0!imp
 #vb img{position:absolute;left:0;top:0;width:1920px;height:1080px}
 #vbn{position:absolute;left:222px;max-width:300px;font-family:Inter,sans-serif;font-weight:900;color:#fff;letter-spacing:-.8px;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.voice #np{visibility:hidden}
-/* Up next PIP, design C (scene "Up next", Gianno's frame in OBS): the next 3 songs, title + artist – READ_ME_Positions.txt */
-#un{position:absolute;inset:0;opacity:0;transition:opacity .35s}#un.on{opacity:1}
-#un .ut,#un .ua{position:absolute;left:1290px;max-width:405px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15}
-#un .ut{font-weight:900;font-size:36px;color:#fff;letter-spacing:-.3px}#un .ua{font-weight:600;font-size:23px;color:#C9D3DF}
-#uc0 .ut{top:484px}#uc0 .ua{top:532px}#uc1 .ut{top:655px}#uc1 .ua{top:703px}#uc2 .ut{top:826px}#uc2 .ua{top:874px}
-#un .tm{position:absolute;left:1715px;width:100px;height:43px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:24px;color:#fff;font-variant-numeric:tabular-nums}
-#uc0 .tm{top:500px;color:#041C33}#uc1 .tm{top:671px}#uc2 .tm{top:842px}
+/* Up next PIP, new design (2 Dec, scene "Up next", Gianno's frame Up_Next_PIP_frame_v2.png in OBS; video window x 60 y 180
+   1280x720): the next 3 songs, title + artist + start time – READ_ME_Positions.txt */
+#un{position:absolute;inset:0;opacity:0;transition:opacity .35s;font-family:Inter,sans-serif}#un.on{opacity:1}
+#un .ut,#un .ua{position:absolute;left:1406px;max-width:320px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15}
+#un .ut{font-weight:900;font-size:32px;color:#fff;letter-spacing:-.3px}#un .ua{font-weight:600;font-size:21px;color:#D5E6F5}
+#uc0 .ut{top:484px}#uc0 .ua{top:526px}#uc1 .ut{top:640px}#uc1 .ua{top:682px}#uc2 .ut{top:796px}#uc2 .ua{top:838px}
+#un .tm{position:absolute;left:1748px;width:92px;height:40px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:22px;color:#fff;font-variant-numeric:tabular-nums}
+#uc0 .tm{top:500px;color:#041C33}#uc1 .tm{top:656px}#uc2 .tm{top:812px}
 /* Hype Stations PiP (scene "Hype Stations", Gianno's template PNG in OBS): what Hype Latina / Hype Ambiente play now */
 #ao{position:absolute;inset:0;opacity:0;transition:opacity .35s;font-family:Inter,sans-serif}#ao.on{opacity:1}
-#ao .t,#ao .a{position:absolute;max-width:528px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff;line-height:1.15}
-#ao .t{top:940px;font-size:34px;font-weight:900}#ao .a{top:982px;font-size:24px;font-weight:600;opacity:.85}
-#aoL .t,#aoL .a{left:248px}#aoA .t,#aoA .a{left:1132px}
+/* 2 Dec – new design (layout D, Hype_Stations_PIP_frame.png; the video window x 320 y 50 1280x720): the cards overlap the video */
+#ao .t,#ao .a{position:absolute;max-width:400px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff;line-height:1.15}
+#ao .t{top:785px;font-size:42px;font-weight:900;letter-spacing:-.3px}#ao .a{top:839px;font-size:24px;font-weight:600;opacity:.9}
+#aoL .t,#aoL .a{left:296px}#aoA .t,#aoA .a{left:1196px}
 body.alsoon #chq,body.alsoon #np,body.alsoon #showbox,body.alsoon #showimg,body.alsoon #screen .it,body.alsoon #tk,body.alsoon #tkw,body.alsoon #slides{opacity:0!important}   /* nothing of Studio's own over the video window or the cards */
 /* Hype Stations PIP: no show name box (Gianno 23 Nov) */
-#un .ut,#un .ua{text-transform:uppercase}#un .ua{letter-spacing:.02em}      /* capitals, like the Now Playing box (Gianno, 9 Nov) */
+/* (2 Dec: the new Up next design writes titles as they are – no capitals; was: capitals like the Now Playing box, 9 Nov) */
 </style></head><body>
 <script>{const q=new URLSearchParams(location.search);if(q.get('layer')==='clock')document.body.classList.add('onlyclock');if(q.get('noclock'))document.body.classList.add('noclock');if(q.get('layer')==='top10')document.body.classList.add('onlytop10');}</script>
 <div id="slides"></div>

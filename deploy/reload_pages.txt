@@ -2,3 +2,4 @@
 2026-12-02T00:50:10Z reload OBS pages: new Now Playing boxes (6 px lower, text +6 px) + the Christmas box for Hype Radio
 2026-12-02T00:54:33Z reload OBS pages: Now Playing boxes re-encoded at a steady 25 fps
 2026-12-02T01:09:00Z reload OBS pages: the Top 10 number box 6 px lower (with the new Now Playing boxes)
+2026-12-02T01:35:56Z reload OBS pages: the new Up next + Hype Stations PIP designs (text positions)
