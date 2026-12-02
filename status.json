@@ -1,17 +1,19 @@
 {
- "time": "2026-12-02T02:49:48",
+ "time": "2026-12-02T02:52:39",
  "result": "ok",
- "commit": "ff04e6b392ee073cd3a1b256275b9c1d6e2c9e95",
- "subject": "Ad box slideshow: random (each picture once per round, reshuffled every round) and it carries on with the next picture when the Hype Screen comes back (was: the first picture again, same order); a new picture joins the round",
+ "commit": "a233ae77d01cc166cfc0abedf8748bba838c969b",
+ "subject": "Settings \u2192 TV: Ad box \u00b7 each picture (5-120 s, default 30) \u2013 takes effect within a second",
  "log": [
-  "02:49:48 update e3a22f49 \u2192 ff04e6b3 \u00b7 3 file(s): deploy/reload_pages.txt, web/overlay/adbox.html, web/overlay/index.html",
-  "02:49:48 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "02:51:53 update ff04e6b3 \u2192 a233ae77 \u00b7 2 file(s): engine/engine.py, web/panel/settings.html",
+  "02:51:54 restart hype-engine@*",
+  "02:51:54 restart hype-engine",
+  "02:52:39 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
  ],
  "guard": {
-  "song": "BLESSD X OVY ON THE DRUMS \u2013 AMISTA",
+  "song": "2Sync \u2013 Aventura",
   "listeners": 3,
   "obs": true,
-  "seg_age": 1.2,
+  "seg_age": 1.6,
   "problems": [],
   "ok": true
  },
