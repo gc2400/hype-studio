@@ -1,7 +1,7 @@
 """The AGC of the theme channels: the SAME code as Hype Radio's (engine.py intro_lift + agc_loop), one loop per channel on its
 own radio engine (telnet port) – evens out the loudness BETWEEN songs, lifts quiet intros (look-ahead from the loudness map),
 leaves the dynamics within a song alone. Settings → Sound → AGC of that channel sets its strength. Keep in step with engine.py."""
-import socket, time
+import collections, socket, time
 
 def intro_lift(now, st):
     """Look-ahead lift (from the song's loudness map): a quiet intro / breakdown is brought up to ~3 dB under the
@@ -31,6 +31,7 @@ def agc_loop(port, AGC, get_now, alive=lambda: True):
     avg = None                        # the level without our gain, smoothed over ~3 s (so single beats do not move it)
     body = None                       # the slow "body" level (~20 s) that the gate compares against
     sock = None; last_set = None; n = 0; lift_t = 0.0
+    peaks = collections.deque(maxlen=50); catch_t = 0.0     # 2 Dec: as engine.py (no sawtooth)
     while alive():
         time.sleep(DT)
         E_now = get_now()
@@ -64,19 +65,24 @@ def agc_loop(port, AGC, get_now, alive=lambda: True):
             if lift > 0.3 or time.time() - lift_t < 4.0:              # lifting (or just done): the song AGC keeps still, the 3 s meter still has the lift in it
                 state = "lift" if lift > 0.3 else "hold"
                 if lvl > TARGET + 4.0: lift = max(0.0, lift - 1.0)     # safety: still too loud -> lift away fast
+                if age_ < HOLD_S: g += (0.0 - g) * DT / 5.0; avg = None      # 2 Dec: as engine.py
             elif st <= 0.01: g += (0.0 - g) * DT / 1.5; state = "off"       # off: back to 0 dB
             elif lvl > -40.0 and E_now:
                 raw = lvl - g                                             # the level without our own gain
                 age = time.time() - (E_now.get("started") or 0)
                 if age >= HOLD_S: body = raw if body is None else body + (raw - body) * DT / 20.0   # intros never shape the body
-                if lvl > TARGET + 3.0:                                    # real overshoot: catch it fast, always
+                peaks.append(raw)
+                if lvl > TARGET + 3.5:                                    # real overshoot: catch it (2 Dec: as engine.py)
                     want = max(down_max, min(up_max, g - (lvl - TARGET)))
-                    g += (want - g) * min(1.0, DT / 0.6); state = "catch"
-                elif age < HOLD_S: state = "hold"                         # intro: judge the song by its body, not its intro
+                    g += (want - g) * min(1.0, DT / 1.0); state = "catch"; catch_t = time.time()
+                elif age < HOLD_S: state = "hold"; g += (0.0 - g) * DT / 5.0; avg = None      # intro: judge the song by its body (2 Dec: as engine.py)
                 elif body is not None and raw < body - GATE_DB: state = "gate"                 # quiet part: freeze
                 else:
                     avg = raw if avg is None else avg + (raw - avg) * DT / 3.0
                     want = max(down_max, min(up_max, TARGET - avg))
+                    if want > g:      # 2 Dec: as engine.py – up only as far as the loudest moment of the last 10 s allows, not at all 10 s after a catch
+                        if time.time() - catch_t < 10.0: want = g
+                        elif peaks: want = min(want, max(g, (TARGET + 2.5) - max(peaks)))
                     tau = 20.0 if want > g else 1.5
                     g += (want - g) * min(1.0, DT / tau)
             else: state = "hold"

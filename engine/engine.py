@@ -2,7 +2,7 @@
 """Hype Studio playout engine (phase 2).
 Keeps the upcoming plan (hour clock + your own picks), feeds Liquidsoap one song ahead,
 switches the TV in OBS on every song start, and serves the control panel API."""
-import shutil, math, os, re, json, time, random, sqlite3, socket, threading, logging, uuid, base64, hashlib, subprocess, array, urllib.request, unicodedata
+import collections, shutil, math, os, re, json, time, random, sqlite3, socket, threading, logging, uuid, base64, hashlib, subprocess, array, urllib.request, unicodedata
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 os.environ["TZ"] = "Europe/Amsterdam"; time.tzset()   # all show times are Amsterdam time, whatever the server's zone
@@ -3625,6 +3625,8 @@ def agc_loop():
     avg = None                        # the level without our gain, smoothed over ~3 s (so single beats do not move it)
     body = None                       # the slow "body" level (~20 s) that the gate compares against
     sock = None; last_set = None; n = 0; lift_t = 0.0
+    peaks = collections.deque(maxlen=50)   # 2 Dec: the level without our gain over the last 10 s (5 per second): the up-limit
+    catch_t = 0.0                          # 2 Dec: the last "catch": no turning up for 10 s after it
     while True:
         time.sleep(DT)
         try:
@@ -3663,9 +3665,10 @@ def agc_loop():
                 raw = lvl - g                                             # the level without our own gain
                 age = time.time() - (E.now.get("started") or 0)
                 if age >= HOLD_S: body = raw if body is None else body + (raw - body) * DT / 20.0   # intros never shape the body
+                peaks.append(raw)
                 if lvl > TARGET + 3.5:                                    # real overshoot: catch it, always (2 Dec: over ~1 s, was 0.6 s – the limiter stops real peaks)
                     want = max(down_max, min(up_max, g - (lvl - TARGET)))
-                    g += (want - g) * min(1.0, DT / 1.0); state = "catch"
+                    g += (want - g) * min(1.0, DT / 1.0); state = "catch"; catch_t = time.time()
                 elif age < HOLD_S:                                        # intro: judge the song by its body, not its intro
                     state = "hold"; g += (0.0 - g) * DT / 5.0; avg = None      # 2 Dec: the previous song's gain glides back to 0; the body is measured fresh
                     # (it came into the body with the old song's gain + an average that still had the intro in it: it rode up, then the
@@ -3674,6 +3677,12 @@ def agc_loop():
                 else:
                     avg = raw if avg is None else avg + (raw - avg) * DT / 3.0
                     want = max(down_max, min(up_max, TARGET - avg))
+                    # 2 Dec – no more sawtooth (slowly up ~3 dB, then a "catch" 1.5 dB down in half a second, over and over in punchy
+                    # songs: the 3 s average says "too quiet", the hits say "too loud"): it only turns UP as far as the loudest moment of
+                    # the last 10 s still stays 1 dB under the catch line, and not at all for 10 s after a catch. Down works as before.
+                    if want > g:
+                        if time.time() - catch_t < 10.0: want = g
+                        elif peaks: want = min(want, max(g, (TARGET + 2.5) - max(peaks)))
                     tau = 20.0 if want > g else 1.5
                     g += (want - g) * min(1.0, DT / tau)
             else: state = "hold"
