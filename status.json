@@ -1,19 +1,17 @@
 {
- "time": "2026-12-02T02:46:41",
+ "time": "2026-12-02T02:49:48",
  "result": "ok",
- "commit": "e3a22f497cd103e757ff87354fdd30c949670796",
- "subject": "Stinger also going into Hype Stations CAM 1",
+ "commit": "ff04e6b392ee073cd3a1b256275b9c1d6e2c9e95",
+ "subject": "Ad box slideshow: random (each picture once per round, reshuffled every round) and it carries on with the next picture when the Hype Screen comes back (was: the first picture again, same order); a new picture joins the round",
  "log": [
-  "02:45:56 update b744e54f \u2192 e3a22f49 \u00b7 1 file(s): engine/engine.py",
-  "02:45:56 restart hype-engine@*",
-  "02:45:56 restart hype-engine",
-  "02:46:41 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "02:49:48 update e3a22f49 \u2192 ff04e6b3 \u00b7 3 file(s): deploy/reload_pages.txt, web/overlay/adbox.html, web/overlay/index.html",
+  "02:49:48 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
-  "song": "Stefflon Don x French Montana \u2013 Tun Up",
+  "song": "BLESSD X OVY ON THE DRUMS \u2013 AMISTA",
   "listeners": 3,
   "obs": true,
-  "seg_age": 2.0,
+  "seg_age": 1.2,
   "problems": [],
   "ok": true
  },

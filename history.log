@@ -651,3 +651,4 @@
 2026-12-02T02:36:38 ok 06ad2247 New Up next PIP + Hype Stations PIP designs (Gianno, 2 Dec): text + start times on the new positions (READ_ME_Positions.txt); the frames + video windows are set in OBS (Up next 60,180 · Hype Stations + CAM 1 320,50, 1280x720)
 2026-12-02T02:43:51 ok b744e54f Up next + Hype Stations PIP: the texts come in 1.0 s after the switch, under the stinger (every animation covers the screen from 0.4-0.7 s to 1.4-1.6 s) – they showed over the music video before the animation
 2026-12-02T02:46:41 ok e3a22f49 Stinger also going into Hype Stations CAM 1
+2026-12-02T02:49:48 ok ff04e6b3 Ad box slideshow: random (each picture once per round, reshuffled every round) and it carries on with the next picture when the Hype Screen comes back (was: the first picture again, same order); a new picture joins the round
