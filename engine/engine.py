@@ -184,6 +184,7 @@ class Picker:
         return None
 
 ADBOX_ALWAYS = True # Settings → TV → ad box slideshow always on the Hype Screen
+ADBOX_S = 30.0      # 2 Dec: Settings → TV → seconds per ad box picture (5-120)
 JINGLE_DB = -3.0    # Settings → Mixing → Jingles volume (dB compared to the songs)
 JINGLE_FADE = 0.0   # Settings → Mixing → Jingles: fade-out (0 = plays out to its END)
 MIX_OUT = 1.5     # Settings → Mixing → fade-out of the old song (= how long both songs play together)
@@ -572,7 +573,7 @@ class Screen:
             also = dict(also_now(), until=getattr(E, "hold_until", 0))
         ch = self.chart if self.chart and self.chart["end"] > now else None
         return {"also": also, "station": None if CH else TVF.get("ch"), "now": now, "items": out, "scene": scene, "np": self.np if scene == "Music video" else None, "chart": ch, "ticker": tick, "voice": voice, "upnext": upn, "jingle": bool(GFX["hide"]), "gfx": dict(GFX, hide=bool(GFX["hide"])),
-                "slides": ["/adbox/" + urllib.parse.quote(f) for f in slides], "slide_s": 30,
+                "slides": ["/adbox/" + urllib.parse.quote(f) for f in slides], "slide_s": ADBOX_S,
                 "slides_layer": "adbox" if scene == "Hype Screen" else "graphics"}   # Hype Screen: its own source under the Live Layer
 
 COVERS = "/srv/hype-data/covers"; COVER_IDX = os.path.join(COVERS, "index.json")
@@ -3615,7 +3616,7 @@ def week_slot(t=None):
 SOUND_VARS = ["snd_drive", "snd_bass", "snd_bass_f", "snd_treble", "snd_mid", "snd_lowmid", "snd_hpf", "snd_width", "snd_comp", "snd_monob", "snd_agc", "snd_ratio", "snd_thresh", "snd_attack", "snd_release", "snd_ceiling", "snd_punch", "mm_target", "mm_comp", "mm_mb", "mm_lim", "mm_lev", "mm_kc_th", "mm_kc_att", "mm_kc_rel", "mm_lo_str", "mm_lo_f", "mm_lo_th", "mm_lo_att", "mm_lo_rel", "mm_hi_str", "mm_hi_f", "mm_hi_th", "mm_hi_att", "mm_hi_rel", "mm_lim_att", "mm_lim_rel", "mix_out", "mix_in"]
 def load_rotation():
     """Artist / song separation and the longest overlap, from Settings."""
-    global ARTIST_SEP, TITLE_SEP, MIX_MAX, JINGLE_FADE, JINGLE_DB, ADBOX_ALWAYS, SMART_MIX, AV_LAG, TB_SWEEPER
+    global ARTIST_SEP, TITLE_SEP, MIX_MAX, JINGLE_FADE, JINGLE_DB, ADBOX_ALWAYS, ADBOX_S, SMART_MIX, AV_LAG, TB_SWEEPER
     c = dbc()
     TB_SWEEPER = bool(planner.get_setting(c, "tb_sweeper", CH is None))   # Throwback sweeper before CLASSICS songs: per station (off on the theme stations unless you turn it on)
     VOICE_AIR.update(per_hour=int(planner.get_setting(c, "voice_per_hour", 2)), max_plays=int(planner.get_setting(c, "voice_max_plays", 3)), intro=bool(planner.get_setting(c, "voice_intro", True)))
@@ -3623,6 +3624,7 @@ def load_rotation():
     ARTIST_SEP = 60 * float(planner.get_setting(c, "artist_sep_min", 75)); TITLE_SEP = 3600 * float(planner.get_setting(c, "title_sep_h", 3))
     JINGLE_FADE = float(planner.get_setting(c, "jingle_fade", 0.0)); JINGLE_DB = float(planner.get_setting(c, "jingle_db", -3.0))
     ADBOX_ALWAYS = bool(planner.get_setting(c, "adbox_always", True))
+    ADBOX_S = max(5.0, min(120.0, float(planner.get_setting(c, "adbox_s", 30))))
     SMART_MIX = bool(planner.get_setting(c, "smart_mix", True))
     AV_LAG = max(-0.5, min(1.0, float(planner.get_setting(c, "av_lag", 0.20)))) + TV_AUDIO_BUF
     global JINGLE_HIDE; JINGLE_HIDE = bool(planner.get_setting(c, "jingle_hide", True))
@@ -3939,7 +3941,7 @@ def _settings_main(c, snd):
             "hour_preview": bool(planner.get_setting(c, "hour_preview", True)), "tv_clip_offset": float(planner.get_setting(c, "tv_clip_offset", 3.0)),
             "jingle_hide": bool(planner.get_setting(c, "jingle_hide", True)), "upnext_hour_s": float(planner.get_setting(c, "upnext_hour_s", 10) or 0), "upnext_after_s": float(planner.get_setting(c, "upnext_after_s", 12) or 0), "upnext_end_s": float(planner.get_setting(c, "upnext_end_s", 0) or 0),
             "alsoon_at": int(planner.get_setting(c, "alsoon_at", -1) if planner.get_setting(c, "alsoon_at", -1) is not None else -1), "alsoon_s": float(planner.get_setting(c, "alsoon_s", 20) or 20), "keep_s": float(planner.get_setting(c, "keep_s", 8) or 0),
-            "artist_sep_min": ARTIST_SEP / 60, "strict_hold_before": float(planner.get_setting(c, "strict_hold_before", 60)), "strict_hold_after": float(planner.get_setting(c, "strict_hold_after", 60)), "pad_duck": float(planner.get_setting(c, "pad_duck", 0.25)), "jingle_fade": JINGLE_FADE, "jingle_db": JINGLE_DB, "adbox_always": ADBOX_ALWAYS, "smart_mix": SMART_MIX, "av_lag": AV_LAG, "id_intro": ID_INTRO["on"], "id_intro_max": ID_INTRO["max"], "tb_sweeper": TB_SWEEPER, "voice_per_hour": VOICE_AIR["per_hour"], "listener_keep_days": float(planner.get_setting(c, "listener_keep_days", 7)), "ss_photo_s": float(planner.get_setting(c, "ss_photo_s", 8)), "ss_fade_s": float(planner.get_setting(c, "ss_fade_s", 1)), "ss_random": bool(planner.get_setting(c, "ss_random", True)), "tidy_names": bool(planner.get_setting(c, "tidy_names", True)), "voice_max_plays": VOICE_AIR["max_plays"], "voice_intro": VOICE_AIR["intro"], "voices": voice_overview(), "id_intro_gap": ID_INTRO["gap"], "id_intro_db": ID_INTRO["db"], "sound_presets": planner.get_setting(c, "sound_presets", {}) or {}, "sound_presets_hidden": planner.get_setting(c, "sound_presets_hidden", []) or [], "title_sep_h": TITLE_SEP / 3600, "mix_max": MIX_MAX,
+            "artist_sep_min": ARTIST_SEP / 60, "strict_hold_before": float(planner.get_setting(c, "strict_hold_before", 60)), "strict_hold_after": float(planner.get_setting(c, "strict_hold_after", 60)), "pad_duck": float(planner.get_setting(c, "pad_duck", 0.25)), "jingle_fade": JINGLE_FADE, "jingle_db": JINGLE_DB, "adbox_always": ADBOX_ALWAYS, "adbox_s": ADBOX_S, "smart_mix": SMART_MIX, "av_lag": AV_LAG, "id_intro": ID_INTRO["on"], "id_intro_max": ID_INTRO["max"], "tb_sweeper": TB_SWEEPER, "voice_per_hour": VOICE_AIR["per_hour"], "listener_keep_days": float(planner.get_setting(c, "listener_keep_days", 7)), "ss_photo_s": float(planner.get_setting(c, "ss_photo_s", 8)), "ss_fade_s": float(planner.get_setting(c, "ss_fade_s", 1)), "ss_random": bool(planner.get_setting(c, "ss_random", True)), "tidy_names": bool(planner.get_setting(c, "tidy_names", True)), "voice_max_plays": VOICE_AIR["max_plays"], "voice_intro": VOICE_AIR["intro"], "voices": voice_overview(), "id_intro_gap": ID_INTRO["gap"], "id_intro_db": ID_INTRO["db"], "sound_presets": planner.get_setting(c, "sound_presets", {}) or {}, "sound_presets_hidden": planner.get_setting(c, "sound_presets_hidden", []) or [], "title_sep_h": TITLE_SEP / 3600, "mix_max": MIX_MAX,
             "sound": snd, "relay": relay_public()}
 RELAY_CFG = "/etc/hype/relay.json"
 def relay_cfg():
@@ -4023,6 +4025,7 @@ def set_settings(d):
     if "sound_presets_hidden" in d and isinstance(d["sound_presets_hidden"], list):   # built-in presets you removed (Settings → Sound)
         planner.set_setting(c, "sound_presets_hidden", [str(n)[:40] for n in d["sound_presets_hidden"][:30]])
     if "adbox_always" in d: planner.set_setting(c, "adbox_always", bool(d["adbox_always"]))
+    if "adbox_s" in d: planner.set_setting(c, "adbox_s", max(5.0, min(120.0, float(d["adbox_s"]))))
     if "smart_mix" in d: planner.set_setting(c, "smart_mix", bool(d["smart_mix"]))
     if "id_intro" in d: planner.set_setting(c, "id_intro", bool(d["id_intro"]))
     if "tb_sweeper" in d: planner.set_setting(c, "tb_sweeper", bool(d["tb_sweeper"]))

@@ -187,7 +187,8 @@ table{border-collapse:collapse;width:100%}
       <label class="opt" data-find="hour preview planning"><input type="checkbox" id="hour_preview"><div><b>Hour preview</b><span>In Planning, preview any hour or clock as a timeline with warnings (empty folders, too many jingles, running late).</span></div></label>
     </section>
     <section class="card sec" data-sec="tv">
-      <label class="opt" data-find="ad box slideshow adbox hype screen"><input type="checkbox" id="adbox_always"><div><b>Ad box slideshow always on the Hype Screen</b><span>Every PNG in branding/adbox, 30 s each. Off = only when you put it on (+ ELEMENT) or plan it (Planning → ON SCREEN → ▦ Ad box slideshow), in any scene.</span></div></label>
+      <label class="opt" data-find="ad box slideshow adbox hype screen"><input type="checkbox" id="adbox_always"><div><b>Ad box slideshow always on the Hype Screen</b><span>Every picture in branding/adbox, in random order. Off = only when you put it on (+ ELEMENT) or plan it (Planning → ON SCREEN → ▦ Ad box slideshow), in any scene.</span></div></label>
+      <div class="sl" data-find="ad box slideshow seconds picture adbox"><label>Ad box · each picture<small>The ad box slideshow (Hype Screen, or as an element)</small></label><input type="range" id="adbox_s" min="5" max="120" step="1"><span class="v" id="adbox_s_v"></span></div>
       <span class="lab">TV · paired songs</span>
       <p class="muted" style="margin:0">A song that has a clip with the same name in /clips: the radio plays the audio file, the TV plays the clip with its own sound. This sets how loud that clip sound is on TV compared to the radio.</p>
       <div class="sl" data-find="clip sound tv loudness"><label>Clip sound on TV<small>dB compared to the radio</small></label><input type="range" id="tv_clip_offset" min="-10" max="10" step="0.5"><span class="v" id="tv_clip_offset_v"></span></div>
@@ -485,6 +486,7 @@ function renderMix() {
   const dbf = v => Math.round(20 * Math.log10(v)) + ' dB (' + Math.round(v * 100) + ' %)';
   $('#voice_per_hour').value = ST.voice_per_hour ?? 2; $('#voice_per_hour_v').textContent = (ST.voice_per_hour ?? 2) + ' per hour'; bindSlider('voice_per_hour', '', x => post('settings', {voice_per_hour: x}).then(d => { ST = d; toast('Saved'); }), v => v + ' per hour');
   $('#listener_keep_days').value = ST.listener_keep_days ?? 7; $('#listener_keep_days_v').textContent = (ST.listener_keep_days ?? 7) + ' days'; bindSlider('listener_keep_days', '', x => post('settings', {listener_keep_days: x}).then(d => { ST = d; toast('Saved'); }), v => v + ' days');
+  $('#adbox_s').value = ST.adbox_s ?? 30; $('#adbox_s_v').textContent = (ST.adbox_s ?? 30) + ' s'; bindSlider('adbox_s', '', x => post('settings', {adbox_s: x}).then(d => { ST = d; toast('Saved'); }), v => v + ' s');
   $('#ss_photo_s').value = ST.ss_photo_s ?? 8; $('#ss_photo_s_v').textContent = (ST.ss_photo_s ?? 8) + ' s'; bindSlider('ss_photo_s', '', x => post('settings', {ss_photo_s: x}).then(d => { ST = d; toast('Saved'); }), v => v + ' s');
   $('#ss_fade_s').value = ST.ss_fade_s ?? 1; $('#ss_fade_s_v').textContent = (ST.ss_fade_s ?? 1) + ' s'; bindSlider('ss_fade_s', '', x => post('settings', {ss_fade_s: x}).then(d => { ST = d; toast('Saved'); }), v => v + ' s');
   $('#tidy_names').checked = ST.tidy_names !== false; $('#tidy_names').onchange = () => post('settings', {tidy_names: $('#tidy_names').checked}).then(d => { ST = d; toast('Saved'); });
