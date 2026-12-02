@@ -602,6 +602,23 @@ function upAdd(files) { const folder = $('#upFolder').value; if (!folder) { toas
     el.innerHTML = `<b>${esc(f.name)}</b><span class="st">waiting</span><div class="bar"><i></i></div>`; $('#upList').prepend(el);
     UPQ.push({f, folder, el}); });
   upRun(); }
+// 2 Dec: after an upload the dialog waits for the song to be processed (loudness, cue points, waveform – the server starts on it at
+// once) and then shows it ready: "Edit cues" opens it right here, and the list shows it without a refresh
+function upReady(path, el, st) {
+  if (/^branding\//.test(path)) return;                 // media pads etc.: not in the Library list
+  st.textContent = 'processing…'; el.classList.remove('ok'); const t0 = Date.now();
+  const tick = () => api('libitem?path=' + encodeURIComponent(path)).then(d => {
+    if (d && d.ready && d.item) {
+      el.classList.add('ok'); st.innerHTML = 'ready <button class="btn sm">Edit cues</button>';
+      st.querySelector('button').onclick = () => { $('#upDlg').close(); upOpen(d.item); };
+      lib(true); return;
+    }
+    if (Date.now() - t0 > 6 * 60000) { st.textContent = 'still processing – it appears in the list when ready'; return; }
+    setTimeout(tick, 2500);
+  }).catch(() => setTimeout(tick, 5000));
+  setTimeout(tick, 2500);
+}
+function upOpen(it) { pick(it); }      // the song straight in the editor: cue points, waveform, play
 async function upRun() { if (upBusy) return; upBusy = true;
   while (UPQ.length) { const job = UPQ.shift(); await upOne(job); }
   upBusy = false; setTimeout(() => lib(true), 45000); }
@@ -609,7 +626,7 @@ async function upOne({f, folder, el, replace}) {
   const st = el.querySelector('.st'), bar = el.querySelector('.bar i'), id = await upId(f, folder + (replace ? '|replace|' + Date.now() : ''));
   const q = '&id=' + id + '&name=' + encodeURIComponent(f.name) + '&folder=' + encodeURIComponent(folder) + '&total=' + f.size + (replace ? '&replace=' + encodeURIComponent(replace) : '');
   let off = 0, tries = 0;
-  const done = r => { bar.style.width = '100%'; el.classList.add('ok'); st.textContent = 'done'; toast('Uploaded: ' + f.name); };
+  const done = r => { bar.style.width = '100%'; el.classList.add('ok'); st.textContent = 'done'; toast('Uploaded: ' + f.name); if (r && r.path) upReady(r.path, el, st); };
   try { const r = await api('upload/status?id=' + id); if (r && r.done) return done(r); off = r.have || 0; } catch (e) {}      // already in (e.g. the last answer got lost)
   while (true) {
     const pct = f.size ? Math.floor(off / f.size * 100) : 0; bar.style.width = pct + '%'; st.textContent = pct + ' %' + (tries ? ' · retrying' : '');

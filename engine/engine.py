@@ -3017,7 +3017,27 @@ def up_chunk(qs, rfile, n):
     try: jdump({"path": rel, "size": have}, os.path.join(UP_DIR, uid + ".done"))   # a retried last piece / status check gets "done" (no 2nd copy)
     except Exception as e: log.warning("upload done note: %s", e)
     log.info("uploaded from the Library page: %s (%.1f MB)", rel, total / 1048576)
+    try:          # 2 Dec: wake the indexer – this file is complete, it is indexed right away (it waited up to ~1.5 min)
+        with open("/run/hype/index_now", "a") as f_: f_.write(rel + "\n")
+    except Exception as e: log.warning("index wake-up: %s", e)
     return {"ok": True, "have": have, "done": True, "path": rel}
+def lib_item(path):
+    """2 Dec – one Library song by its path, as the Library list shows it (the upload dialog asks until it is ready). An upload
+    the indexer renamed into Gianno's name format ("A x B - Title") is found under its new name (tidied.jsonl)."""
+    c = dbc()
+    cols = "path, artist, title, folder, mode, clip_path, clip_suggest, clip_score, duration, has_video, problem, overlay_mode, overlay_path, cue_start, cue_mix, cue_end, cues_edited, added_at, COALESCE(mix_set, 0), COALESCE(cue_check, 0), COALESCE(tempo, 1.0), COALESCE(tempo_pending, 0), section"
+    k = ["path", "artist", "title", "folder", "mode", "clip_path", "clip_suggest", "clip_score", "duration", "has_video", "problem", "overlay_mode", "overlay_path", "cue_start", "cue_mix", "cue_end", "cues_edited", "added_at", "mix_set", "cue_check", "tempo", "tempo_pending", "section"]
+    r = c.execute("SELECT " + cols + " FROM items WHERE path=?", (path,)).fetchone()
+    if not r:
+        try:
+            d_, f_ = os.path.split(path)
+            for ln in reversed(open("/var/lib/hype/tidied.jsonl").read().splitlines()[-300:]):
+                x = json.loads(ln)
+                if x.get("from") == f_ and x.get("dir") == d_:
+                    r = c.execute("SELECT " + cols + " FROM items WHERE path=?", (os.path.join(d_, x["to"]),)).fetchone(); break
+        except (OSError, ValueError): pass
+    if not r: return {"ok": True, "ready": False}
+    return {"ok": True, "ready": True, "item": dict(zip(k, r))}
 
 # ---------- voice tracking: your own links between the songs of a playlist or of a locked hour ----------
 VT_DIR = os.path.join(ROOT, JDIR, "VOICETRACK"); VT_IN = os.path.join(UP_DIR, "vt")     # (a theme station: its own jingles-<id>/VOICETRACK)
@@ -4142,6 +4162,7 @@ class H(BaseHTTPRequestHandler):
             if p == "/tvnow": return self.send(200, {"now": E.now or None, "next": E.liq_next or None, "stopped": E.stopped, "t": time.time()})
             if p == "/tv": return self.send(200, tv_info())
             if p == "/library": return self.send(200, library(qs))
+            if p == "/libitem": return self.send(200, lib_item(qs.get("path", [""])[0]))
             if p == "/upload/status": return self.send(200, up_status(qs))
             if p == "/history": return self.send(200, history(qs))
             if p == "/weekreport": return self.send(200, week_report(qs))

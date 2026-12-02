@@ -503,7 +503,7 @@ def scan(full=False):
                 p = os.path.join(dp, fn); rel = os.path.relpath(p, ROOT); seen.add(rel)
                 try: st = os.stat(p)
                 except FileNotFoundError: continue
-                if time.time() - max(st.st_mtime, st.st_ctime) < 20: continue   # still uploading (FileZilla may keep the old file date: ctime shows the writing)
+                if time.time() - max(st.st_mtime, st.st_ctime) < 20 and rel not in FRESH: continue   # still uploading (FileZilla may keep the old file date: ctime shows the writing); a finished Library upload (FRESH) is complete
                 if SCAN_FAIL.get(rel) == (st.st_size, st.st_mtime): continue      # failed before and unchanged: not again every 30 s
                 try:
                     old = c.execute("SELECT size, mtime FROM items WHERE path=?", (rel,)).fetchone()
@@ -512,11 +512,14 @@ def scan(full=False):
                         nn = tidy_name(fn)
                         if nn != fn and not os.path.exists(os.path.join(dp, nn)):
                             os.rename(p, os.path.join(dp, nn)); print("tidied:", repr(fn), "->", repr(nn), flush=True)
+                            if rel in FRESH: FRESH.add(os.path.join(os.path.relpath(dp, ROOT), nn))      # (still complete under its new name)
                             try:
                                 with open("/var/lib/hype/tidied.jsonl", "a") as f_: f_.write(json.dumps({"t": time.time(), "dir": os.path.relpath(dp, ROOT), "from": fn, "to": nn}) + "\n")
                             except Exception: pass
-                            continue                                               # indexed under its new name on the next scan
-                    index_file(c, p, st); n_new += 1; c.commit()
+                            if rel in FRESH:                                       # 2 Dec: a finished upload is indexed under its new name right now
+                                p = os.path.join(dp, nn); rel = os.path.relpath(p, ROOT); seen.add(rel); st = os.stat(p)
+                            else: continue                                         # indexed under its new name on the next scan
+                    index_file(c, p, st); n_new += 1; c.commit(); FRESH.discard(rel)
                 except Exception as e:      # one bad file never stops the scan (and everything after it)
                     print("index error:", repr(rel), repr(e), flush=True); SCAN_FAIL[rel] = (st.st_size, st.st_mtime)
                     try:
@@ -690,11 +693,19 @@ def report(c):
                     "Cue start", "Mix point", "Cue end", "Suggested clip", "Match %", "Problem", "Check"])
         for r in rows: w.writerow(list(r) + [""])
 
+WAKE = "/run/hype/index_now"      # 2 Dec: the engine writes a finished Library upload here – indexed within ~1 s (was: up to ~1.5 min)
+FRESH = set()                     # complete uploads: no 20 s "still uploading" wait
 if __name__ == "__main__":
     if "--watch" in sys.argv:
         while True:
-            try: scan()
+            try:
+                if os.path.exists(WAKE):
+                    try: FRESH.update(l.strip() for l in open(WAKE) if l.strip()); os.remove(WAKE)
+                    except OSError: pass
+                scan()
             except Exception as e: print("scan error", e, flush=True)
-            time.sleep(30)
+            for _ in range(30):                     # every 30 s, or at once when an upload finished
+                if os.path.exists(WAKE): break
+                time.sleep(1)
     else:
         print(scan("--full" in sys.argv))
