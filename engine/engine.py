@@ -628,6 +628,17 @@ PIP_DIR = "/srv/hype/branding/pip"          # frames for the PIP scene (full-fra
 ALSO_SCENE = "Hype Stations"                  # PiP: the TV in a window + what Hype Latina / Hype Ambiente play now (Gianno's template PNG)
 ALSO_CAM = "Hype Stations CAM 1"            # the same with CAM 1 in the window instead of the music video (28 Nov, Gianno) – by hand: Scenes → PIP
 STINGER_SCENES = {"Hype Screen", "PIP", "Up next", ALSO_SCENE}
+def stinger_into(scene):
+    """The Hype stinger going INTO these scenes (2 Dec: also into a SLIDESHOW scene – Photos · … / Videos · …)."""
+    try: return scene in STINGER_SCENES or slideshow.is_slideshow(scene)
+    except Exception: return scene in STINGER_SCENES
+TR_DIR = "/srv/hype/branding/transitions"
+def tr_rotation():
+    """2 Dec: the stinger animations take turns – branding/transitions/rotation.json: [{"file": "x.mov", "point": ms}, …]
+    (point = the moment the animation covers the whole screen, where the scene switches underneath). Missing files are skipped."""
+    try: L = json.load(open(os.path.join(TR_DIR, "rotation.json")))
+    except Exception: return []
+    return [dict(x, path=os.path.join(TR_DIR, x["file"])) for x in L if os.path.isfile(os.path.join(TR_DIR, x.get("file", "")))]
 ALSO_NOW = {"t": 0, "d": {}}
 def also_fetch():
     """What the theme stations play now (their own nowplaying feed), for the "Hype Stations" scene. A station that is off: no text."""
@@ -768,7 +779,7 @@ class TV:
                 cl = self.client()
                 # the Hype stinger (logo transition) only going into the Hype Screen / PIP scene; leaving it = the normal fade
                 prev = getattr(self, "prog", None)     # the scene really on air (self.scene is sometimes reset to force a switch)
-                tr = "Hype Stinger" if prev and scene in STINGER_SCENES else "Fade"   # only going INTO the Hype Screen / PIP
+                tr = "Hype Stinger" if prev and stinger_into(scene) else "Fade"   # only going INTO the Hype Screen / PIP / a slideshow
                 try:
                     cl.set_current_scene_transition(tr); self._tr = tr     # every time (OBS may have another one set, e.g. after its restart)
                     if tr == "Hype Stinger" and not getattr(self, "_st_xf", False):
@@ -777,6 +788,7 @@ class TV:
                         cl.set_current_scene_transition_settings({"audio_fade_style": 1}, True); self._st_xf = True
                 except Exception as e: log.warning("transition %s: %s", tr, e)
                 if prev != scene: cl.set_current_program_scene(scene)
+                if tr == "Hype Stinger" and prev != scene: threading.Timer(5.0, self.tr_next).start()   # the next animation, loaded long before the next switch
                 if prev == "PIP" and scene != "PIP": self.pip_done()
                 if scene == "PIP" and prev != "PIP": self._pip_t = time.time(); self._pip_f = getattr(self, "pip", None)
                 self.scene = scene; self.prog = scene
@@ -788,6 +800,22 @@ class TV:
         except Exception: pass
         try: self.ll_hide(self.scene == "Branding")        # (jingles: the Live Layer goes with the other graphics, gfx_want)
         except Exception: pass
+    def tr_next(self):
+        """2 Dec: after a stinger played, the next animation of the rotation goes in (OBS preloads it into memory)."""
+        L = tr_rotation()
+        if len(L) < 2: return
+        with self.olock:
+            try:
+                cl = self.client(); cur = cl.get_current_scene_transition()
+                was = cur.transition_name
+                if was != "Hype Stinger": cl.set_current_scene_transition("Hype Stinger")
+                path = (cl.get_current_scene_transition().transition_settings or {}).get("path")
+                i = next((k for k, x in enumerate(L) if x["path"] == path), -1)
+                nx = L[(i + 1) % len(L)]
+                cl.set_current_scene_transition_settings({"path": nx["path"], "transition_point": int(nx.get("point", 1000)), "tp_type": 0, "preload": True, "audio_fade_style": 1}, True)
+                if was != "Hype Stinger": cl.set_current_scene_transition(was)
+                log.info("next transition: %s", nx["file"])
+            except Exception as e: log.warning("transition rotation: %s", e)
     def pip_done(self):
         """A PIP showing ended: log frame + seconds for Hype Live's sponsor report (the frame name = the sponsor, e.g. PIP_Brand.png)."""
         t0 = getattr(self, "_pip_t", None); f = getattr(self, "_pip_f", None); self._pip_t = None
