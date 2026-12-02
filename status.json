@@ -1,19 +1,17 @@
 {
- "time": "2026-12-02T11:35:15",
+ "time": "2026-12-02T11:57:48",
  "result": "ok",
- "commit": "bdadc7843b11d604ce3b3693742dd70e389dd9d4",
- "subject": "Scenes v5 (Gianno, 2 Dec): the new scenes VID 1 V (music video) and M 1 V (media) in the panel, and VID 1 V \u00b7 <slideshow> for the drone slideshow (made + fed like LIVE MIX \u00b7 Drone); the frames themselves are set in OBS (branding/scenes/v5)",
+ "commit": "419bcbb010224eed332371da315fb7af8cf97266",
+ "subject": "New Music / Throwback (all on-screen items): out and back in with the logo + the rest at a jingle, same moment and same 0.4 s fade (was: only the Top 10 number; the Throwback badge stayed while the logo was gone)",
  "log": [
-  "11:34:29 update 62808c94 \u2192 bdadc784 \u00b7 3 file(s): engine/engine.py, engine/slideshow.py, web/panel/index.html",
-  "11:34:30 restart hype-engine@*",
-  "11:34:30 restart hype-engine",
-  "11:35:15 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "11:57:48 update bdadc784 \u2192 419bcbb0 \u00b7 2 file(s): deploy/reload_pages.txt, web/overlay/index.html",
+  "11:57:48 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
-  "song": "Noano x Jonna Fraser \u2013 Matcha Coco",
-  "listeners": 8,
+  "song": "Davido \u2013 Already Falling",
+  "listeners": 9,
   "obs": true,
-  "seg_age": 1.8,
+  "seg_age": 1.3,
   "problems": [],
   "ok": true
  },

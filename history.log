@@ -656,3 +656,4 @@
 2026-12-02T10:31:01 ok 60ae033e Hype Stations PIP layout F1 (Gianno, 2 Dec 10:30): the song texts on the new card positions (x 250 / 1140, y 902 / 954, max 520 px); the frame + the video window (x 320, y 40) set in OBS
 2026-12-02T11:10:56 ok 62808c94 Up next PIP update (Gianno, 2 Dec 11:10): all three time badges yellow – dark start times; the new frame set in OBS
 2026-12-02T11:35:15 ok bdadc784 Scenes v5 (Gianno, 2 Dec): the new scenes VID 1 V (music video) and M 1 V (media) in the panel, and VID 1 V · <slideshow> for the drone slideshow (made + fed like LIVE MIX · Drone); the frames themselves are set in OBS (branding/scenes/v5)
+2026-12-02T11:57:48 ok 419bcbb0 New Music / Throwback (all on-screen items): out and back in with the logo + the rest at a jingle, same moment and same 0.4 s fade (was: only the Top 10 number; the Throwback badge stayed while the logo was gone)
