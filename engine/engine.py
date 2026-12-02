@@ -630,7 +630,7 @@ ALSO_CAM = "Hype Stations CAM 1"            # the same with CAM 1 in the window 
 STINGER_SCENES = {"Hype Screen", "PIP", "Up next", ALSO_SCENE}
 def stinger_into(scene):
     """The Hype stinger going INTO these scenes (2 Dec: also into a SLIDESHOW scene – Photos · … / Videos · …)."""
-    try: return scene in STINGER_SCENES or slideshow.is_slideshow(scene)
+    try: return scene in STINGER_SCENES or (scene or "").startswith(ALSO_SCENE) or slideshow.is_slideshow(scene)   # (also "Hype Stations CAM 1")
     except Exception: return scene in STINGER_SCENES
 TR_DIR = "/srv/hype/branding/transitions"
 def tr_rotation():
