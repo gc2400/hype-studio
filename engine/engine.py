@@ -192,7 +192,7 @@ SMART_MIX = True     # Settings → Mixing → Smart mix
 VOICE_AIR = {"per_hour": 2, "max_plays": 3, "intro": True}   # Settings → Listener voices (only voices marked ✓ OK for air in Hype Live)
 ID_INTRO = {"on": True, "max": 3, "gap": 15, "db": -4.0}   # Settings → Mixing → ID over soft intros (max per hour, minutes apart)
 ID_FOLDER = (CH.upper() + "/IDS") if CH else "IDS"    # the IDs: /srv/hype/jingles/IDS
-ID_OFFSET, ID_DUCK = 0.2, 0.5   # the ID starts 0.2 s into the song (26 Nov, Gianno: was 0.4; the song now starts already dipped); the (already soft) intro dips to 50 % under the voice
+ID_OFFSET, ID_DUCK = 1.0, 0.5   # 2 Dec (Gianno): the song plays its first second at full level, THEN the duck (0.3 s glide) and the ID – as before 26 Nov, half a bar in at 90-105 BPM (26 Nov – 1 Dec: 0.2 s with the song already dipped from its first sound); the intro dips to 50 % under the voice
 PUSH_LEAD = 15.0      # the next item goes to Liquidsoap 15 s before the song on air ends (see push_next)
 CLOCK_POS = SP("/var/lib/hype/clock_pos.json"); PLAN_FILE = SP("/var/lib/hype/upnext_plan.json")
 SNAPS_FILE = SP("/var/lib/hype/plan_snaps.json"); MINE_FILE = SP("/var/lib/hype/upnext_mine.json")
@@ -373,7 +373,8 @@ def annotate(it, pad=False, nxt=None):
     if BAD_NAME.search(it["path"]): raise ValueError("file name with control characters: %r" % it["path"])
     q = lambda v: BAD_NAME.sub(" ", str(v)).replace("\\", "/").replace('"', "'")
     meta = (f'liq_cue_in="{cs:.2f}",liq_cue_out="{ce:.2f}",liq_cross_duration="{cross:.2f}",liq_amplify="{gain:.2f} dB",hype_fade="{fade:.2f}",' + ('hype_duck="0.35",' if vm else '') + ('hype_curve="1",' if it.get("section") == "music" and not pad and not vm and not vp else '') +
-            (f'hype_iduck="{ID_DUCK:.2f}",hype_ihold="{ID_OFFSET + 1.2:.2f}",' if it.get("id_over") and not pad else '') + ('hype_tail="0.35",' if vp else '') +
+            # (2 Dec: no pre-dip any more – hype_iduck / hype_ihold made the song start already dipped; the engine's duck at ID_OFFSET does it)
+ ('hype_tail="0.35",' if vp else '') +
             f'artist="{q(it["artist"])}",title="{q(it["title"])}",hype_path="{q(it["path"])}",hype_id="{it["id"]}"')
     return f"annotate:{meta}:{os.path.join(ROOT, it['path'])}"
 
