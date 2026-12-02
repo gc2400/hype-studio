@@ -1,19 +1,17 @@
 {
- "time": "2026-12-02T02:33:31",
+ "time": "2026-12-02T02:36:38",
  "result": "ok",
- "commit": "2c17af89e64f2debf209256ee0115ae1ab3b3093",
- "subject": "Stinger: the crossfade setting only when it isn't set yet \u2013 setting it made OBS reload + decode the animation right at the switch (the first stinger after an engine restart started seconds late)",
+ "commit": "06ad224741bc15b2dc0910587991d4cd9f4aeaf0",
+ "subject": "New Up next PIP + Hype Stations PIP designs (Gianno, 2 Dec): text + start times on the new positions (READ_ME_Positions.txt); the frames + video windows are set in OBS (Up next 60,180 \u00b7 Hype Stations + CAM 1 320,50, 1280x720)",
  "log": [
-  "02:32:46 update 2169ce02 \u2192 2c17af89 \u00b7 1 file(s): engine/engine.py",
-  "02:32:46 restart hype-engine@*",
-  "02:32:46 restart hype-engine",
-  "02:33:31 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "02:36:37 update 2c17af89 \u2192 06ad2247 \u00b7 2 file(s): deploy/reload_pages.txt, web/overlay/index.html",
+  "02:36:38 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
-  "song": "Carel x Ronnie Flex \u2013 Voodoo",
+  "song": "Rvssian x Rauw Alejandro x Ayra Starr \u2013 Santa",
   "listeners": 3,
   "obs": true,
-  "seg_age": 0.7,
+  "seg_age": 1.9,
   "problems": [],
   "ok": true
  },
