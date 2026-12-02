@@ -1,19 +1,19 @@
 {
- "time": "2026-12-02T02:10:27",
+ "time": "2026-12-02T02:24:32",
  "result": "ok",
- "commit": "8b73d0749d21b9f34b33adacc7358fc18f73b58a",
- "subject": "ID over the intro (all stations): the song plays its first second at full level, then the duck and the ID (was 0.2 s with the song already dipped); the Top 10 number box 6 px lower, with the new Now Playing boxes. Engine restart: the corner logos are ProRes .mov now (OBS skipped the still parts of the .webm files)",
+ "commit": "2169ce028cda464aa92adb359590fef67b0eee8d",
+ "subject": "Transitions: the stinger also going into a SLIDESHOW scene; three animations take turns (branding/transitions/rotation.json: SignalWaves, CoinPortal, NowPlayingSweep, each with its own cut moment), the next one loaded 5 s after a stinger played",
  "log": [
-  "02:09:42 update 56e2a160 \u2192 8b73d074 \u00b7 3 file(s): deploy/reload_pages.txt, engine/engine.py, web/overlay/index.html",
-  "02:09:42 restart hype-engine@*",
-  "02:09:42 restart hype-engine",
-  "02:10:27 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "02:23:46 update 8b73d074 \u2192 2169ce02 \u00b7 1 file(s): engine/engine.py",
+  "02:23:46 restart hype-engine@*",
+  "02:23:46 restart hype-engine",
+  "02:24:32 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
  ],
  "guard": {
-  "song": "Jeon x Dindi Spray \u2013 Pege (Remix)",
+  "song": "Ruger x Kranium \u2013 Dudu",
   "listeners": 3,
   "obs": true,
-  "seg_age": 2.0,
+  "seg_age": 0.8,
   "problems": [],
   "ok": true
  },
