@@ -654,3 +654,4 @@
 2026-12-02T02:49:48 ok ff04e6b3 Ad box slideshow: random (each picture once per round, reshuffled every round) and it carries on with the next picture when the Hype Screen comes back (was: the first picture again, same order); a new picture joins the round
 2026-12-02T02:52:39 ok a233ae77 Settings → TV: Ad box · each picture (5-120 s, default 30) – takes effect within a second
 2026-12-02T10:31:01 ok 60ae033e Hype Stations PIP layout F1 (Gianno, 2 Dec 10:30): the song texts on the new card positions (x 250 / 1140, y 902 / 954, max 520 px); the frame + the video window (x 320, y 40) set in OBS
+2026-12-02T11:10:56 ok 62808c94 Up next PIP update (Gianno, 2 Dec 11:10): all three time badges yellow – dark start times; the new frame set in OBS

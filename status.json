@@ -1,17 +1,17 @@
 {
- "time": "2026-12-02T10:31:01",
+ "time": "2026-12-02T11:10:56",
  "result": "ok",
- "commit": "60ae033e011057504b994e7bd2ab8e2bc7218fa5",
- "subject": "Hype Stations PIP layout F1 (Gianno, 2 Dec 10:30): the song texts on the new card positions (x 250 / 1140, y 902 / 954, max 520 px); the frame + the video window (x 320, y 40) set in OBS",
+ "commit": "62808c94745be39440af094bea37729530a913d3",
+ "subject": "Up next PIP update (Gianno, 2 Dec 11:10): all three time badges yellow \u2013 dark start times; the new frame set in OBS",
  "log": [
-  "10:31:01 update a233ae77 \u2192 60ae033e \u00b7 2 file(s): deploy/reload_pages.txt, web/overlay/index.html",
-  "10:31:01 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "11:10:56 update 60ae033e \u2192 62808c94 \u00b7 2 file(s): deploy/reload_pages.txt, web/overlay/index.html",
+  "11:10:56 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
-  "song": "Feid \u2013 A Xon De Que",
-  "listeners": 6,
+  "song": "Shakira x Be\u00e9le \u2013 ALGO T\u00da",
+  "listeners": 7,
   "obs": true,
-  "seg_age": 0.5,
+  "seg_age": 1.7,
   "problems": [],
   "ok": true
  },
