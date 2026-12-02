@@ -1,17 +1,19 @@
 {
- "time": "2026-12-02T11:57:48",
+ "time": "2026-12-02T13:07:10",
  "result": "ok",
- "commit": "419bcbb010224eed332371da315fb7af8cf97266",
- "subject": "New Music / Throwback (all on-screen items): out and back in with the logo + the rest at a jingle, same moment and same 0.4 s fade (was: only the Top 10 number; the Throwback badge stayed while the logo was gone)",
+ "commit": "97119d375681c0bf52d48e101b29b75903db00d8",
+ "subject": "TV station switch (Planning \u2192 TV): waits for the song on TV to end \u2013 the Keep listening card covers its last seconds, the new station comes in at the mix point (or its own song start, if within 10 s after); at most 3 minutes late. By hand / LIVE: at once, as before",
  "log": [
-  "11:57:48 update bdadc784 \u2192 419bcbb0 \u00b7 2 file(s): deploy/reload_pages.txt, web/overlay/index.html",
-  "11:57:48 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "13:06:25 update 419bcbb0 \u2192 97119d37 \u00b7 1 file(s): engine/engine.py",
+  "13:06:25 restart hype-engine@*",
+  "13:06:25 restart hype-engine",
+  "13:07:10 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
  ],
  "guard": {
-  "song": "Davido \u2013 Already Falling",
-  "listeners": 9,
+  "song": "Ryan Castro x J Balvin \u2013 UNA A LA VEZ",
+  "listeners": 12,
   "obs": true,
-  "seg_age": 1.3,
+  "seg_age": 0.4,
   "problems": [],
   "ok": true
  },

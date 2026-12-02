@@ -657,3 +657,4 @@
 2026-12-02T11:10:56 ok 62808c94 Up next PIP update (Gianno, 2 Dec 11:10): all three time badges yellow – dark start times; the new frame set in OBS
 2026-12-02T11:35:15 ok bdadc784 Scenes v5 (Gianno, 2 Dec): the new scenes VID 1 V (music video) and M 1 V (media) in the panel, and VID 1 V · <slideshow> for the drone slideshow (made + fed like LIVE MIX · Drone); the frames themselves are set in OBS (branding/scenes/v5)
 2026-12-02T11:57:48 ok 419bcbb0 New Music / Throwback (all on-screen items): out and back in with the logo + the rest at a jingle, same moment and same 0.4 s fade (was: only the Top 10 number; the Throwback badge stayed while the logo was gone)
+2026-12-02T13:07:10 ok 97119d37 TV station switch (Planning → TV): waits for the song on TV to end – the Keep listening card covers its last seconds, the new station comes in at the mix point (or its own song start, if within 10 s after); at most 3 minutes late. By hand / LIVE: at once, as before
