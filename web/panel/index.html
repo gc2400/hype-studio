@@ -461,10 +461,10 @@ const SCENES = [['Music video', 'auto · clips'], ['Hype Screen', 'auto · audio
 // Cameras grid: first the full-screen cameras, then a column per number of cameras (1-4) and a row per layout type; the rest at the end
 const CAMROWS = [['CAM 1', 'CAM 2', 'CAM 3', 'CAM 4'], ['', 'CAM 1 2', 'CAM 1 2 3', 'CAM 1 2 3 4'], ['CAM 1 V', 'CAM 1 2 V', 'CAM 1 2 3 V', ''], ['CAM 1 G', 'CAM 1 2 G', 'CAM 1 2 3 G', 'CAM 1 2 3 4 G'],
   ['CAM 1 V G', '', 'CAM 1 2 3 V G', ''], ['VID 1', 'VID 1 2', 'VID 1 2 3', 'VID 1 2 3 4'], ['', '', 'CAM 3 1 2 B', 'CAM 1 2 3 4 B'], ['', '', 'CAM 1 2 3 R', 'CAM 1 2 3 4 R']];
-const CAMMORE = ['CAM 1 V PIP', 'VID 1 LIVE MIX'];
+const CAMMORE = ['CAM 1 V PIP', 'VID 1 LIVE MIX', 'VID 1 V'];   // (2 Dec: VID 1 V = the video full + a small CAM 1 box on the poll / ad box spot)
 const CAMS = [...CAMROWS.flat().filter(Boolean), ...CAMMORE];
 // MEDIA tab: the same layout as the Cameras grid – M = the media window in place of the video
-const MROWS = [['MEDIA FULL', '', '', ''], ['CAM 1 M', 'CAM 1 2 M', 'CAM 1 2 3 M', ''], ['CAM 1 M G', '', 'CAM 1 2 3 M G', ''], ['M 1', 'M 1 2', 'M 1 2 3', 'M 1 2 3 4'], ['CAM 1 M PIP', 'M 1 LIVE MIX', '', '']];
+const MROWS = [['MEDIA FULL', '', '', ''], ['CAM 1 M', 'CAM 1 2 M', 'CAM 1 2 3 M', ''], ['CAM 1 M G', '', 'CAM 1 2 3 M G', ''], ['M 1', 'M 1 2', 'M 1 2 3', 'M 1 2 3 4'], ['CAM 1 M PIP', 'M 1 LIVE MIX', 'M 1 V', '']];
 const MSC = MROWS.flat().filter(Boolean);
 let CAMEDIT = null, CAMPICK = -1;    // editing the Cameras / PIP / MEDIA grid: {tab, cells, hidden}; CAMPICK = the place you clicked first (click another to swap)
 const scName = n => n.startsWith('PIP@') ? 'PIP · ' + n.slice(4).replace(/^PIP_/, '').replace(/\.png$/i, '') : n;
