@@ -1,19 +1,17 @@
 {
- "time": "2026-12-02T02:52:39",
+ "time": "2026-12-02T10:31:01",
  "result": "ok",
- "commit": "a233ae77d01cc166cfc0abedf8748bba838c969b",
- "subject": "Settings \u2192 TV: Ad box \u00b7 each picture (5-120 s, default 30) \u2013 takes effect within a second",
+ "commit": "60ae033e011057504b994e7bd2ab8e2bc7218fa5",
+ "subject": "Hype Stations PIP layout F1 (Gianno, 2 Dec 10:30): the song texts on the new card positions (x 250 / 1140, y 902 / 954, max 520 px); the frame + the video window (x 320, y 40) set in OBS",
  "log": [
-  "02:51:53 update ff04e6b3 \u2192 a233ae77 \u00b7 2 file(s): engine/engine.py, web/panel/settings.html",
-  "02:51:54 restart hype-engine@*",
-  "02:51:54 restart hype-engine",
-  "02:52:39 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "10:31:01 update a233ae77 \u2192 60ae033e \u00b7 2 file(s): deploy/reload_pages.txt, web/overlay/index.html",
+  "10:31:01 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
-  "song": "2Sync \u2013 Aventura",
-  "listeners": 3,
+  "song": "Feid \u2013 A Xon De Que",
+  "listeners": 6,
   "obs": true,
-  "seg_age": 1.6,
+  "seg_age": 0.5,
   "problems": [],
   "ok": true
  },
