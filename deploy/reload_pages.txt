@@ -6,3 +6,4 @@
 2026-12-02T01:43:13Z reload OBS pages: PIP texts come in 1.0 s after the switch (under the stinger)
 2026-12-02T01:49:37Z reload OBS pages: the ad box slideshow random + carries on
 2026-12-02T09:30:49Z reload OBS pages: Hype Stations PIP layout F1
+2026-12-02T10:10:50Z reload OBS pages: Up next badges all yellow
