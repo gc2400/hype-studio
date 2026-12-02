@@ -1,20 +1,17 @@
 {
- "time": "2026-12-02T01:49:07",
+ "time": "2026-12-02T01:51:13",
  "result": "ok",
- "commit": "9b10f12b731a058e3b5dbb973721e87f06f3b685",
- "subject": "AGC, all stations: no more sawtooth \u2013 it only turns up as far as the loudest moment of the last 10 s stays 1 dB under the catch line, and not at all for 10 s after a catch (was: slowly up ~3 dB, then 1.5 dB down in half a second, over and over in punchy songs)",
+ "commit": "bac270fefa57a9cadf9849231f66fca8efff8cd7",
+ "subject": "New Now Playing boxes (Hype Radio, Latina, Ambiente: 6 px lower \u2013 the song title + artist follow, top 76 px) + the Christmas box for Hype Radio (1 Dec \u2013 6 Jan; the stations keep theirs)",
  "log": [
-  "01:48:21 update 605a8071 \u2192 9b10f12b \u00b7 2 file(s): engine/agcloop.py, engine/engine.py",
-  "01:48:21 restart hype-channels",
-  "01:48:21 restart hype-engine@*",
-  "01:48:22 restart hype-engine",
-  "01:49:07 installed OK \u00b7 restarted: hype-channels, hype-engine, hype-engine@*"
+  "01:51:12 update 9b10f12b \u2192 bac270fe \u00b7 6 file(s): deploy/reload_pages.txt, web/overlay/index.html, web/overlay/np_box.webm, web/overlay/np_box_ambiente.webm, web/overlay/np_box_latina.webm, web/overlay/np_box_xmas.webm",
+  "01:51:13 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
-  "song": "Kybba x J Balvin x Rytikal \u2013 I Love It",
+  "song": "POP SMOKE X CHRIS BROWN \u2013 WOO BABY",
   "listeners": 4,
   "obs": true,
-  "seg_age": 2.0,
+  "seg_age": 1.9,
   "problems": [],
   "ok": true
  },
