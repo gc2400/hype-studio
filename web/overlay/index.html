@@ -228,27 +228,36 @@ function nowPlaying(np, now) {
 }
 // the text follows the animation's own clock (not the server's), so it always lands exactly in the box: in at 1.25 s, out at 16.75 s
 (function npText() { const v = NPV || $('#npv'), box = $('#np'); if (NP.on) { const t = v.currentTime || 0; box.classList.toggle('txon', t > 1.25 && t < 16.75); } requestAnimationFrame(npText); })();
+// 2 Dec: going INTO a PIP scene the stinger plays first – the texts wait 1.0 s (every animation covers the whole screen from
+// 0.4-0.7 s to 1.4-1.6 s), so they come in under the animation and never show over the music video before it
+const PIP_IN_MS = 1000;
+function pipIn(el, on, st) {
+  if (!on) { clearTimeout(st.t); st.t = null; st.on = false; el.classList.remove('on'); return; }
+  if (st.on) return;                                             // already in (or on its way)
+  st.on = true; clearTimeout(st.t); st.t = setTimeout(() => { if (st.on) el.classList.add('on'); }, PIP_IN_MS);
+}
+const UN_IN = {}, AO_IN = {};
 // Up next PIP: the 3 cards (the frame PNG with labels and badges is an image in the OBS scene "Up next")
 let UN_T = null;
 function upNext(u, now) {
   const on = !!(u && u.items && u.items.length) && !(u.until && now >= u.until - 0.45);   // gone just before the scene switches back (no text over the music video)
   clearTimeout(UN_T);
-  if (on && u.until) UN_T = setTimeout(() => $('#un').classList.remove('on'), Math.max(0, (u.until - 0.45 - now) * 1000));
+  if (on && u.until) UN_T = setTimeout(() => pipIn($('#un'), false, UN_IN), Math.max(0, (u.until - 0.45 - now) * 1000));
   if (on) for (let i = 0; i < 3; i++) { const it = u.items[i] || {title: '', artist: ''}, c = $('#uc' + i);
     const t = c.querySelector('.ut'), a = c.querySelector('.ua');
     if (t.textContent !== it.title) t.textContent = it.title; if (a.textContent !== it.artist) a.textContent = it.artist;
     c.querySelector('.tm').textContent = it.start || ''; }
-  $('#un').classList.toggle('on', on);
+  pipIn($('#un'), on, UN_IN);
 }
 // Hype Stations PiP: song + artist of Hype Latina and Hype Ambiente (a station that is off: empty)
 let AO_T = null;
 function alsoOn(a, now) {
   const on = !!a && !(a.until && now >= a.until - 0.45);
   clearTimeout(AO_T);
-  if (on && a.until) AO_T = setTimeout(() => $('#ao').classList.remove('on'), Math.max(0, (a.until - 0.45 - now) * 1000));
+  if (on && a.until) AO_T = setTimeout(() => pipIn($('#ao'), false, AO_IN), Math.max(0, (a.until - 0.45 - now) * 1000));
   if (on) [['aoL', a.latina], ['aoA', a.ambiente]].forEach(([id, x]) => { const c = $('#' + id), t = c.querySelector('.t'), r = c.querySelector('.a');
     const tt = x ? x.title : '', aa = x ? x.artist : ''; if (t.textContent !== tt) t.textContent = tt; if (r.textContent !== aa) r.textContent = aa; });
-  $('#ao').classList.toggle('on', on);
+  pipIn($('#ao'), on, AO_IN);
 }
 // chart number + movement (▲ up / ▼ down / = same / NEW / RE); null = not a chart song
 let CHQ = '';
