@@ -1,1 +1,2 @@
 2026-11-13T20:32:17Z reload all OBS pages (Live Layer, Hype Screen, graphics) after Gianno saw an old version
+2026-12-02T00:50:10Z reload OBS pages: new Now Playing boxes (6 px lower, text +6 px) + the Christmas box for Hype Radio

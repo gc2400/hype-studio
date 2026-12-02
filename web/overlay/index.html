@@ -21,7 +21,7 @@ body.upnext #screen .it.top10{opacity:0!important}
 #slides img{position:absolute;left:0;top:0;width:1920px;height:1080px;opacity:0;transition:opacity .8s}#slides img.on{opacity:1}
 #np{position:absolute;left:0;top:742px;width:932px;height:322px;display:none}
 #np video{position:absolute;left:0;top:0;width:932px;height:322px}
-#np .tx{text-transform:uppercase;position:absolute;left:256px;top:70px;width:585px;opacity:0;transform:translateX(-14px);transition:opacity .35s,transform .35s}
+#np .tx{text-transform:uppercase;position:absolute;left:256px;top:76px;width:585px;opacity:0;transform:translateX(-14px);transition:opacity .35s,transform .35s}
 #np.txon .tx{opacity:1;transform:none}
 #np .t{font-family:Inter,sans-serif;font-weight:800;font-size:44px;line-height:50px;letter-spacing:-.5px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #np .a{font-family:Inter,sans-serif;font-weight:500;font-size:28px;line-height:34px;color:rgba(255,255,255,.78);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -85,7 +85,7 @@ body.alsoon #chq,body.alsoon #np,body.alsoon #showbox,body.alsoon #showimg,body.
 <div id="ao"><div id="aoL"><div class="t"></div><div class="a"></div></div><div id="aoA"><div class="t"></div><div class="a"></div></div></div>
 <div id="vb"><img id="vbi" alt=""><div id="vbn"></div></div>
 <div id="chq"><div class="n" id="chqn"></div><div class="m" id="chqm"></div></div>
-<div id="np"><video id="npv" data-k="" src="np_box.webm" muted playsinline preload="auto"></video><video id="npv_latina" data-k="latina" src="np_box_latina.webm" muted playsinline preload="auto" style="visibility:hidden"></video><video id="npv_ambiente" data-k="ambiente" src="np_box_ambiente.webm" muted playsinline preload="auto" style="visibility:hidden"></video><div class="tx"><div class="t" id="npt"></div><div class="a" id="npa"></div></div></div>
+<div id="np"><video id="npv" data-k="" src="np_box.webm" muted playsinline preload="auto"></video><video id="npv_latina" data-k="latina" src="np_box_latina.webm" muted playsinline preload="auto" style="visibility:hidden"></video><video id="npv_ambiente" data-k="ambiente" src="np_box_ambiente.webm" muted playsinline preload="auto" style="visibility:hidden"></video><video id="npv_xmas" data-k="xmas" src="np_box_xmas.webm" muted playsinline preload="auto" style="visibility:hidden"></video><div class="tx"><div class="t" id="npt"></div><div class="a" id="npa"></div></div></div>
 <div id="screen"></div>
 <img id="showimg" class="full" alt="">
 <div id="showbox"><span class="lbl">NOW ON HYPE</span><span class="nm" id="shownm"></span></div>
@@ -197,7 +197,9 @@ let NP = {key: null};
 // the 3 boxes are all loaded from the start (22 Nov: switching the one video's file at the box's start left the Latina box
 // hanging) - the box of the station on TV plays, the others wait hidden
 let STATION = null, NPV = null;
-function npVideo() { return document.getElementById(STATION && document.getElementById('npv_' + STATION) ? 'npv_' + STATION : 'npv'); }
+// 2 Dec: the holidays (1 Dec – 6 Jan): Hype Radio's own box is the Christmas one (the stations keep theirs)
+function holidays() { const d = new Date(), m = d.getMonth() + 1, day = d.getDate(); return m === 12 || (m === 1 && day <= 6); }
+function npVideo() { return document.getElementById(STATION && document.getElementById('npv_' + STATION) ? 'npv_' + STATION : (holidays() ? 'npv_xmas' : 'npv')); }
 let SC_LAST = null, SC_IN = 0;     // when the TV came INTO the Music video scene (from another scene)
 const NP_WAIT = 3;                 // s: the scene's own transition first, then the Now Playing animation from its start
 function nowPlaying(np, now) {
