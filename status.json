@@ -1,17 +1,17 @@
 {
- "time": "2026-12-02T01:51:13",
+ "time": "2026-12-02T01:55:21",
  "result": "ok",
- "commit": "bac270fefa57a9cadf9849231f66fca8efff8cd7",
- "subject": "New Now Playing boxes (Hype Radio, Latina, Ambiente: 6 px lower \u2013 the song title + artist follow, top 76 px) + the Christmas box for Hype Radio (1 Dec \u2013 6 Jan; the stations keep theirs)",
+ "commit": "56e2a160c13ea428d1ca7eba8d11f36219bce5ef",
+ "subject": "Now Playing boxes re-encoded at a steady 25 fps (the source AVIs skip still frames; with every frame written they play at their own tempo everywhere)",
  "log": [
-  "01:51:12 update 9b10f12b \u2192 bac270fe \u00b7 6 file(s): deploy/reload_pages.txt, web/overlay/index.html, web/overlay/np_box.webm, web/overlay/np_box_ambiente.webm, web/overlay/np_box_latina.webm, web/overlay/np_box_xmas.webm",
-  "01:51:13 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "01:55:20 update bac270fe \u2192 56e2a160 \u00b7 5 file(s): deploy/reload_pages.txt, web/overlay/np_box.webm, web/overlay/np_box_ambiente.webm, web/overlay/np_box_latina.webm, web/overlay/np_box_xmas.webm",
+  "01:55:21 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
-  "song": "POP SMOKE X CHRIS BROWN \u2013 WOO BABY",
+  "song": "Idaly \u2013 Cardio",
   "listeners": 4,
   "obs": true,
-  "seg_age": 1.9,
+  "seg_age": 2.0,
   "problems": [],
   "ok": true
  },
