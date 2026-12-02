@@ -1,17 +1,17 @@
 {
- "time": "2026-12-02T02:36:38",
+ "time": "2026-12-02T02:43:51",
  "result": "ok",
- "commit": "06ad224741bc15b2dc0910587991d4cd9f4aeaf0",
- "subject": "New Up next PIP + Hype Stations PIP designs (Gianno, 2 Dec): text + start times on the new positions (READ_ME_Positions.txt); the frames + video windows are set in OBS (Up next 60,180 \u00b7 Hype Stations + CAM 1 320,50, 1280x720)",
+ "commit": "b744e54f7d3039df4e42cb4c719e10e604c36175",
+ "subject": "Up next + Hype Stations PIP: the texts come in 1.0 s after the switch, under the stinger (every animation covers the screen from 0.4-0.7 s to 1.4-1.6 s) \u2013 they showed over the music video before the animation",
  "log": [
-  "02:36:37 update 2c17af89 \u2192 06ad2247 \u00b7 2 file(s): deploy/reload_pages.txt, web/overlay/index.html",
-  "02:36:38 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "02:43:51 update 06ad2247 \u2192 b744e54f \u00b7 2 file(s): deploy/reload_pages.txt, web/overlay/index.html",
+  "02:43:51 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
-  "song": "Rvssian x Rauw Alejandro x Ayra Starr \u2013 Santa",
+  "song": "Frsh x Cristian D x LA$$A \u2013 Rozen & Blaadjes",
   "listeners": 3,
   "obs": true,
-  "seg_age": 1.9,
+  "seg_age": 1.6,
   "problems": [],
   "ok": true
  },
