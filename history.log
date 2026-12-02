@@ -642,3 +642,4 @@
 2026-12-01T23:48:48 ok dd656198 Lab: streamwatch – MP3 stream delivery + AGC gain next to the song changes (20 min)
 2026-12-02T00:40:00 ok 6e888394 Panel lighter (2 Dec): one /poll call for state + LIVE + lower third when the engine has it (falls back to the 3 calls); camera slots + guest videos out of view for 20 s close their connections; fewer timers (hidden tab, pads only while one plays, the station TV check every 3 s); the browser window's script loads on first open
 2026-12-02T00:44:53 ok 605a8071 Panel data + scripts compressed (gzip on studio.hyperadio.nl, Gianno OK 2 Dec); with the engine: /poll + the AGC intro fix
+2026-12-02T01:49:07 ok 9b10f12b AGC, all stations: no more sawtooth – it only turns up as far as the loudest moment of the last 10 s stays 1 dB under the catch line, and not at all for 10 s after a catch (was: slowly up ~3 dB, then 1.5 dB down in half a second, over and over in punchy songs)

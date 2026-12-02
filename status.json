@@ -1,19 +1,20 @@
 {
- "time": "2026-12-02T00:44:53",
+ "time": "2026-12-02T01:49:07",
  "result": "ok",
- "commit": "605a8071ab7927886369ddd217ef6303c51b43c9",
- "subject": "Panel data + scripts compressed (gzip on studio.hyperadio.nl, Gianno OK 2 Dec); with the engine: /poll + the AGC intro fix",
+ "commit": "9b10f12b731a058e3b5dbb973721e87f06f3b685",
+ "subject": "AGC, all stations: no more sawtooth \u2013 it only turns up as far as the loudest moment of the last 10 s stays 1 dB under the catch line, and not at all for 10 s after a catch (was: slowly up ~3 dB, then 1.5 dB down in half a second, over and over in punchy songs)",
  "log": [
-  "00:44:08 update 6e888394 \u2192 605a8071 \u00b7 2 file(s): engine/engine.py, system/nginx-hype.conf",
-  "00:44:08 restart hype-engine@*",
-  "00:44:08 restart hype-engine",
-  "00:44:53 installed OK \u00b7 restarted: hype-engine, hype-engine@*, nginx-reload"
+  "01:48:21 update 605a8071 \u2192 9b10f12b \u00b7 2 file(s): engine/agcloop.py, engine/engine.py",
+  "01:48:21 restart hype-channels",
+  "01:48:21 restart hype-engine@*",
+  "01:48:22 restart hype-engine",
+  "01:49:07 installed OK \u00b7 restarted: hype-channels, hype-engine, hype-engine@*"
  ],
  "guard": {
-  "song": "Jonna Fraser \u2013 Bday Baddie",
-  "listeners": 3,
+  "song": "Kybba x J Balvin x Rytikal \u2013 I Love It",
+  "listeners": 4,
   "obs": true,
-  "seg_age": 4.4,
+  "seg_age": 2.0,
   "problems": [],
   "ok": true
  },
@@ -21,7 +22,7 @@
   "hype-radio": "active",
   "hype-engine": "active",
   "hype-obs": "active",
-  "hype-ladder": "activating",
+  "hype-ladder": "active",
   "hype-guard": "active",
   "hype-indexer": "active",
   "nginx": "active"
