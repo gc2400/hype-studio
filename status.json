@@ -1,19 +1,19 @@
 {
- "time": "2026-12-02T02:24:32",
+ "time": "2026-12-02T02:33:31",
  "result": "ok",
- "commit": "2169ce028cda464aa92adb359590fef67b0eee8d",
- "subject": "Transitions: the stinger also going into a SLIDESHOW scene; three animations take turns (branding/transitions/rotation.json: SignalWaves, CoinPortal, NowPlayingSweep, each with its own cut moment), the next one loaded 5 s after a stinger played",
+ "commit": "2c17af89e64f2debf209256ee0115ae1ab3b3093",
+ "subject": "Stinger: the crossfade setting only when it isn't set yet \u2013 setting it made OBS reload + decode the animation right at the switch (the first stinger after an engine restart started seconds late)",
  "log": [
-  "02:23:46 update 8b73d074 \u2192 2169ce02 \u00b7 1 file(s): engine/engine.py",
-  "02:23:46 restart hype-engine@*",
-  "02:23:46 restart hype-engine",
-  "02:24:32 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "02:32:46 update 2169ce02 \u2192 2c17af89 \u00b7 1 file(s): engine/engine.py",
+  "02:32:46 restart hype-engine@*",
+  "02:32:46 restart hype-engine",
+  "02:33:31 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
  ],
  "guard": {
-  "song": "Ruger x Kranium \u2013 Dudu",
+  "song": "Carel x Ronnie Flex \u2013 Voodoo",
   "listeners": 3,
   "obs": true,
-  "seg_age": 0.8,
+  "seg_age": 0.7,
   "problems": [],
   "ok": true
  },
