@@ -1,17 +1,19 @@
 {
- "time": "2026-12-02T02:43:51",
+ "time": "2026-12-02T02:46:41",
  "result": "ok",
- "commit": "b744e54f7d3039df4e42cb4c719e10e604c36175",
- "subject": "Up next + Hype Stations PIP: the texts come in 1.0 s after the switch, under the stinger (every animation covers the screen from 0.4-0.7 s to 1.4-1.6 s) \u2013 they showed over the music video before the animation",
+ "commit": "e3a22f497cd103e757ff87354fdd30c949670796",
+ "subject": "Stinger also going into Hype Stations CAM 1",
  "log": [
-  "02:43:51 update 06ad2247 \u2192 b744e54f \u00b7 2 file(s): deploy/reload_pages.txt, web/overlay/index.html",
-  "02:43:51 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "02:45:56 update b744e54f \u2192 e3a22f49 \u00b7 1 file(s): engine/engine.py",
+  "02:45:56 restart hype-engine@*",
+  "02:45:56 restart hype-engine",
+  "02:46:41 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
  ],
  "guard": {
-  "song": "Frsh x Cristian D x LA$$A \u2013 Rozen & Blaadjes",
+  "song": "Stefflon Don x French Montana \u2013 Tun Up",
   "listeners": 3,
   "obs": true,
-  "seg_age": 1.6,
+  "seg_age": 2.0,
   "problems": [],
   "ok": true
  },
