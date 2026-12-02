@@ -4730,10 +4730,40 @@ def keep_back():
     """After a card (test or a switch): the picture of whatever is on TV now."""
     TVF["started"] = None
     if not TVF["ch"]: resync_tv(force=True)
+TV_WAIT_MAX = 180.0     # 2 Dec (Gianno): a planned switch waits at most 3 minutes for the song on TV to end
+def tv_song_end(cid):
+    """When the song on the TV's station (None = Hype Radio) reaches its mix point – the next song starts (epoch), or None."""
+    try: n = E.now if not cid else (tv_get(cid, "/tvnow").get("now") or {})
+    except Exception: return None
+    if not n or not n.get("started"): return None
+    return float(n["started"]) + Engine.length(n)
+def tv_switch_now(want):
+    """2 Dec (Gianno): a PLANNED station switch (Planning → TV) waits for the song on TV to end – the "Keep listening" card covers
+    its last seconds and the new station comes in at its mix point. If the new station starts a song within 10 s after that,
+    it waits for that too (a clean start on both sides). Never more than 3 minutes late. By hand (On Air → TV) or LIVE: at once."""
+    if tv_blocks()["manual"] or E.live.live or E.stopped: TVF.pop("pend", None); return True
+    now = time.time(); p = TVF.get("pend")
+    if not p or p.get("want") != want:
+        p = TVF["pend"] = {"want": want, "t0": now, "logged": False}
+    if now - p["t0"] >= TV_WAIT_MAX: return True
+    end = tv_song_end(TVF["ch"])
+    if end is None or end < now - 5: return True
+    try: keep = float(planner.get_setting(dbc(), "keep_s", 8) or 0)
+    except Exception: keep = 8.0
+    lead = keep if (keep > 0 and keep_card_file(TVF["ch"]) and E.tv.auto) else 0.3
+    at = end
+    inc = tv_song_end(want)
+    if inc and 0 < inc - end <= 10 and inc - p["t0"] < TV_WAIT_MAX: at = inc      # the new station starts a song just after: wait for it
+    at = min(at, p["t0"] + TV_WAIT_MAX)
+    if not p["logged"]:
+        p["logged"] = True; log.info("TV: switch to %s planned – waits for the song on TV to end (in %.0f s)", want or "Hype Radio", max(0, at - now))
+    return now >= at - lead
 def tv_follow_step():
     want = tv_want()
-    if want != TVF["ch"]:
+    if want != TVF["ch"] and tv_switch_now(want):
+        TVF.pop("pend", None)
         keep_card(TVF["ch"]); tv_handover(TVF["ch"], want)      # (tv_handover sets the new picture: Hype Radio's at once, a station's next step)
+    elif want == TVF["ch"]: TVF.pop("pend", None)
     cid = TVF["ch"]
     if not cid: return
     try: d = tv_get(cid, "/tvnow"); TVF["fail"] = 0
