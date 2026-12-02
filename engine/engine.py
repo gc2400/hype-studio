@@ -5426,7 +5426,10 @@ def nowplaying_api():
             "playing_next": {"song": song(nxt)} if nxt else None, "song_history": hist, "is_online": not E.stopped,
             "hype": {"source": "hype-studio",
                      # Hype TV: which station's programme the TV shows right now (None = Hype Radio) and which station the studio is LIVE on
-                     "tv_station": None if CH else TVF.get("ch"), "live_station": None if CH else (E.live.target() if E.live.live else None)}}
+                     "tv_station": None if CH else TVF.get("ch"), "live_station": None if CH else (E.live.target() if E.live.live else None),
+                     # 2 Dec: the TV scene on air (e.g. "Hype Stations", "Hype Stations CAM 1", "Up next", "Music video") – the Live
+                     # Layer hides its "ON AIR" show box in the Hype Stations scenes (Gianno)
+                     "tv_scene": None if CH else getattr(E.tv, "prog", None)}}
 
 GUARD_CONF = "/var/lib/hype/guard_conf.json"
 REPORTS = "/var/lib/hype/show_reports.json"      # the Broadcast page's show reports (30 Nov)
