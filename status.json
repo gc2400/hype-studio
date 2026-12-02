@@ -1,17 +1,19 @@
 {
- "time": "2026-12-02T11:10:56",
+ "time": "2026-12-02T11:35:15",
  "result": "ok",
- "commit": "62808c94745be39440af094bea37729530a913d3",
- "subject": "Up next PIP update (Gianno, 2 Dec 11:10): all three time badges yellow \u2013 dark start times; the new frame set in OBS",
+ "commit": "bdadc7843b11d604ce3b3693742dd70e389dd9d4",
+ "subject": "Scenes v5 (Gianno, 2 Dec): the new scenes VID 1 V (music video) and M 1 V (media) in the panel, and VID 1 V \u00b7 <slideshow> for the drone slideshow (made + fed like LIVE MIX \u00b7 Drone); the frames themselves are set in OBS (branding/scenes/v5)",
  "log": [
-  "11:10:56 update 60ae033e \u2192 62808c94 \u00b7 2 file(s): deploy/reload_pages.txt, web/overlay/index.html",
-  "11:10:56 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "11:34:29 update 62808c94 \u2192 bdadc784 \u00b7 3 file(s): engine/engine.py, engine/slideshow.py, web/panel/index.html",
+  "11:34:30 restart hype-engine@*",
+  "11:34:30 restart hype-engine",
+  "11:35:15 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
  ],
  "guard": {
-  "song": "Shakira x Be\u00e9le \u2013 ALGO T\u00da",
-  "listeners": 7,
+  "song": "Noano x Jonna Fraser \u2013 Matcha Coco",
+  "listeners": 8,
   "obs": true,
-  "seg_age": 1.7,
+  "seg_age": 1.8,
   "problems": [],
   "ok": true
  },
