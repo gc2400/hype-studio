@@ -667,3 +667,4 @@
 2026-12-04T12:06:57 ok cef3209f Planned TV switch: the Keep listening card stays until the new station has the TV (Hype Radio's TOH took the screen in between); the new station's picture checked for sync 6 s after the switch
 2026-12-04T13:32:46 ok ed5099ea TV resync never in the first 4 s of a song (it started the clip a 2nd time, less exact, while the first start waited for its keyframe)
 2026-12-04T13:38:41 ok 13e3c3a1 Stinger transitions: the engine no longer checks/rewrites their files (its read got the previous transition's settings and rewrote one = a reload + sound hole at the switch)
+2026-12-04T20:28:56 ok b3b4210e Live show fixes: MANUAL plans no fixed times (TOH); NEXT fades a jingle/bed quickly; STOP you pressed = amber dot; PLAYED tab (drag back into AUX/Up next, AUX tabs take drops); drop under the last AUX song; M 1 LIVE MIX button hidden; LIVE picture: no small cursor nudges (they landed late); database lock watch (thread dump)
