@@ -871,6 +871,11 @@ class TV:
                 # right where the ID over the intro started)
                 steps = (-2.0, -6.0, -14.0, -30.0) if want < 0 else (-30.0, -14.0, -6.0, -2.0)
                 if want < 0: cl.set_input_mute("FX audio", not (split or ext))
+                if want < 0 and split:
+                    # 4 Dec: a paired video's own sound was just switched on, but OBS only plays it ~0.2 s later (the file was opened
+                    # at the song's start): the radio fades out after that – was at once: ~0.15-0.2 s near-silence (Caribe 2.0, 10:37:17)
+                    w_ = 0.22 - (time.time() - getattr(self, "_pair_on_t", 0))
+                    if 0 < w_ <= 0.22: time.sleep(w_)
                 for db_ in steps: cl.set_input_volume("Radio audio", vol_db=db_); time.sleep(0.03)
             cl.set_input_volume("Radio audio", vol_db=want); self._radio_db = want
             cl.set_input_mute("FX audio", not (split or ext))
@@ -1038,12 +1043,17 @@ class TV:
                         threading.Timer(0.7, recheck).start()
                 self.cur = nxt; scene = "Music video"
                 self.clip_sound = bool(sound)
+                if not sound and self.split and not live_:
+                    # 4 Dec: after a paired video (its own sound) the TV goes back to the radio's sound NOW – the radio has the next
+                    # item; was: only when the next picture starts (its keyframe, ~1-1.5 s): the start of the next jingle / song was
+                    # missing on TV and the paired video's sound ran on. Its picture stays until the new one starts, as for every song.
+                    self.route_audio()
                 def activate(nxt=nxt, old=old, seek_k=seek_k, sound=sound, play_k=play_k):
                     with self.olock:
                         if gen != self.gen: return          # a newer song already took over
                         try:
                             cl2 = self.client()
-                            if sound and not getattr(self, "live", False): cl2.set_input_mute(nxt, False)
+                            if sound and not getattr(self, "live", False): cl2.set_input_mute(nxt, False); self._pair_on_t = time.time()
                             if play_k is not None:       # preloaded: it waits paused at play_k – start it, no seek
                                 try: st_d = cl2.get_media_input_status(nxt); pre_diag({"ev": "start", "file": os.path.basename((self.pre_last or {}).get("file", "")) if getattr(self, "pre_last", None) else "", "state": st_d.media_state, "cur": st_d.media_cursor, "k": play_k})
                                 except Exception: pass
