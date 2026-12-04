@@ -116,6 +116,7 @@ html[data-station] .card.hi{border-color:var(--line2)}
 #hhead #hLogPop .m{display:flex;gap:9px;align-items:flex-start;padding:7px 0;border-bottom:1px solid #17344F}#hhead #hLogPop .m:last-child{border-bottom:0}
 #hhead #hLogPop .m i{width:9px;height:9px;border-radius:50%;margin-top:5px;flex:none}
 #hhead #hLogPop .m small{display:block;color:#7F96AB;font-size:11px;margin-top:1px}
+#hhead #stRadio.idle{background:#F5B83D;box-shadow:0 0 6px rgba(245,184,61,.5)}#hhead #stRadio.idle[data-n]{color:#061423}
 #hhead #stRadio.ok,#hhead #stTv.ok{background:#3DDC97;box-shadow:0 0 6px rgba(61,220,151,.5)}#hhead #stRadio.bad,#hhead #stTv.bad{background:#FF4D5E;box-shadow:0 0 6px rgba(255,77,94,.5)}
 #hhead #stClock{order:5;display:none;align-items:center;gap:5px;max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:700 12px Inter,system-ui,sans-serif;color:#C9D7E3;background:#0F2B44;border:1px solid #23496B;border-radius:999px;padding:4px 10px;text-decoration:none}
 #hhead #stClock:hover{border-color:#05A9C6;color:#fff}
@@ -256,7 +257,7 @@ html[data-station] .card.hi{border-color:var(--line2)}
   document.addEventListener('click', e => { if (h.classList.contains('compact') && h.classList.contains('open') && !h.contains(e.target)) { h.classList.remove('open'); h.querySelector('#hMenu').setAttribute('aria-expanded', false); } });
   // radio / tv dots: the meaning on hover (the classes are set by On Air or by this script)
   new MutationObserver(() => { const r = h.querySelector('#stRadio'), t = h.querySelector('#stTv');
-    r.title = 'Radio: ' + (r.classList.contains('bad') ? 'problem / stopped' : 'on air') + (r.dataset.n ? ' · ' + r.textContent + ' listening now' : ''); t.title = 'TV: ' + (t.classList.contains('bad') ? 'problem' : 'on air') + (t.dataset.n ? ' · ' + t.textContent + ' watching now' : ''); })
+    r.title = 'Radio: ' + (r.classList.contains('bad') ? 'problem / stopped' : r.classList.contains('idle') ? 'stopped by you (STOP)' : 'on air') + (r.dataset.n ? ' · ' + r.textContent + ' listening now' : ''); t.title = 'TV: ' + (t.classList.contains('bad') ? 'problem' : 'on air') + (t.dataset.n ? ' · ' + t.textContent + ' watching now' : ''); })
     .observe(h.querySelector('.hst'), {attributes: true, subtree: true, attributeFilter: ['class']});
   // ---- status window on the dots ----
   const pop = h.querySelector('#hPop'), dots = h.querySelector('#hDots');
@@ -431,7 +432,7 @@ html[data-station] .card.hi{border-color:var(--line2)}
   function paint() {
     if (!S) return;
     q('#' + A).classList.toggle('on', !!S.auto); q('#' + M).classList.toggle('on', !S.auto);
-    q('#stRadio').className = 'chip ' + (S.stopped ? 'bad' : 'ok'); q('#stTv').className = 'chip ' + (S.scene ? 'ok' : 'bad');
+    q('#stRadio').className = 'chip ' + (S.stopped ? (S.auto ? 'bad' : 'idle') : 'ok');   // 4 Dec: a STOP you pressed (MANUAL) = amber, not red q('#stTv').className = 'chip ' + (S.scene ? 'ok' : 'bad');
     q('#stClock').textContent = '◷ ' + (S.clock || 'no hour plan');
     const m = S.dj && S.dj.on ? 'dj' : MODE;
     h.querySelectorAll('.modes [data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === m));

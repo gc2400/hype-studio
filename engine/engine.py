@@ -1958,6 +1958,7 @@ class Engine:
                 for p_ in paths: CHART_HINT[p_] = (pid, time.time())      # a chart at a fixed time: its songs still get their number
         return paths
     def check_events(self, c):
+        if not self.auto and not self.dj: return     # 4 Dec (Gianno, live show): MANUAL = only what you put in your AUX – no TOH / fixed times
         now = time.time(); n = self.now
         cur_end = n["started"] + self.length(n) if n else now
         base = 0
@@ -2265,7 +2266,10 @@ class Engine:
                     elif not self.dj:      # MANUAL, the AUX is empty: NEXT = stop (else silence the guard would call dead air)
                         self.paused = None; self.stopped = True; self.liq.cmd("radio.skip"); self.stop_tv(); return {"ok": True, "note": "AUX empty – stopped"}
                 self.paused = None
-                self.push_next(c, force=True); time.sleep(0.3); self.liq.cmd("radio.skip")
+                # 4 Dec: a jingle / music bed on air (they normally play out at full volume to their END) fades out quickly when you
+                # press NEXT – was: the bed went on loud under the next song (Weekend Vibes show)
+                bed = (self.now or {}).get("section") in ("jingles", "ads")
+                self.push_next(c, force=True); time.sleep(0.3); self.liq.cmd("radio.cut" if bed else "radio.skip")
             elif action == "play":
                 if not self.auto and not self.dj: return self.manual_play(c, d)      # MANUAL: your AUX (no more "back to the programming")
                 was = self.stopped
@@ -4903,6 +4907,10 @@ def resync_tv(force=False, early=False):
             # LIVE: the picture follows your studio mix (tv_lag); small drifts are nudged back (> 0.15 s, max 4x per song) –
             # only the clip's position, never the scene you chose
             if not on or n["mode"] != "clip": return
+            # 4 Dec (live show): the nudges made it WORSE – each cursor jump lands late (Esta Vida: 0.20 s ahead → nudged → 0.20,
+            # 0.27, 0.37 s behind; Gianno: "the sound a little ahead of the video"). Like outside LIVE (5 Nov): no small nudges any
+            # more – only a real slip (> 0.6 s) is put right, once.
+            if not force and RESYNC_N.get(n.get("started"), 0) >= 1: return
             if not force and (el < 10 or (n.get("cue_mix") or n.get("cue_end") or n.get("duration") or 999) - start < 12 or RESYNC_N.get(n.get("started"), 0) >= 4): return
             with E.tv.olock:
                 cl_ = E.tv.client(); shown = cl_.get_input_settings(on[0]).input_settings.get("local_file")
@@ -4910,7 +4918,7 @@ def resync_tv(force=False, early=False):
                 cur_ = cl_.get_media_input_status(on[0]).media_cursor
                 if cur_ is None: return
                 want_ = start - tv_lag(); off_ = cur_ / 1000.0 - want_
-                if abs(off_) < 0.15: return
+                if abs(off_) < 0.6: return
                 cl_.set_media_input_cursor(on[0], int((want_ + 0.04) * 1000))
             if not force: RESYNC_N[n.get("started")] = RESYNC_N.get(n.get("started"), 0) + 1
             log.info("LIVE sync: %s picture was %.2f s %s the studio sound – nudged", n["title"], abs(off_), "ahead of" if off_ > 0 else "behind")
@@ -6419,6 +6427,29 @@ def main_channel():
     threading.Thread(target=agc_loop, daemon=True).start()
     ThreadingHTTPServer(("127.0.0.1", API_PORT), H).serve_forever()
 
+def db_lock_watch():
+    """4 Dec 20:06: the library database was write-locked ~50 s, the engine stalled (clock skipped a slot, a song never started,
+    the panel got no answer) and the guard restarted it – the lock went with the engine. Every 5 s: can someone write? When it
+    stays locked > 8 s, the stacks of all engine threads go to the log ONCE – then we see which task holds it."""
+    import traceback
+    since = None; dumped = False
+    while True:
+        time.sleep(5)
+        try:
+            c = sqlite3.connect(DB, timeout=0.3); c.execute("BEGIN IMMEDIATE"); c.rollback(); c.close()
+            if since and time.time() - since > 3: log.info("database: writable again after %.0f s", time.time() - since)
+            since = None; dumped = False
+        except sqlite3.OperationalError:
+            since = since or time.time()
+            if time.time() - since > 8 and not dumped:
+                dumped = True; names = {t.ident: t.name for t in threading.enumerate()}
+                out = []
+                for tid, fr in sys._current_frames().items():
+                    st = "".join(traceback.format_stack(fr)[-6:])
+                    if "db_lock_watch" in st: continue
+                    out.append("--- thread %s:\n%s" % (names.get(tid, tid), st))
+                log.warning("database locked for %.0f s – engine threads now:\n%s", time.time() - since, "\n".join(out)[:20000])
+        except Exception: pass
 if __name__ == "__main__" and CH: main_channel()
 if __name__ == "__main__":
     try: E.liq.cmd("radio.clear")   # start clean: the engine decides what comes next
@@ -6431,6 +6462,7 @@ if __name__ == "__main__":
     threading.Thread(target=agc_loop, daemon=True).start()
     threading.Thread(target=voice_loop, daemon=True).start()
     threading.Thread(target=autorec_loop, daemon=True).start()
+    threading.Thread(target=db_lock_watch, daemon=True).start()
     audstats.load_live(); threading.Thread(target=aud_sampler, daemon=True).start()
     threading.Thread(target=tv_audio_refresh, daemon=True).start()
     threading.Thread(target=sponsors_loop, daemon=True).start()

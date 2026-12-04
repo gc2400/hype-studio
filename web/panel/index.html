@@ -8,7 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/panel/onair.css?v=1795262300">
 <style>/* a theme station on Hype Radio's engine: the same On Air page, without what only Hype Radio has (TV, studio, guests, AUX decks) */
-html.ch-eng:not(.ch-tv) #cScenes,html.ch-eng:not(.ch-tv) #cTvm,html.ch-eng #liveCard,html.ch-eng #cXfade,html.ch-eng #cGuests,html.ch-eng #deckA,html.ch-eng #deckB,html.ch-eng [data-pltab="1"],html.ch-eng [data-pltab="2"]{display:none!important}</style>
+html.ch-eng:not(.ch-tv) #cScenes,html.ch-eng:not(.ch-tv) #cTvm,html.ch-eng #liveCard,html.ch-eng #cXfade,html.ch-eng #cGuests,html.ch-eng #deckA,html.ch-eng #deckB,html.ch-eng [data-pltab="1"],html.ch-eng [data-pltab="2"]{display:none!important}
+#aux{padding-bottom:36px;min-height:60px}[data-pltab].drop{outline:2px dashed var(--y)}</style>
 </head>
 <body>
 <div class="wrap">
@@ -51,9 +52,10 @@ html.ch-eng:not(.ch-tv) #cScenes,html.ch-eng:not(.ch-tv) #cTvm,html.ch-eng #live
       </div>
       <div class="card" id="cTabs" style="padding:14px 14px 8px;gap:10px;flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap">
         <span class="lab">Playlist</span>
-        <div class="row" style="gap:5px;flex-wrap:wrap;justify-content:flex-end" role="tablist" aria-label="Playlist"><button class="btn sm" data-pltab="next" role="tab">MAIN</button><button class="btn sm" data-pltab="1" role="tab">AUX 1</button><button class="btn sm" data-pltab="2" role="tab">AUX 2</button><button class="btn sm" data-pltab="fixed" role="tab">FIXED</button></div>
+        <div class="row" style="gap:5px;flex-wrap:wrap;justify-content:flex-end" role="tablist" aria-label="Playlist"><button class="btn sm" data-pltab="next" role="tab">MAIN</button><button class="btn sm" data-pltab="1" role="tab">AUX 1</button><button class="btn sm" data-pltab="2" role="tab">AUX 2</button><button class="btn sm" data-pltab="fixed" role="tab">FIXED</button><button class="btn sm" data-pltab="played" role="tab" title="What played today – drag a song back into an AUX or Up next">PLAYED</button></div>
       </div>
       <div class="card" style="padding:8px" id="cFixed" hidden><div class="log ulist" id="fixedList"></div></div>
+      <div class="card" style="padding:8px" id="cPlayed" hidden><span class="lab" style="display:block;margin:0 0 6px">Played today – drag a song back to AUX 1 / AUX 2 (drop it on their tab) or into Up next</span><div class="log ulist" id="playedList"></div></div>
       <div class="card" style="padding:8px" id="cLog">
         <span class="lab" id="logInfo" hidden></span>
         <div class="log ulist" id="log"></div>
@@ -399,7 +401,8 @@ function renderAux() {
   $$('#aux .li').forEach(el => {
     el.ondragstart = e => e.dataTransfer.setData('text/plain', 'aux:' + AUX + ':' + el.dataset.aid);
     el.ondragover = e => { e.preventDefault(); el.classList.add('drop'); }; el.ondragleave = () => el.classList.remove('drop');
-    el.ondrop = e => { e.preventDefault(); e.stopPropagation(); el.classList.remove('drop'); auxDrop(e.dataTransfer.getData('text/plain'), +el.dataset.i); };
+    el.ondrop = e => { e.preventDefault(); e.stopPropagation(); el.classList.remove('drop'); const r_ = el.getBoundingClientRect();
+      auxDrop(e.dataTransfer.getData('text/plain'), +el.dataset.i + (e.clientY > r_.top + r_.height / 2 ? 1 : 0)); };   // 4 Dec: lower half = under it
     el.querySelectorAll('[data-fire]').forEach(b => b.onclick = e => { e.stopPropagation(); auxCmd('aux_fire', {id: el.dataset.aid, how: b.dataset.fire, remove: true}).then(() => toast('Playing now')); });
     el.querySelectorAll('[data-amv]').forEach(b => b.onclick = e => { e.stopPropagation(); auxCmd('aux_move', {id: el.dataset.aid, to: +b.dataset.amv}); });
     el.querySelector('[data-arm]').onclick = e => { e.stopPropagation(); auxCmd('aux_remove', {id: el.dataset.aid}); };
@@ -464,7 +467,7 @@ const CAMROWS = [['CAM 1', 'CAM 2', 'CAM 3', 'CAM 4'], ['', 'CAM 1 2', 'CAM 1 2 
 const CAMMORE = ['CAM 1 V PIP', 'VID 1 LIVE MIX', 'VID 1 V'];   // (2 Dec: VID 1 V = the video full + a small CAM 1 box on the poll / ad box spot)
 const CAMS = [...CAMROWS.flat().filter(Boolean), ...CAMMORE];
 // MEDIA tab: the same layout as the Cameras grid – M = the media window in place of the video
-const MROWS = [['MEDIA FULL', '', '', ''], ['CAM 1 M', 'CAM 1 2 M', 'CAM 1 2 3 M', ''], ['CAM 1 M G', '', 'CAM 1 2 3 M G', ''], ['M 1', 'M 1 2', 'M 1 2 3', 'M 1 2 3 4'], ['CAM 1 M PIP', 'M 1 LIVE MIX', 'M 1 V', '']];
+const MROWS = [['MEDIA FULL', '', '', ''], ['CAM 1 M', 'CAM 1 2 M', 'CAM 1 2 3 M', ''], ['CAM 1 M G', '', 'CAM 1 2 3 M G', ''], ['M 1', 'M 1 2', 'M 1 2 3', 'M 1 2 3 4'], ['CAM 1 M PIP', 'M 1 V', '', '']];
 const MSC = MROWS.flat().filter(Boolean);
 let CAMEDIT = null, CAMPICK = -1;    // editing the Cameras / PIP / MEDIA grid: {tab, cells, hidden}; CAMPICK = the place you clicked first (click another to swap)
 const scName = n => n.startsWith('PIP@') ? 'PIP · ' + n.slice(4).replace(/^PIP_/, '').replace(/\.png$/i, '') : n;
@@ -1244,12 +1247,29 @@ function plApply(manual) {
   const t = PLTAB;
   $$('[data-pltab]').forEach(b => { const n = b.dataset.pltab, c = (n === '1' || n === '2') ? ((S && S.aux || {})[n] || []).length : 0;
     b.classList.toggle('on', n === t); b.setAttribute('aria-selected', n === t); if (n === '1' || n === '2') b.textContent = 'AUX ' + n + (c ? ' · ' + c : '') + (manual && S && S.aux_on === n ? ' ▶' : ''); });
-  $('#cLog').hidden = t !== 'next'; $('#auxCard').hidden = !(t === '1' || t === '2'); $('#cFixed').hidden = t !== 'fixed';
+  $('#cLog').hidden = t !== 'next'; $('#auxCard').hidden = !(t === '1' || t === '2'); $('#cFixed').hidden = t !== 'fixed'; $('#cPlayed').hidden = t !== 'played';
+  if (t === 'played') playedLoad();
   $('#auxManual').hidden = !manual;
   if ((t === '1' || t === '2') && AUX !== t) { AUX = t; auxSig = ''; renderAux(); }
   if (t === 'fixed') fixedLoad();
 }
 $$('[data-pltab]').forEach(b => b.onclick = () => { PLTAB = b.dataset.pltab; plApply(!S.auto && !(S.dj && S.dj.on)); });
+// 4 Dec (Gianno, live show): PLAYED – today's as-run, newest first; drag a song back into an AUX (onto its tab or its list) or Up next
+let PLAYT = 0;
+function playedLoad(force) {
+  if (!force && Date.now() - PLAYT < 15000) return;
+  PLAYT = Date.now();
+  api('history?type=').then(d => {
+    const L = ((d && d.items) || []).filter(x => x.path).slice(0, 60);
+    $('#playedList').innerHTML = L.length ? L.map(x => `<div class="li ${x.type !== 'music' ? 'jg' : ''}" draggable="true" data-pp="${esc(x.path)}" title="Drag back into AUX 1 / AUX 2 / Up next"><span class="num mono" style="width:62px;flex:none;font-size:12px;color:var(--mut)">${esc(x.time)}</span><div class="tx"><b>${x.artist ? esc(x.artist) + ' – ' : ''}${esc(x.title)}</b><span>${esc(x.folder || x.type)}</span></div></div>`).join('')
+      : '<div class="empty">Nothing played yet today</div>';
+    $$('#playedList [data-pp]').forEach(el => el.ondragstart = e => e.dataTransfer.setData('text/plain', 'lib:' + el.dataset.pp));
+  }).catch(() => {});
+}
+setInterval(() => { if (PLTAB === 'played' && !document.hidden) playedLoad(); }, 20000);
+// a song dropped on the AUX 1 / AUX 2 tab goes to the end of that AUX (so you can drag from PLAYED without switching tabs)
+$$('[data-pltab="1"],[data-pltab="2"]').forEach(b => { b.ondragover = e => { e.preventDefault(); b.classList.add('drop'); }; b.ondragleave = () => b.classList.remove('drop');
+  b.ondrop = e => { e.preventDefault(); b.classList.remove('drop'); const k = b.dataset.pltab, keep = AUX; AUX = k; auxDrop(e.dataTransfer.getData('text/plain'), ((S.aux || {})[k] || []).length); AUX = keep; }; });
 let FIXT = 0, FIXE = null;
 function fixedLoad() {      // the fixed times like Up next: the last 2 that played (dim, ✓), then the coming ones – as many rows as Up next
   if (FIXE && Date.now() - FIXT < 60000) return fixedRender();
@@ -1394,7 +1414,7 @@ function renderDecks() {
       L.querySelectorAll('[data-rmnext]').forEach(b => b.onclick = e => { e.stopPropagation(); cmd('remove', {id: b.dataset.rmnext}); });
       L.querySelectorAll('.li').forEach(r => r.addEventListener('click', e => { if (e.target.closest('.lacts')) return; const on = !r.classList.contains('sel'); L.querySelectorAll('.li.sel').forEach(x => x.classList.remove('sel')); r.classList.toggle('sel', on); }));
       L.querySelectorAll('.li').forEach(r => { r.ondragstart = e => e.dataTransfer.setData('text/plain', 'aux:' + k + ':' + r.dataset.aid);
-        r.ondragover = e => e.preventDefault(); r.ondrop = e => { e.preventDefault(); e.stopPropagation(); const keep = AUX; AUX = k; auxDrop(e.dataTransfer.getData('text/plain'), +r.dataset.i); AUX = keep; }; });
+        r.ondragover = e => e.preventDefault(); r.ondrop = e => { e.preventDefault(); e.stopPropagation(); const keep = AUX; AUX = k; auxDrop(e.dataTransfer.getData('text/plain'), +r.dataset.i + (e.clientY > r.getBoundingClientRect().top + r.getBoundingClientRect().height / 2 ? 1 : 0)); AUX = keep; }; });
       L.querySelectorAll('[data-rm]').forEach(b => b.onclick = e => { e.stopPropagation(); cmd('aux_remove', {aux: k, id: b.dataset.rm}); }); }
   });
   const onB = n.deck === '2'; $('#xThumb').style.left = onB ? 'calc(100% - 46px)' : '6px';
