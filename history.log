@@ -660,3 +660,4 @@
 2026-12-02T13:07:10 ok 97119d37 TV station switch (Planning → TV): waits for the song on TV to end – the Keep listening card covers its last seconds, the new station comes in at the mix point (or its own song start, if within 10 s after); at most 3 minutes late. By hand / LIVE: at once, as before
 2026-12-02T20:05:26 ok 57dfbfe2 Library upload: indexer woken at once, upload dialog waits until ready and opens the cue editor
 2026-12-04T10:10:25 ok c54ae601 Christmas Now Playing box ends 2 Jan (was 6 Jan)
+2026-12-04T10:58:18 ok 4d5d27e0 Paired videos: radio fades out 0.22 s after the video's own sound is on (no hole at the start); after a paired video the TV sound goes back to the radio at once (the next item's start was missing)

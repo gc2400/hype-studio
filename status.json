@@ -1,17 +1,19 @@
 {
- "time": "2026-12-04T10:10:25",
+ "time": "2026-12-04T10:58:18",
  "result": "ok",
- "commit": "c54ae601da2efd308be53865868460668e688998",
- "subject": "Christmas Now Playing box ends 2 Jan (was 6 Jan)",
+ "commit": "4d5d27e0952a88ea662643e861f47b5f8884232b",
+ "subject": "Paired videos: radio fades out 0.22 s after the video's own sound is on (no hole at the start); after a paired video the TV sound goes back to the radio at once (the next item's start was missing)",
  "log": [
-  "10:10:25 update 57dfbfe2 \u2192 c54ae601 \u00b7 1 file(s): web/overlay/index.html",
-  "10:10:25 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "10:57:32 update c54ae601 \u2192 4d5d27e0 \u00b7 1 file(s): engine/engine.py",
+  "10:57:32 restart hype-engine@*",
+  "10:57:32 restart hype-engine",
+  "10:58:18 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
  ],
  "guard": {
-  "song": "Quavo x Offset \u2013 Away",
+  "song": "Jombriel x Ryan Castro x Alex Krack \u2013 Parte & Choke (Remix)",
   "listeners": 5,
   "obs": true,
-  "seg_age": 0.9,
+  "seg_age": 1.8,
   "problems": [],
   "ok": true
  },
