@@ -1,19 +1,19 @@
 {
- "time": "2026-12-04T13:32:46",
+ "time": "2026-12-04T13:38:41",
  "result": "ok",
- "commit": "ed5099eaaa39f40ab27d5d4f09f05cdc9d301b4c",
- "subject": "TV resync never in the first 4 s of a song (it started the clip a 2nd time, less exact, while the first start waited for its keyframe)",
+ "commit": "13e3c3a11b6f97af388974d5579d6656d7568148",
+ "subject": "Stinger transitions: the engine no longer checks/rewrites their files (its read got the previous transition's settings and rewrote one = a reload + sound hole at the switch)",
  "log": [
-  "13:32:00 update cef3209f \u2192 ed5099ea \u00b7 1 file(s): engine/engine.py",
-  "13:32:00 restart hype-engine@*",
-  "13:32:00 restart hype-engine",
-  "13:32:46 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "13:37:55 update ed5099ea \u2192 13e3c3a1 \u00b7 1 file(s): engine/engine.py",
+  "13:37:55 restart hype-engine@*",
+  "13:37:56 restart hype-engine",
+  "13:38:41 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
  ],
  "guard": {
-  "song": "Feid x El Americano 4KT x Pirlo \u2013 PARADIXE",
+  "song": "Tyla \u2013 Truth or Dare",
   "listeners": 5,
   "obs": true,
-  "seg_age": 1.4,
+  "seg_age": 0.5,
   "problems": [],
   "ok": true
  },
