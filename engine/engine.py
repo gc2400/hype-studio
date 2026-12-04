@@ -634,10 +634,10 @@ def special_scene(scene):
     Hype Stations, media, slideshows."""
     sc = scene or ""
     try:
-        if slideshow.is_slideshow(sc): return True
+        if slideshow.is_slideshow(sc) or slideshow.drives(sc): return True     # (5 Dec: + "LIVE MIX · …" – it counted as automatic, so the stinger played between it and the other slideshows)
     except Exception: pass
     return (sc in ("PIP", "Up next") or sc.startswith(ALSO_SCENE) or sc in MEDIA_SCENES
-            or sc.startswith(("CAM ", "VID ", "M ", "MEDIA", "V M")))
+            or sc.startswith(("CAM ", "VID ", "M ", "MEDIA", "V M", "LIVE MIX", "Photos · ", "Videos · ")))
 def stinger_for(prev, scene):
     """4 Dec (Gianno): the stinger once when going from an automatic scene INTO a chosen one (camera, PIP, media, slideshow …);
     between chosen scenes, and back to the Music video: no animation (the fade). Into the Hype Screen: always the stinger."""
