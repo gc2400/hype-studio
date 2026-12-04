@@ -1,19 +1,19 @@
 {
- "time": "2026-12-04T11:11:22",
+ "time": "2026-12-04T11:16:15",
  "result": "ok",
- "commit": "4e9d74b7ac99e6a536fcd14f7c3ae3c61ac6f4b0",
- "subject": "Stinger rotation without loading: one OBS transition per animation (Hype Stinger, 2, 3), the engine only picks one \u2013 swapping the file made a ~20 ms hole in the TV sound each time",
+ "commit": "49e810d0b1f0e8843d1dd85bbbf18c27c77f0a8b",
+ "subject": "Stinger once: from an automatic scene into a chosen one (camera, PIP, media, slideshow); between chosen scenes and back to Music video the fade; into the Hype Screen always",
  "log": [
-  "11:10:37 update 4d5d27e0 \u2192 4e9d74b7 \u00b7 1 file(s): engine/engine.py",
-  "11:10:37 restart hype-engine@*",
-  "11:10:37 restart hype-engine",
-  "11:11:22 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "11:15:29 update 4e9d74b7 \u2192 49e810d0 \u00b7 1 file(s): engine/engine.py",
+  "11:15:29 restart hype-engine@*",
+  "11:15:29 restart hype-engine",
+  "11:16:15 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
  ],
  "guard": {
-  "song": "Devi Dev x B'Jay \u2013 Lock You",
-  "listeners": 6,
+  "song": "Bokoesam x Styn x ADF Samski x Issairo \u2013 Borderline",
+  "listeners": 5,
   "obs": true,
-  "seg_age": 0.4,
+  "seg_age": 1.7,
   "problems": [],
   "ok": true
  },

@@ -662,3 +662,4 @@
 2026-12-04T10:10:25 ok c54ae601 Christmas Now Playing box ends 2 Jan (was 6 Jan)
 2026-12-04T10:58:18 ok 4d5d27e0 Paired videos: radio fades out 0.22 s after the video's own sound is on (no hole at the start); after a paired video the TV sound goes back to the radio at once (the next item's start was missing)
 2026-12-04T11:11:22 ok 4e9d74b7 Stinger rotation without loading: one OBS transition per animation (Hype Stinger, 2, 3), the engine only picks one – swapping the file made a ~20 ms hole in the TV sound each time
+2026-12-04T11:16:15 ok 49e810d0 Stinger once: from an automatic scene into a chosen one (camera, PIP, media, slideshow); between chosen scenes and back to Music video the fade; into the Hype Screen always
