@@ -1,19 +1,19 @@
 {
- "time": "2026-12-04T20:28:56",
+ "time": "2026-12-05T00:17:57",
  "result": "ok",
- "commit": "b3b4210ec4f3824d75fa8264cafd0335e14564e9",
- "subject": "Live show fixes: MANUAL plans no fixed times (TOH); NEXT fades a jingle/bed quickly; STOP you pressed = amber dot; PLAYED tab (drag back into AUX/Up next, AUX tabs take drops); drop under the last AUX song; M 1 LIVE MIX button hidden; LIVE picture: no small cursor nudges (they landed late); database lock watch (thread dump)",
+ "commit": "1a45ac83958c0ce88702606d14d79f10d340f691",
+ "subject": "Stinger: LIVE MIX \u00b7 \u2026 counts as a chosen (slideshow) scene \u2013 no animation between slideshows",
  "log": [
-  "20:28:11 update 13e3c3a1 \u2192 b3b4210e \u00b7 3 file(s): engine/engine.py, web/panel/header.js, web/panel/index.html",
-  "20:28:11 restart hype-engine@*",
-  "20:28:11 restart hype-engine",
-  "20:28:56 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "00:17:12 update b3b4210e \u2192 1a45ac83 \u00b7 1 file(s): engine/engine.py",
+  "00:17:12 restart hype-engine@*",
+  "00:17:12 restart hype-engine",
+  "00:17:57 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
  ],
  "guard": {
-  "song": "Johnny Drille x Ayra Starr x Young Jonn \u2013 Colorado",
-  "listeners": 9,
+  "song": "GIMS \u2013 SOLEIL",
+  "listeners": 8,
   "obs": true,
-  "seg_age": 2.0,
+  "seg_age": 0.1,
   "problems": [],
   "ok": true
  },
