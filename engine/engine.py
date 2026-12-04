@@ -4661,7 +4661,7 @@ def tv_item():
     """What the TV shows now: during a TV block the station's item (its jingle hides the clock / show name like Hype Radio's),
     else Hype Radio's. (22 Nov: Hype Radio's jingles hid the clock + show box over Ambiente's songs, Ambiente's did not.)"""
     return (TVF.get("now") or {}) if TVF.get("ch") else (E.now or {})
-def tv_handover(old, new):
+def tv_handover(old, new, ready=None):
     """Picture + sound to another station: the sound crossfades in ~1.2 s, the picture switches to what it plays right now."""
     ports = {None: LIQ_PORT}
     for x in (old, new):
@@ -4674,6 +4674,7 @@ def tv_handover(old, new):
         time.sleep(0.1)
     for x, prt in ports.items():
         if x != new: tv_level(prt, 0.0)
+    if ready: ready()            # (the card may go now: the next picture is the new station's)
     log.info("TV: %s → %s", (chancfg.get(old) or {}).get("name", "Hype Radio") if old else "Hype Radio", (chancfg.get(new) or {}).get("name", "Hype Radio") if new else "Hype Radio")
     tv_logo(new)
     if not new:
@@ -4746,7 +4747,12 @@ def keep_card_video(cid, block=False):
     if block: render(); return mp4 if os.path.isfile(mp4) else None
     threading.Thread(target=render, daemon=True).start()
     return None
-def keep_card(cid, secs=None, test=False):
+def keep_release():
+    """The Keep listening card may go: the next picture is set by whoever comes next (the new station's song / Hype Radio's)."""
+    with LOCK:
+        if E.tv.scene == KEEP_SCENE and not E.tv.auto:
+            E.tv.auto = True; E.tv.scene = None        # the card stays on screen until the next picture is set
+def keep_card(cid, secs=None, test=False, hold=False):
     """The "Keep listening" card of the station the TV leaves, full screen, before the new station's picture: its sound keeps
     playing under the card (the viewer hears what the card says keeps playing), then picture + sound go over together.
     Only when the scenes are on AUTO and not LIVE (a live show's own start / your cameras are never covered).
@@ -4769,9 +4775,9 @@ def keep_card(cid, secs=None, test=False):
     except Exception as e:
         log.warning("keep listening card: %s", e); return False
     finally:
-        with LOCK:
-            if E.tv.scene == KEEP_SCENE and not E.tv.auto:
-                E.tv.auto = True; E.tv.scene = None        # the card stays on screen until the next picture is set
+        # 4 Dec: hold=True (a planned switch): the card stays until the handover is done (keep_release) – was released here, and
+        # Hype Radio's next item (the TOH at 12:00:11) took the screen for ~1.5 s before the new station's picture came
+        if not hold: keep_release()
 def keep_back():
     """After a card (test or a switch): the picture of whatever is on TV now."""
     TVF["started"] = None
@@ -4808,7 +4814,10 @@ def tv_follow_step():
     want = tv_want()
     if want != TVF["ch"] and tv_switch_now(want):
         TVF.pop("pend", None)
-        keep_card(TVF["ch"]); tv_handover(TVF["ch"], want)      # (tv_handover sets the new picture: Hype Radio's at once, a station's next step)
+        try:
+            keep_card(TVF["ch"], hold=True); tv_handover(TVF["ch"], want, ready=keep_release)   # (tv_handover sets the new picture: Hype Radio's at once, a station's next step)
+        finally: keep_release()
+        TVF["chk"] = time.time() + 6     # 4 Dec: the new station's picture checked 6 s after the switch (was only every 20 s and from 10 s into a song: Sinti Dushi ran 1.0 s behind for ~25 s)
     elif want == TVF["ch"]: TVF.pop("pend", None)
     cid = TVF["ch"]
     if not cid: return
@@ -4875,7 +4884,7 @@ def obs_restored():
     resync_tv(force=True)
     E.tv.fresh = 0
     log.info("after OBS restart: logo / graphics at %d %%, the music video put back in step", 0 if GFX["hide"] else 100)
-def resync_tv(force=False):
+def resync_tv(force=False, early=False):
     """After an OBS or engine restart: show the clip of the song on air again, at the right spot. force: right now (after a jump)."""
     if (E.stopped and not TVF["ch"]) or (TVF["ch"] and TVF.get("stopped")):      # stopped: Branding stays
         if E.tv.auto: E.tv.set_scene("Branding")
@@ -4917,7 +4926,7 @@ def resync_tv(force=False):
             if not shown: return
             if os.path.realpath(shown) == os.path.realpath(f):
                 # the right clip – but still in step with the radio? (16 + 18 Nov: BOTZ / X (EQUIS) drifted, right after a video jingle)
-                if n["mode"] == "jingle-video" or el < 10 or (n.get("cue_mix") or n.get("cue_end") or n.get("duration") or 999) - start < 15 or RESYNC_N.get(n.get("started"), 0) >= 2: return
+                if n["mode"] == "jingle-video" or (el < 10 and not early) or (n.get("cue_mix") or n.get("cue_end") or n.get("duration") or 999) - start < 15 or RESYNC_N.get(n.get("started"), 0) >= 2: return
                 with E.tv.olock: cur_ = E.tv.client().get_media_input_status(on[0]).media_cursor
                 if cur_ is None: return
                 off_ = cur_ / 1000.0 - (start - tv_lag())   # 1 Dec: minus the TV lag – with method B (0.7 s) every clip was "0.7 s behind" and got re-cued
@@ -6394,6 +6403,10 @@ def loop():
             try: obs_restored()
             except Exception as e:
                 if time.time() - E.tv.fresh > 90: E.tv.fresh = 0; log.warning("after OBS restart: gave up – %s", e)
+        if TVF.get("chk") and time.time() > TVF["chk"]:
+            TVF["chk"] = None
+            try: resync_tv(early=True)
+            except Exception as e: log.warning("resync: %s", e)
         if time.time() - last_sync > 20:
             last_sync = time.time()
             try: resync_tv()
