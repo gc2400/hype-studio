@@ -4896,6 +4896,8 @@ def resync_tv(force=False, early=False):
     try:
         with E.tv.olock: items = E.tv.client().get_scene_item_list("Music video").scene_items   # (one OBS request at a time)
         c = dbc(); el = time.time() - n["started"]
+        if not force and not early and el < 4: return     # 4 Dec: the song's own start is still busy (its clip waits for its keyframe, ~1-1.5 s) – a resync
+        # now started the clip a 2nd time the less exact way and cancelled the good start (SOÑA LANTA 12:25:38: picture out of sync)
         if n["mode"] == "pair":
             if not n.get("clip_path"): return
             f, cs, snd, gain = pair_clip(c, n["clip_path"]); start = cs + el
