@@ -1,20 +1,17 @@
 {
- "time": "2026-12-02T20:05:26",
+ "time": "2026-12-04T10:10:25",
  "result": "ok",
- "commit": "57dfbfe21ac4f2272439cbbec1276ef5648c3390",
- "subject": "Library upload: indexer woken at once, upload dialog waits until ready and opens the cue editor",
+ "commit": "c54ae601da2efd308be53865868460668e688998",
+ "subject": "Christmas Now Playing box ends 2 Jan (was 6 Jan)",
  "log": [
-  "20:04:41 update 97119d37 \u2192 57dfbfe2 \u00b7 3 file(s): engine/engine.py, engine/indexer.py, web/panel/library.html",
-  "20:04:41 restart hype-engine@*",
-  "20:04:41 restart hype-indexer",
-  "20:04:41 restart hype-engine",
-  "20:05:26 installed OK \u00b7 restarted: hype-engine, hype-engine@*, hype-indexer"
+  "10:10:25 update 57dfbfe2 \u2192 c54ae601 \u00b7 1 file(s): web/overlay/index.html",
+  "10:10:25 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
-  "song": "Kapo \u2013 BOMB\u00d3N",
-  "listeners": 3,
+  "song": "Quavo x Offset \u2013 Away",
+  "listeners": 5,
   "obs": true,
-  "seg_age": 1.6,
+  "seg_age": 0.9,
   "problems": [],
   "ok": true
  },
