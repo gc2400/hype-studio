@@ -817,22 +817,16 @@ class TV:
         ("Hype Stinger" = rotation.json's 1st, "Hype Stinger 2", "Hype Stinger 3" …), loaded once, kept in memory; here we only
         choose which one. Was (2 Dec): one transition whose file was swapped 5 s after each stinger – every swap made a ~20 ms
         hole in the TV sound (measured 4 Dec: 10:35, 10:49, 10:55, 11:03 – Gianno heard it after switching into Up next).
-        Once every 10 min: a transition whose file / cut moment differs from rotation.json is put right (that one load = one hole)."""
+        Their files are set in OBS once (stingers3.py / by hand) – the engine never changes them during the day."""
         L = tr_rotation()
         names = ["Hype Stinger" if i == 0 else "Hype Stinger %d" % (i + 1) for i in range(len(L))] or ["Hype Stinger"]
         if time.time() - getattr(self, "_tr_chk", 0) > 600 or not getattr(self, "_tr_have", None):
+            # (only the list of names – 4 Dec 13:30: reading each one's settings via "make it current, then read" got the PREVIOUS
+            # one's settings back (OBS switches the current transition a moment later), the "fix" was then written into the wrong
+            # one: the animations got shuffled and each write reloaded one = a sound hole. Their files are set once, by hand.)
             try:
                 have = {t["transitionName"] for t in cl.get_scene_transition_list().transitions}
                 self._tr_have = [n for n in names if n in have] or ["Hype Stinger"]; self._tr_chk = time.time()
-                was = cl.get_current_scene_transition().transition_name
-                for n, x in zip(names, L):
-                    if n not in have: continue
-                    cl.set_current_scene_transition(n); st = cl.get_current_scene_transition().transition_settings or {}
-                    if st.get("path") != x["path"] or int(st.get("transition_point") or 0) != int(x.get("point", 1000)) or st.get("audio_fade_style") != 1:
-                        cl.set_current_scene_transition_settings({"path": x["path"], "transition_point": int(x.get("point", 1000)), "tp_type": 0,
-                                                                  "preload": True, "audio_fade_style": 1}, True)
-                        log.info("transition %s set to %s", n, x["file"])
-                cl.set_current_scene_transition(was)
             except Exception as e: log.warning("transitions: %s", e); self._tr_have = getattr(self, "_tr_have", None) or ["Hype Stinger"]
         self._tr_i = (getattr(self, "_tr_i", -1) + 1) % len(self._tr_have)
         return self._tr_have[self._tr_i]
