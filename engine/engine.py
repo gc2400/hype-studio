@@ -629,6 +629,21 @@ PIP_DIR = "/srv/hype/branding/pip"          # frames for the PIP scene (full-fra
 ALSO_SCENE = "Hype Stations"                  # PiP: the TV in a window + what Hype Latina / Hype Ambiente play now (Gianno's template PNG)
 ALSO_CAM = "Hype Stations CAM 1"            # the same with CAM 1 in the window instead of the music video (28 Nov, Gianno) – by hand: Scenes → PIP
 STINGER_SCENES = {"Hype Screen", "PIP", "Up next", ALSO_SCENE}
+def special_scene(scene):
+    """4 Dec – the scenes you choose yourself (not the automatic Music video / Hype Screen / Branding): cameras, PIP, Up next,
+    Hype Stations, media, slideshows."""
+    sc = scene or ""
+    try:
+        if slideshow.is_slideshow(sc): return True
+    except Exception: pass
+    return (sc in ("PIP", "Up next") or sc.startswith(ALSO_SCENE) or sc in MEDIA_SCENES
+            or sc.startswith(("CAM ", "VID ", "M ", "MEDIA", "V M")))
+def stinger_for(prev, scene):
+    """4 Dec (Gianno): the stinger once when going from an automatic scene INTO a chosen one (camera, PIP, media, slideshow …);
+    between chosen scenes, and back to the Music video: no animation (the fade). Into the Hype Screen: always the stinger."""
+    if not prev or prev == scene: return False
+    if scene == "Hype Screen": return True
+    return special_scene(scene) and not special_scene(prev)
 def stinger_into(scene):
     """The Hype stinger going INTO these scenes (2 Dec: also into a SLIDESHOW scene – Photos · … / Videos · …)."""
     try: return scene in STINGER_SCENES or (scene or "").startswith(ALSO_SCENE) or slideshow.is_slideshow(scene)   # (also "Hype Stations CAM 1")
@@ -780,7 +795,7 @@ class TV:
                 cl = self.client()
                 # the Hype stinger (logo transition) only going into the Hype Screen / PIP scene; leaving it = the normal fade
                 prev = getattr(self, "prog", None)     # the scene really on air (self.scene is sometimes reset to force a switch)
-                tr = self.tr_pick(cl) if prev and stinger_into(scene) else "Fade"   # only going INTO the Hype Screen / PIP / a slideshow
+                tr = self.tr_pick(cl) if stinger_for(prev, scene) else "Fade"   # once into a chosen scene (camera, PIP, media, slideshow) / into the Hype Screen
                 try:
                     cl.set_current_scene_transition(tr); self._tr = tr     # every time (OBS may have another one set, e.g. after its restart)
                     # (the stinger's sound is CROSSFADE – set in OBS for each stinger; "fade out, then in" made ~0.1 s silence, 26 Nov)
