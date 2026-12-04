@@ -1,19 +1,19 @@
 {
- "time": "2026-12-04T11:16:15",
+ "time": "2026-12-04T11:44:40",
  "result": "ok",
- "commit": "49e810d0b1f0e8843d1dd85bbbf18c27c77f0a8b",
- "subject": "Stinger once: from an automatic scene into a chosen one (camera, PIP, media, slideshow); between chosen scenes and back to Music video the fade; into the Hype Screen always",
+ "commit": "370ac7178f883a318cf6e8781586fb8d2de06bcb",
+ "subject": "Audience: addresses in /var/lib/hype/stats_exclude.json (Gianno's home) are never counted \u2013 listeners, viewers, sessions, reports",
  "log": [
-  "11:15:29 update 4e9d74b7 \u2192 49e810d0 \u00b7 1 file(s): engine/engine.py",
-  "11:15:29 restart hype-engine@*",
-  "11:15:29 restart hype-engine",
-  "11:16:15 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "11:43:55 update 49e810d0 \u2192 370ac717 \u00b7 2 file(s): engine/audstats.py, engine/engine.py",
+  "11:43:55 restart hype-engine@*",
+  "11:43:55 restart hype-engine",
+  "11:44:40 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
  ],
  "guard": {
-  "song": "Bokoesam x Styn x ADF Samski x Issairo \u2013 Borderline",
-  "listeners": 5,
+  "song": "Chavant\u00e9 \u2013 Ik wil je zien",
+  "listeners": 4,
   "obs": true,
-  "seg_age": 1.7,
+  "seg_age": 0.6,
   "problems": [],
   "ok": true
  },
