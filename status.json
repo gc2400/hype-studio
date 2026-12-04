@@ -1,19 +1,19 @@
 {
- "time": "2026-12-04T10:58:18",
+ "time": "2026-12-04T11:11:22",
  "result": "ok",
- "commit": "4d5d27e0952a88ea662643e861f47b5f8884232b",
- "subject": "Paired videos: radio fades out 0.22 s after the video's own sound is on (no hole at the start); after a paired video the TV sound goes back to the radio at once (the next item's start was missing)",
+ "commit": "4e9d74b7ac99e6a536fcd14f7c3ae3c61ac6f4b0",
+ "subject": "Stinger rotation without loading: one OBS transition per animation (Hype Stinger, 2, 3), the engine only picks one \u2013 swapping the file made a ~20 ms hole in the TV sound each time",
  "log": [
-  "10:57:32 update c54ae601 \u2192 4d5d27e0 \u00b7 1 file(s): engine/engine.py",
-  "10:57:32 restart hype-engine@*",
-  "10:57:32 restart hype-engine",
-  "10:58:18 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "11:10:37 update 4d5d27e0 \u2192 4e9d74b7 \u00b7 1 file(s): engine/engine.py",
+  "11:10:37 restart hype-engine@*",
+  "11:10:37 restart hype-engine",
+  "11:11:22 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
  ],
  "guard": {
-  "song": "Jombriel x Ryan Castro x Alex Krack \u2013 Parte & Choke (Remix)",
-  "listeners": 5,
+  "song": "Devi Dev x B'Jay \u2013 Lock You",
+  "listeners": 6,
   "obs": true,
-  "seg_age": 1.8,
+  "seg_age": 0.4,
   "problems": [],
   "ok": true
  },
