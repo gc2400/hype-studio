@@ -5208,6 +5208,16 @@ NOT_PLAYER = re.compile(r"^(python-|python/|curl/|wget/|go-http-client|aiohttp|n
                         r"|bot\b|bot/|crawl|spider|headlesschrome|phantomjs|uptime|pingdom|statuscake|site24x7|lighthouse|facebookexternalhit|whatsapp/|slurp"
                         r"|hypelive-alarm|hypelive|hypestudio", re.I)     # (our own checks: Hype Live's off-air alarm every minute - not a listener / viewer)
 def is_player(ua): return not NOT_PLAYER.search(ua or "")
+STATS_EXCL_FILE = "/var/lib/hype/stats_exclude.json"     # 4 Dec: {"ips": [...]} – Gianno's own (test) addresses: not counted anywhere
+_EXCL = {"t": 0, "s": frozenset()}
+def stats_excluded(ip):
+    """True for an address that must not count as a listener / viewer (Gianno tests a lot from home). Read every 60 s."""
+    if time.time() - _EXCL["t"] > 60:
+        try: _EXCL["s"] = frozenset(str(x).strip() for x in (json.load(open(STATS_EXCL_FILE)).get("ips") or []) if str(x).strip())
+        except Exception: _EXCL["s"] = frozenset()
+        _EXCL["t"] = time.time()
+    return bool(ip) and ip in _EXCL["s"]
+audstats.SKIP = stats_excluded
 def log_devices(log_, keep, window):
     """Devices (internet address + app/browser) that fetched pieces in the last `window` s, from an nginx log.
     Address + user agent: two different phones on the same wifi count as 2; the same player on both links as 1."""
@@ -5222,6 +5232,7 @@ def log_devices(log_, keep, window):
             try: t = time.mktime(time.strptime(m.group(2).split()[0], "%d/%b/%Y:%H:%M:%S"))
             except ValueError: continue
             if now - t > window: break
+            if stats_excluded(m.group(1)): continue
             ua = re.findall(r'"([^"]*)"', ln); ua = ua[-1] if ua else ""
             if is_player(ua): out.add(m.group(1) + "|" + ua)
     except OSError: pass
@@ -5250,8 +5261,11 @@ def mp3_devices(mount="/radio.mp3"):
             if not is_player(ua): continue      # test tools / bots
             try: start = now - float(g("Connected") or 0)
             except ValueError: start = now
-            if ip and ip not in ("127.0.0.1", "::1"): out.add(ip + "|" + ua); continue     # a direct listener (port 8000)
+            if ip and ip not in ("127.0.0.1", "::1"):
+                if not stats_excluded(ip): out.add(ip + "|" + ua)     # a direct listener (port 8000)
+                continue
             hit = min((h for h in MP3_HITS if h[2] == ua and abs(h[0] - start) < 8 and (h[3] if len(h) > 3 else "/radio.mp3") == mount), key=lambda h: abs(h[0] - start), default=None)
+            if hit and stats_excluded(hit[1]): continue
             out.add((hit[1] + "|" + ua) if hit else ("conn" + lid + "|" + ua))
         return out
     except Exception as e:

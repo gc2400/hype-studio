@@ -21,6 +21,7 @@ LIVES = {}          # station ('' = Hype Radio, else a theme channel id) -> {(ki
 # 20 Nov: per station. Every theme channel has its own audience file (stats_<id>.db) and its own running sessions; which one a
 # call is about = CHF() – the engine points it at its "which channel is this request / job for" (Hype Radio when empty).
 CHF = lambda: ""
+SKIP = lambda ip: False     # 4 Dec: the engine sets it – Gianno's own addresses are no audience (stats_exclude.json)
 def _st():
     st = CHF() or ""
     return st if re.fullmatch(r"[a-z0-9_]{1,24}", st) else ""
@@ -119,7 +120,7 @@ def hls_now(is_player, window=45):
         except ValueError: continue
         if now - t > window: break
         p = m.group(3); ua = re.findall(r'"([^"]*)"', ln); ua = ua[-1] if ua else ""
-        if not p.endswith(".ts") or not is_player(ua): continue
+        if not p.endswith(".ts") or not is_player(ua) or SKIP(m.group(1)): continue
         k = m.group(1) + "|" + ua
         st = _st()
         if st:                                                     # a theme channel: only its own HLS pieces (/ch/<id>/c….ts)
