@@ -1,19 +1,19 @@
 {
- "time": "2026-12-04T11:44:40",
+ "time": "2026-12-04T12:06:57",
  "result": "ok",
- "commit": "370ac7178f883a318cf6e8781586fb8d2de06bcb",
- "subject": "Audience: addresses in /var/lib/hype/stats_exclude.json (Gianno's home) are never counted \u2013 listeners, viewers, sessions, reports",
+ "commit": "cef3209fb23edf48b3b6f28b71b8469d0cc86090",
+ "subject": "Planned TV switch: the Keep listening card stays until the new station has the TV (Hype Radio's TOH took the screen in between); the new station's picture checked for sync 6 s after the switch",
  "log": [
-  "11:43:55 update 49e810d0 \u2192 370ac717 \u00b7 2 file(s): engine/audstats.py, engine/engine.py",
-  "11:43:55 restart hype-engine@*",
-  "11:43:55 restart hype-engine",
-  "11:44:40 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "12:06:12 update 370ac717 \u2192 cef3209f \u00b7 1 file(s): engine/engine.py",
+  "12:06:12 restart hype-engine@*",
+  "12:06:12 restart hype-engine",
+  "12:06:57 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
  ],
  "guard": {
-  "song": "Chavant\u00e9 \u2013 Ik wil je zien",
+  "song": "Maluma x Shakira \u2013 AGUA",
   "listeners": 4,
   "obs": true,
-  "seg_age": 0.6,
+  "seg_age": 1.2,
   "problems": [],
   "ok": true
  },
