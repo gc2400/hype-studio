@@ -1,19 +1,19 @@
 {
- "time": "2026-12-05T00:17:57",
+ "time": "2026-12-05T01:21:11",
  "result": "ok",
- "commit": "1a45ac83958c0ce88702606d14d79f10d340f691",
- "subject": "Stinger: LIVE MIX \u00b7 \u2026 counts as a chosen (slideshow) scene \u2013 no animation between slideshows",
+ "commit": "1a13fffcae3a037a3fe68aab0ca87a71f2379684",
+ "subject": "Radio command log for the song-start investigation (only while /var/lib/hype/liqcmd_on exists, max 3 h)",
  "log": [
-  "00:17:12 update b3b4210e \u2192 1a45ac83 \u00b7 1 file(s): engine/engine.py",
-  "00:17:12 restart hype-engine@*",
-  "00:17:12 restart hype-engine",
-  "00:17:57 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "01:20:26 update 1a45ac83 \u2192 1a13fffc \u00b7 1 file(s): engine/engine.py",
+  "01:20:26 restart hype-engine@*",
+  "01:20:26 restart hype-engine",
+  "01:21:11 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
  ],
  "guard": {
-  "song": "GIMS \u2013 SOLEIL",
-  "listeners": 8,
+  "song": "Jorja Smith x Devlin \u2013 This City",
+  "listeners": 5,
   "obs": true,
-  "seg_age": 0.1,
+  "seg_age": 0.4,
   "problems": [],
   "ok": true
  },
