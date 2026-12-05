@@ -1,19 +1,17 @@
 {
- "time": "2026-12-05T23:39:17",
+ "time": "2026-12-05T23:55:43",
  "result": "ok",
- "commit": "2eca57d27f017a787e860a64ef2a1654a0e072f6",
- "subject": "Engine: /safety_recs + /safety_rec \u2013 the studio's safety recordings for Settings \u2192 Live (list, listen, download)",
+ "commit": "c59c4f7503b9e75d9bcbfe2032de45bf2f30a434",
+ "subject": "Panel: VOCALS point in the cue editor (SET VOCALS / key V, \u2715 clears) and a VOCALS IN \u2026 countdown in the player while the intro plays (red in the last 3 s)",
  "log": [
-  "23:38:32 update af3d9d19 \u2192 2eca57d2 \u00b7 2 file(s): engine/engine.py, web/panel/index.html",
-  "23:38:32 restart hype-engine@*",
-  "23:38:32 restart hype-engine",
-  "23:39:17 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "23:55:43 update 2eca57d2 \u2192 c59c4f75 \u00b7 1 file(s): web/panel/index.html",
+  "23:55:43 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
-  "song": "Diquenza x Yssi SB x Ashafar x Bryan MG \u2013 Ca Va Aller",
+  "song": "Farruko x Greeicy x Steve Aoki \u2013 YAPAQUE",
   "listeners": 5,
   "obs": true,
-  "seg_age": 0.5,
+  "seg_age": 1.5,
   "problems": [],
   "ok": true
  },
