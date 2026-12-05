@@ -1,17 +1,17 @@
 {
- "time": "2026-12-05T22:42:52",
+ "time": "2026-12-05T22:44:57",
  "result": "ok",
- "commit": "d536941a0341f16bbad23003b84d6c88654ea94a",
- "subject": "Panel: back to one page scrollbar \u2013 the columns no longer scroll on their own (Gianno: keep only the page's scrollbar)",
+ "commit": "53748afa826d684e3fcda044b7476ecdcc49c8f4",
+ "subject": "Panel: the playlist (MAIN / AUX / FIXED) and the library list end at the bottom of the screen and scroll inside \u2013 the page fits the screen height (wide screen, On Air / Live)",
  "log": [
-  "22:42:52 update 9c7caae2 \u2192 d536941a \u00b7 1 file(s): web/panel/index.html",
-  "22:42:52 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "22:44:57 update d536941a \u2192 53748afa \u00b7 1 file(s): web/panel/index.html",
+  "22:44:57 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
   "song": "MBA | Festival Macumba \u2013 Vunzige Deuntjes Stage | Amsterdam",
   "listeners": 6,
   "obs": true,
-  "seg_age": 1.5,
+  "seg_age": 0.6,
   "problems": [],
   "ok": true
  },
