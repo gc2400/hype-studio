@@ -13,7 +13,19 @@ html.ch-eng:not(.ch-tv) #cScenes,html.ch-eng:not(.ch-tv) #cTvm,html.ch-eng #live
 /* 5 Dec: pads and media tiles keep one size – a long name no longer makes the tile (and the page) taller */
 #pads .pad,#tvPads .pad{height:60px;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:2px}
 #pads .pad .pl,#tvPads .pad .pl{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word;line-height:1.15}
-#pads .pad small,#tvPads .pad small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}[data-pltab].drop{outline:2px dashed var(--y)}</style>
+#pads .pad small,#tvPads .pad small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 5 Dec: PADS and MEDIA share one place (tabs) */
+html:not(.pm-media) #cTvm,html.pm-media #cPads{display:none!important}
+html.ch-eng:not(.ch-tv) .pmtab{display:none}html.ch-eng:not(.ch-tv).pm-media #cPads{display:flex!important}
+.pmtab .btn.on{background:var(--c,#05A9C6);border-color:var(--c,#05A9C6);color:#061423}.pmtab .btn.air::after{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:#FF4D5E;margin-left:6px;vertical-align:middle}
+/* 5 Dec: on a big screen the page itself never scrolls – each column scrolls on its own, the player stays at the top */
+@media (min-width:1280px) and (min-height:640px){
+  body.onair .wrap,body.live .wrap{height:100vh;box-sizing:border-box;overflow:hidden}
+  body.onair .cols,body.live .cols{flex:1;min-height:0;flex-wrap:nowrap;align-items:stretch}
+  body.onair .col,body.live .col{overflow-y:auto;overflow-x:hidden;min-height:0;scrollbar-width:thin;padding-right:2px}
+  body.onair #cPlayer,body.live #cPlayer{position:sticky;top:0;z-index:5}
+  body.onair #cLib .res,body.live #cLib .res{max-height:calc(100vh - 330px)}
+}[data-pltab].drop{outline:2px dashed var(--y)}</style>
 </head>
 <body>
 <div class="wrap">
@@ -127,7 +139,7 @@ html.ch-eng:not(.ch-tv) #cScenes,html.ch-eng:not(.ch-tv) #cTvm,html.ch-eng #live
       </div>
       <div id="volHold" hidden><label class="gvol" style="gap:10px"><span class="lab" style="color:var(--mut)">VOL</span><input type="range" min="0" max="1.6" step="0.01" id="padVol" aria-label="Pads volume"><span class="mono" id="padVolV" style="width:62px">0 dB</span></label><label class="gvol" style="gap:10px"><span class="lab" style="color:var(--mut)">VOL</span><input type="range" min="0" max="1.6" step="0.01" id="mediaVol" aria-label="TV Media volume"><span class="mono" id="mediaVolV" style="width:62px">0 dB</span></label></div>
       <div class="card" id="cTvm">
-        <div class="row between"><span class="lab">Media</span><span class="row" style="gap:6px"><span class="muted" id="tvSum" style="font-size:11px"></span><button class="btn sm ic" id="tvGear" aria-expanded="false" aria-label="Media settings" title="Sound, scene, edit">⚙︎</button><button class="btn sm red ic" id="bMediaStop" aria-label="Stop media" title="Media off – back to the automatic scene"><svg viewBox="0 0 24 24" aria-hidden="true" width="14" height="14"><rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor"/></svg></button></span></div>
+        <div class="row between"><span class="bjoin pmtab" role="tablist" aria-label="Pads or media"><button class="btn sm" data-pm="pads" role="tab">PADS</button><button class="btn sm" data-pm="media" role="tab">MEDIA</button></span><span class="row" style="gap:6px"><span class="muted" id="tvSum" style="font-size:11px"></span><button class="btn sm ic" id="tvGear" aria-expanded="false" aria-label="Media settings" title="Sound, scene, edit">⚙︎</button><button class="btn sm red ic" id="bMediaStop" aria-label="Stop media" title="Media off – back to the automatic scene"><svg viewBox="0 0 24 24" aria-hidden="true" width="14" height="14"><rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor"/></svg></button></span></div>
         <div class="subbox" id="tvOpts" hidden>
           <div class="row" style="gap:6px;flex-wrap:wrap"><span class="muted" style="font-size:12px;width:62px">Repeat</span><button class="btn sm" id="bMLoop" aria-pressed="false" title="Loop: a media video plays again and again until you stop it (■)">Loop</button></div>
           <div class="row" style="gap:6px;flex-wrap:wrap"><span class="muted" style="font-size:12px;width:62px">Sound</span><span class="row" style="gap:6px" id="mSound"><button class="btn sm" data-ms="mute" title="The video plays without sound">MUTE</button><button class="btn sm" data-ms="duck" title="The video's sound plays, the music goes down">DUCK</button><button class="btn sm" data-ms="off" title="The video's sound plays, the music is off (live streams / the browser: the music waits)">MUSIC OFF</button></span></div>
@@ -149,7 +161,7 @@ html.ch-eng:not(.ch-tv) #cScenes,html.ch-eng:not(.ch-tv) #cTvm,html.ch-eng #live
         <div class="row" id="lvRest" style="gap:6px"></div>
       </div>
       <div class="card" id="cPads">
-        <div class="row between"><span class="lab">Pads</span><span class="row" style="gap:6px"><span class="muted" id="padSum" style="font-size:11px"></span><button class="btn sm ic" id="padGear" aria-expanded="false" aria-label="Pad settings" title="Duck, video, loop, edit pads">⚙︎</button><button class="btn sm red ic" id="bPadStop" aria-label="Stop pads" title="Stop pads (and media)"><svg viewBox="0 0 24 24" aria-hidden="true" width="14" height="14"><rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor"/></svg></button></span></div>
+        <div class="row between"><span class="bjoin pmtab" role="tablist" aria-label="Pads or media"><button class="btn sm" data-pm="pads" role="tab">PADS</button><button class="btn sm" data-pm="media" role="tab">MEDIA</button></span><span class="row" style="gap:6px"><span class="muted" id="padSum" style="font-size:11px"></span><button class="btn sm ic" id="padGear" aria-expanded="false" aria-label="Pad settings" title="Duck, video, loop, edit pads">⚙︎</button><button class="btn sm red ic" id="bPadStop" aria-label="Stop pads" title="Stop pads (and media)"><svg viewBox="0 0 24 24" aria-hidden="true" width="14" height="14"><rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor"/></svg></button></span></div>
         <div class="subbox" id="padOpts" hidden><div class="row" style="gap:6px;flex-wrap:wrap" id="padOptRow"><button class="btn sm" id="bDuck" aria-pressed="false" title="When on, the music dips while a pad plays">DUCK: OFF</button><button class="btn sm" id="bPVid" aria-pressed="false" title="When on, pads with a video (▶) also show their video full screen over what's on air">▶ VIDEO: OFF</button><button class="btn sm" id="bPLoop" aria-pressed="false" title="When on, a pad you start repeats until you click it again (or STOP PADS)">⟳ LOOP: OFF</button><span style="flex:1"></span><button class="btn sm" id="padEdit" title="Add banks, add or remove pads">Edit pads</button></div></div>
         <div class="banks" id="padBanks"></div>
         <div class="row" id="padEditBar" hidden style="gap:6px;flex-wrap:wrap">
@@ -788,7 +800,7 @@ function renderPads() {
         if (PEDIT) { B.items.push({path: r.path, label: r.path.split('/').pop().replace(/\.[^.]+$/, '')}); renderPads(); } else loadPads(); }); }; }
 }
 // pads in pages of 4 rows (16): ◀ ▶ under the pads; while editing all pads show (drag anywhere)
-const PADS_PER_PAGE = 12, PGS = {};     // 3 rows of 4, the rest on the next page
+const PADS_PER_PAGE = 8, PGS = {};     // 2 rows of 4, the rest on the next page (5 Dec: was 3 rows – the page got too long)
 function padPage(n) {
   const pages = Math.max(1, Math.ceil(n / PADS_PER_PAGE)), k = String(bank);
   PGS[k] = Math.min(PGS[k] || 0, pages - 1);
@@ -1336,9 +1348,14 @@ function fixedRender() {
 const gearToggle = (g, box) => { const o = $(box).hidden; $(box).hidden = !o; $(g).classList.toggle('on', o); $(g).setAttribute('aria-expanded', o); };
 $('#padGear').onclick = () => gearToggle('#padGear', '#padOpts');
 $('#tvGear').onclick = () => gearToggle('#tvGear', '#tvOpts');
+// 5 Dec: PADS | MEDIA tabs (one box instead of two) – remembered on this computer
+let PM = 'pads'; try { PM = localStorage.getItem('hypePM') || 'pads'; } catch (e) {}
+function pmApply() { document.documentElement.classList.toggle('pm-media', PM === 'media'); $$('[data-pm]').forEach(b => { b.classList.toggle('on', b.dataset.pm === PM); b.setAttribute('aria-selected', b.dataset.pm === PM);
+  b.classList.toggle('air', b.dataset.pm === 'media' && !!(S && S.media)); b.title = b.dataset.pm === 'media' && S && S.media ? 'A media item is on air' : ''; }); }
+$$('[data-pm]').forEach(b => b.onclick = () => { PM = b.dataset.pm; try { localStorage.setItem('hypePM', PM); } catch (e) {} pmApply(); }); pmApply();
 $('#bMediaStop').onclick = () => cmd('media_stop', {}).then(() => toast('Media off – back to the automatic scene'));
 setInterval(() => { if (document.hidden) return; $('#padSum').textContent = [DUCK && 'Duck', PVID && 'Video', PLOOP && 'Loop'].filter(Boolean).join(' · ');
-  $('#tvSum').textContent = [{mute: 'Mute', duck: 'Duck', off: 'Music off'}[MSOUND], MLOOP && 'Loop'].filter(Boolean).join(' · '); $('#bMediaStop').disabled = !(S && S.media); }, 1000);
+  $('#tvSum').textContent = [{mute: 'Mute', duck: 'Duck', off: 'Music off'}[MSOUND], MLOOP && 'Loop'].filter(Boolean).join(' · '); $('#bMediaStop').disabled = !(S && S.media); pmApply(); }, 1000);
 function applyMode(m) {
   MODE = m; try { localStorage.setItem('hypeMode', m); } catch (e) {}
   document.body.className = m; $('#deckA').appendChild(deckEl('1')); $('#deckB').appendChild(deckEl('2'));
