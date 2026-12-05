@@ -52,10 +52,9 @@ html.ch-eng:not(.ch-tv) #cScenes,html.ch-eng:not(.ch-tv) #cTvm,html.ch-eng #live
       </div>
       <div class="card" id="cTabs" style="padding:14px 14px 8px;gap:10px;flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap">
         <span class="lab">Playlist</span>
-        <div class="row" style="gap:5px;flex-wrap:wrap;justify-content:flex-end" role="tablist" aria-label="Playlist"><button class="btn sm" data-pltab="next" role="tab">MAIN</button><button class="btn sm" data-pltab="1" role="tab">AUX 1</button><button class="btn sm" data-pltab="2" role="tab">AUX 2</button><button class="btn sm" data-pltab="fixed" role="tab">FIXED</button><button class="btn sm" data-pltab="played" role="tab" title="What played today – drag a song back into an AUX or Up next">PLAYED</button></div>
+        <div class="row" style="gap:5px;flex-wrap:wrap;justify-content:flex-end" role="tablist" aria-label="Playlist"><button class="btn sm" data-pltab="next" role="tab">MAIN</button><button class="btn sm" data-pltab="1" role="tab">AUX 1</button><button class="btn sm" data-pltab="2" role="tab">AUX 2</button><button class="btn sm" data-pltab="fixed" role="tab">FIXED</button></div>
       </div>
       <div class="card" style="padding:8px" id="cFixed" hidden><div class="log ulist" id="fixedList"></div></div>
-      <div class="card" style="padding:8px" id="cPlayed" hidden><span class="lab" style="display:block;margin:0 0 6px">Played today – drag a song back to AUX 1 / AUX 2 (drop it on their tab) or into Up next</span><div class="log ulist" id="playedList"></div></div>
       <div class="card" style="padding:8px" id="cLog">
         <span class="lab" id="logInfo" hidden></span>
         <div class="log ulist" id="log"></div>
@@ -65,7 +64,7 @@ html.ch-eng:not(.ch-tv) #cScenes,html.ch-eng:not(.ch-tv) #cTvm,html.ch-eng #live
           <div class="row" style="gap:4px"><span class="lab" style="color:var(--y)" id="auxManual">Manual ·</span><button class="btn sm on" data-auxtab="1">AUX 1</button><button class="btn sm" data-auxtab="2">AUX 2</button><button class="btn sm" id="auxOn" hidden title="MANUAL: this AUX plays from now on (after the song on air)"></button></div>
           <span class="lab" id="auxInfo" style="color:var(--b)"></span>
         </div>
-        <div id="auxNext" style="padding:0 6px"></div>
+        <div id="auxPlayed" style="padding:0 6px"></div><div id="auxNext" style="padding:0 6px"></div>
         <div class="log aux ulist" id="aux"></div>
         <span class="muted" style="font-size:11px;padding:0 6px 4px">AUX 1 plays top to bottom, then AUX 2. Both empty → the hour plan keeps the music going. Press ▶ PLAY or AUTO to go back to the programming.</span>
         <div class="row" style="gap:5px;padding:6px 6px 2px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:2px">
@@ -124,7 +123,7 @@ html.ch-eng:not(.ch-tv) #cScenes,html.ch-eng:not(.ch-tv) #cTvm,html.ch-eng #live
       </div>
       <div id="volHold" hidden><label class="gvol" style="gap:10px"><span class="lab" style="color:var(--mut)">VOL</span><input type="range" min="0" max="1.6" step="0.01" id="padVol" aria-label="Pads volume"><span class="mono" id="padVolV" style="width:62px">0 dB</span></label><label class="gvol" style="gap:10px"><span class="lab" style="color:var(--mut)">VOL</span><input type="range" min="0" max="1.6" step="0.01" id="mediaVol" aria-label="TV Media volume"><span class="mono" id="mediaVolV" style="width:62px">0 dB</span></label></div>
       <div class="card" id="cTvm">
-        <div class="row between"><span class="lab">Media</span><span class="row" style="gap:6px"><span class="muted" id="tvSum" style="font-size:11px"></span><button class="btn sm ic" id="tvGear" aria-expanded="false" aria-label="Media settings" title="Sound, scene, edit">⚙︎</button><button class="btn sm red ic" id="bMediaStop" aria-label="Stop media" title="Media off – back to the automatic scene"><svg viewBox="0 0 24 24" aria-hidden="true" width="14" height="14"><rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor"/></svg></button></span></div>
+        <div class="row between"><span class="lab">Media</span><span class="row" style="gap:6px"><span class="muted" id="tvSum" style="font-size:11px"></span><button class="btn sm" id="bMLoop" aria-pressed="false" title="Loop: a media video plays again and again until you stop it (click it again / ■)">Loop</button><button class="btn sm ic" id="tvGear" aria-expanded="false" aria-label="Media settings" title="Sound, scene, edit">⚙︎</button><button class="btn sm red ic" id="bMediaStop" aria-label="Stop media" title="Media off – back to the automatic scene"><svg viewBox="0 0 24 24" aria-hidden="true" width="14" height="14"><rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor"/></svg></button></span></div>
         <div class="subbox" id="tvOpts" hidden>
           <div class="row" style="gap:6px;flex-wrap:wrap"><span class="muted" style="font-size:12px;width:62px">Sound</span><span class="row" style="gap:6px" id="mSound"><button class="btn sm" data-ms="mute" title="The video plays without sound">MUTE</button><button class="btn sm" data-ms="duck" title="The video's sound plays, the music goes down">DUCK</button><button class="btn sm" data-ms="off" title="The video's sound plays, the music is off (live streams / the browser: the music waits)">MUSIC OFF</button></span></div>
           <div class="row" style="gap:6px;flex-wrap:wrap"><span class="muted" style="font-size:12px;width:62px">Plays on</span><select id="mScene" aria-label="Media scene" title="The scene a media item / stream / the browser goes on air in" style="background:var(--deep);border:1px solid var(--line2);border-radius:8px;color:var(--txt);min-height:32px;padding:0 8px;max-width:190px"></select><span style="flex:1"></span><button class="btn sm" id="tvEdit" title="Add live links, delete media, pin / hide listener items">Edit media</button></div>
@@ -394,6 +393,9 @@ function renderAux() {
   const nxh2 = nxh || (auxOnEmpty ? `<div class="li next"><span class="ic" style="color:var(--y)">■</span><div class="tx"><b>AUX ${S.aux_on} is empty</b><span>the radio stops after this song – drag songs in to keep going</span></div></div>` : '');
   if (nxh2 !== nxh) { if ($('#auxNext').dataset.h !== nxh2) { $('#auxNext').dataset.h = nxh2; $('#auxNext').innerHTML = nxh2; } }
   else if ($('#auxNext').dataset.h !== nxh) { $('#auxNext').dataset.h = nxh; $('#auxNext').innerHTML = nxh; const nb = $('#auxNext [data-nxrm]'); if (nb) nb.onclick = () => cmd('remove', {id: nb.dataset.nxrm}); }
+  // 5 Dec: the last 2 songs that played from this AUX (dim, ✓, like Up next) – drag one back into the list to play it again
+  const AP = ((S.aux_played || {})[AUX] || []), aph = AP.map(h => `<div class="li played" draggable="true" data-pp="${esc(h.path)}" title="Drag it back into the list to play it again"><span class="tm mono">${new Date(h.started * 1000).toTimeString().slice(0, 5)}</span><span class="ic">✓</span><div class="tx"><b>${h.artist ? esc(h.artist) + ' – ' : ''}${esc(h.title || '')}</b><span>${esc(h.folder || '')}</span></div></div>`).join('');
+  if ($('#auxPlayed').dataset.h !== aph) { $('#auxPlayed').dataset.h = aph; $('#auxPlayed').innerHTML = aph; $$('#auxPlayed [data-pp]').forEach(el => el.ondragstart = e => e.dataTransfer.setData('text/plain', 'lib:' + el.dataset.pp)); }
   const sig = AUX + JSON.stringify(L.map(u => u.id)); if (sig === auxSig) return; auxSig = sig;
   $('#aux').innerHTML = L.length ? L.map((u, i) => { const jg = (u.mode || '').startsWith('jingle');
     return `<div class="li ${jg ? 'jg' : ''}" draggable="true" data-aid="${u.id}" data-i="${i}"><span class="num mono" style="width:18px;flex:none;font-size:12px;color:var(--mut)">${i + 1}</span><div class="tx"><b>${u.artist ? esc(u.artist) + ' – ' : ''}${esc(u.title)}</b><span>${esc(u.folder)}</span></div><span class="du mono">${fmt(u.air || ((u.cue_mix || u.duration || 0) - (u.cue_start || 0)))}</span><span class="lacts"><button data-fire="now" title="Play this now (fades the song on air)" aria-label="Play ${esc(u.title)} now">▶</button><button data-amv="${i - 1}" title="Earlier" aria-label="Move ${esc(u.title)} up" ${i === 0 ? 'disabled' : ''}>↑</button><button data-amv="${i + 1}" title="Later" aria-label="Move ${esc(u.title)} down" ${i === L.length - 1 ? 'disabled' : ''}>↓</button><button class="rm" data-arm="${u.id}" title="Remove from AUX ${AUX}" aria-label="Remove ${esc(u.title)}">×</button></span></div>`; }).join('')
@@ -879,7 +881,7 @@ function renderMediaPads() {
     if (TEDIT) { if (e.target.dataset.rmmedia !== undefined && confirm('Delete "' + m.file + '" from branding/media?')) cmd('media_delete', {file: m.file}).then(r => { if (r && r.ok === false) return toast(r.error, 1); toast(m.file + ' deleted'); loadMedia(); }); return; }
     if (cur_ && cur_.file === m.file) return cmd('media_stop', {}).then(() => toast('Media off – back to the automatic scene'));
     b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit');
-    cmd('media_play', {file: m.file, scene: MSCENE, sound: MSOUND, loop: PLOOP}).then(r => r && r.ok === false ? toast(r.error, 1) : toast(m.file + (MSCENE === 'manual' ? ' loaded – pick an M scene yourself' : ' on ' + MSCENE) + (m.kind === 'video' ? (PLOOP ? ' · loops' : ' · stays on the last frame') : ''))); });
+    cmd('media_play', {file: m.file, scene: MSCENE, sound: MSOUND, loop: MLOOP}).then(r => r && r.ok === false ? toast(r.error, 1) : toast(m.file + (MSCENE === 'manual' ? ' loaded – pick an M scene yourself' : ' on ' + MSCENE) + (m.kind === 'video' ? (PLOOP ? ' · loops' : ' · stays on the last frame') : ''))); });
 }
 // ---------- LISTENERS pads: voices, photos and videos from listeners ----------
 let LSN = {items: [], keep_days: 7};
@@ -908,7 +910,7 @@ function renderListenerPads() {
     b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit');
     if (x.kind === 'voice') return cmd('pad', {path: x.id, duck: true, loop: false, video: false}).then(() => { PLAYING[x.id] = Date.now() + (x.duration || 5) * 1000; x.played = Date.now() / 1000; renderTv(); });
     if (cur && cur.file === x.id) return cmd('media_stop', {}).then(() => toast('Media off – back to the automatic scene'));
-    cmd('media_play', {file: x.id, scene: MSCENE, sound: MSOUND, loop: false}).then(r => { if (r && r.ok === false) return toast(r.error, 1); x.played = Date.now() / 1000; renderTv(); toast(x.name + (MSCENE === 'manual' ? ' loaded – pick an M scene yourself' : ' on ' + MSCENE)); });
+    cmd('media_play', {file: x.id, scene: MSCENE, sound: MSOUND, loop: MLOOP && x.kind === 'video'}).then(r => { if (r && r.ok === false) return toast(r.error, 1); x.played = Date.now() / 1000; renderTv(); toast(x.name + (MSCENE === 'manual' ? ' loaded – pick an M scene yourself' : ' on ' + MSCENE)); });
   });
 }
 function lPreview(x) {
@@ -982,6 +984,10 @@ let PVID = false; try { PVID = localStorage.getItem('hypePVid') === '1'; } catch
 function showPVid() { $('#bPVid').textContent = 'Video'; $('#bPVid').classList.toggle('on', PVID); $('#bPVid').setAttribute('aria-pressed', PVID); }
 $('#bPVid').onclick = () => { PVID = !PVID; try { localStorage.setItem('hypePVid', PVID ? '1' : '0'); } catch (e) {} showPVid(); }; showPVid();
 let PLOOP = false; try { PLOOP = localStorage.getItem('hypePLoop') === '1'; } catch (e) {}
+// 5 Dec: media has its own Loop (on the Media card) – was the Pads' Loop, hidden behind the Pads gear
+let MLOOP = false; try { MLOOP = localStorage.getItem('hypeMLoop') === '1'; } catch (e) {}
+function showMLoop() { $('#bMLoop').classList.toggle('on', MLOOP); $('#bMLoop').setAttribute('aria-pressed', MLOOP); }
+$('#bMLoop').onclick = () => { MLOOP = !MLOOP; try { localStorage.setItem('hypeMLoop', MLOOP ? '1' : '0'); } catch (e) {} showMLoop(); toast(MLOOP ? 'Media loop on: the next media video you start plays again and again' : 'Media loop off'); }; showMLoop();
 function showPLoop() { $('#bPLoop').textContent = 'Loop'; $('#bPLoop').classList.toggle('on', PLOOP); $('#bPLoop').setAttribute('aria-pressed', PLOOP); }
 $('#bPLoop').onclick = () => { PLOOP = !PLOOP; try { localStorage.setItem('hypePLoop', PLOOP ? '1' : '0'); } catch (e) {} showPLoop(); }; showPLoop();
 function showDuck() { $('#bDuck').textContent = 'Duck'; $('#bDuck').classList.toggle('on', DUCK); $('#bDuck').setAttribute('aria-pressed', DUCK); }
@@ -1199,9 +1205,9 @@ $('#ovSel').onchange = () => { const v = $('#ovSel').value; cmd('set_overlay', v
 // ---------- modes: ON AIR · DJ MODE · LIVE · GUESTS ----------
 let MODE = 'onair'; try { MODE = localStorage.getItem('hypeMode') || 'onair'; } catch (e) {}
 const LAYOUT = {
-  onair: {col1: ['cPlayer', 'cTabs', 'cFixed', 'cLog', 'auxCard'], col2: ['cScenes', 'cPads'], col3: ['cLib', 'cTvm'], deckA: [], deckB: [], bottom: []},
-  dj:    {deckA: ['dkA', 'cScenes'], col2: ['cXfade', 'cLib'], deckB: ['dkB', 'cPads', 'cTvm'], col1: [], col3: [], bottom: []},
-  live:  {col1: ['cPlayer', 'cTabs', 'cFixed', 'cLog', 'auxCard'], col2: ['cScenes', 'cGuests'], col3: ['cPads', 'cTvm', 'cLib'], deckA: [], deckB: [], bottom: []}};
+  onair: {col1: ['cPlayer', 'cTabs', 'cFixed', 'cLog', 'auxCard'], col2: ['cScenes', 'cTvm', 'cPads'], col3: ['cLib'], deckA: [], deckB: [], bottom: []},
+  dj:    {deckA: ['dkA', 'cScenes'], col2: ['cXfade', 'cLib'], deckB: ['dkB', 'cTvm', 'cPads'], col1: [], col3: [], bottom: []},
+  live:  {col1: ['cPlayer', 'cTabs', 'cFixed', 'cLog', 'auxCard'], col2: ['cScenes', 'cGuests'], col3: ['cTvm', 'cPads', 'cLib'], deckA: [], deckB: [], bottom: []}};
 const HIDE = {onair: ['cXfade', 'cGuests', 'dkA', 'dkB', 'liveCard'], dj: ['cGuests', 'cLog', 'auxCard', 'cPlayer', 'liveCard', 'cTabs', 'cFixed'], live: ['cXfade', 'dkA', 'dkB', 'liveCard']};
 const DECKS = {};
 function deckEl(k) {
@@ -1247,26 +1253,12 @@ function plApply(manual) {
   const t = PLTAB;
   $$('[data-pltab]').forEach(b => { const n = b.dataset.pltab, c = (n === '1' || n === '2') ? ((S && S.aux || {})[n] || []).length : 0;
     b.classList.toggle('on', n === t); b.setAttribute('aria-selected', n === t); if (n === '1' || n === '2') b.textContent = 'AUX ' + n + (c ? ' · ' + c : '') + (manual && S && S.aux_on === n ? ' ▶' : ''); });
-  $('#cLog').hidden = t !== 'next'; $('#auxCard').hidden = !(t === '1' || t === '2'); $('#cFixed').hidden = t !== 'fixed'; $('#cPlayed').hidden = t !== 'played';
-  if (t === 'played') playedLoad();
+  $('#cLog').hidden = t !== 'next'; $('#auxCard').hidden = !(t === '1' || t === '2'); $('#cFixed').hidden = t !== 'fixed';
   $('#auxManual').hidden = !manual;
   if ((t === '1' || t === '2') && AUX !== t) { AUX = t; auxSig = ''; renderAux(); }
   if (t === 'fixed') fixedLoad();
 }
 $$('[data-pltab]').forEach(b => b.onclick = () => { PLTAB = b.dataset.pltab; plApply(!S.auto && !(S.dj && S.dj.on)); });
-// 4 Dec (Gianno, live show): PLAYED – today's as-run, newest first; drag a song back into an AUX (onto its tab or its list) or Up next
-let PLAYT = 0;
-function playedLoad(force) {
-  if (!force && Date.now() - PLAYT < 15000) return;
-  PLAYT = Date.now();
-  api('history?type=').then(d => {
-    const L = ((d && d.items) || []).filter(x => x.path).slice(0, 60);
-    $('#playedList').innerHTML = L.length ? L.map(x => `<div class="li ${x.type !== 'music' ? 'jg' : ''}" draggable="true" data-pp="${esc(x.path)}" title="Drag back into AUX 1 / AUX 2 / Up next"><span class="num mono" style="width:62px;flex:none;font-size:12px;color:var(--mut)">${esc(x.time)}</span><div class="tx"><b>${x.artist ? esc(x.artist) + ' – ' : ''}${esc(x.title)}</b><span>${esc(x.folder || x.type)}</span></div></div>`).join('')
-      : '<div class="empty">Nothing played yet today</div>';
-    $$('#playedList [data-pp]').forEach(el => el.ondragstart = e => e.dataTransfer.setData('text/plain', 'lib:' + el.dataset.pp));
-  }).catch(() => {});
-}
-setInterval(() => { if (PLTAB === 'played' && !document.hidden) playedLoad(); }, 20000);
 // a song dropped on the AUX 1 / AUX 2 tab goes to the end of that AUX (so you can drag from PLAYED without switching tabs)
 $$('[data-pltab="1"],[data-pltab="2"]').forEach(b => { b.ondragover = e => { e.preventDefault(); b.classList.add('drop'); }; b.ondragleave = () => b.classList.remove('drop');
   b.ondrop = e => { e.preventDefault(); b.classList.remove('drop'); const k = b.dataset.pltab, keep = AUX; AUX = k; auxDrop(e.dataTransfer.getData('text/plain'), ((S.aux || {})[k] || []).length); AUX = keep; }; });
