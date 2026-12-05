@@ -7,8 +7,5 @@ ExecStartPre=/bin/mkdir -p -m 700 /run/hype
 ExecStart=/usr/bin/pulseaudio --daemonize=no --exit-idle-time=-1 --disallow-exit --log-target=journal
 ExecStartPost=/bin/sh /srv/hype-repo/deploy/pulse_sinks.sh
 Restart=always
-# 5 Dec: the TV sound bus gets the CPU before the heavy jobs – its short gaps (15-85 ms) came when the server was busy
-# (load 6-9: library moves / indexing). Set on the running daemon with renice too (no restart needed).
-Nice=-10
 [Install]
 WantedBy=multi-user.target
