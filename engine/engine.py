@@ -2155,6 +2155,11 @@ class Engine:
                 except Exception: pass
             if it.get("deck"): self.deck = it["deck"]
             elif self.dj: self.deck = None
+            # 5 Dec: the last 2 songs that played from each AUX stay visible there (dim, ✓) – drag one back in to play it again
+            k_ = it.get("aux_from") or (it.get("deck") if it.get("src") in ("aux", "dj") else None)
+            if k_ in ("1", "2") and path:
+                ap_ = getattr(self, "aux_played", None) or {}; self.aux_played = ap_
+                ap_[k_] = (ap_.get(k_, []) + [{k: it.get(k) for k in ("path", "artist", "title", "folder", "mode", "duration", "cue_start", "cue_mix")} | {"started": t0}])[-2:]
             if it["section"] == "music" and not it.get("resumed"): self.intro_sweeper(c, it)      # (on after PAUSE: no sweeper)
             elif (path or "").startswith(VOICE_PFX):      # a listener voice from an hour-plan slot: counted + the voice box on TV
                 voice_played(path); voice_box(path, 0.3, max(2.0, (it.get("cue_end") or it.get("duration") or 8) - (it.get("cue_start") or 0)))
@@ -2590,6 +2595,7 @@ class Engine:
                 for back in reversed([p_ for p_ in self.plan if p_.get("src") in ("dj", "aux")]):   # songs that were lined up go back on their deck
                     self.aux.setdefault(back["deck"], []).insert(0, back)
                 self.plan = [p_ for p_ in self.plan if p_.get("src") not in ("dj", "aux")]
+                if action == "dj_play": self.stopped = False; self.stop_at_end = False; self.paused = None     # (5 Dec: also after STOP)
                 self.plan.insert(0, it); self.refill(c); self.push_next(c, force=(action == "dj_play")); self.aux_save_file()
                 if action == "dj_play": time.sleep(0.3); self.liq.cmd("radio.cut" if how == "cut" else "radio.skip")
             elif action == "element":      # put a graphic on screen until you take it off (or toggle it off)
@@ -2783,10 +2789,13 @@ class Engine:
         elif action == "aux_fire":   # one item: next / now / end of the log
             it = next((x for x in L if x["id"] == d["id"]), None)
             if not it: return {"ok": False, "error": "not found"}
-            new = dict(it, id=uuid.uuid4().hex[:10], src="you"); how = d.get("how", "next")
+            new = dict(it, id=uuid.uuid4().hex[:10], src="you", aux_from=a); how = d.get("how", "next")
             if self.dj: new.update(src="dj", deck=a)          # in DJ mode it stays this deck's song
             if how == "end": self.plan.append(new)
             else:
+                # 5 Dec: ▶ (play now) after STOP starts it – was: the radio stayed stopped (push_next waits while stopped) and you
+                # had to press STOP again first
+                if how == "now": self.stopped = False; self.stop_at_end = False; self.paused = None
                 self.take_back_next(); self.plan.insert(0, new); self.push_next(c, force=(how == "now"))
                 if how == "now": time.sleep(0.3); self.liq.cmd("radio.cut")      # play now = interrupt (quick cut)
             if d.get("remove"): self.aux[a] = [x for x in self.aux[a] if x["id"] != it["id"]]
@@ -2835,7 +2844,7 @@ class Engine:
             self.tv.ll_on = bool(planner.get_setting(c, "live_layer", True))
             cid = planner.clock_for(c, time.time()); cname = c.execute("SELECT name FROM clocks WHERE id=?", (cid,)).fetchone() if cid else None
             return {"show": SHOW["title"], "clock": cname[0] if cname else None, "now": n, "elapsed": round(el, 1), "upcoming": upcoming, "history": hist, "auto": self.auto,
-                    "stop_at_end": self.stop_at_end, "stopped": self.stopped, "aux_on": self.aux_on, "paused": round(self.paused["pos"], 1) if self.paused else None, "scene": self.tv.scene, "auto_scene": self.tv.auto, "aux": self.aux, "dj": {"on": self.dj, "deck": self.deck}, "loop": getattr(self, "loop", False), "faders": self.get_faders(), "elements": self.screen.manual(), "pad_loops": list(self.pad_loops), "media": self.media.cur, "streams": [{"id": x["id"], "name": x["name"], "yt": is_youtube(x["url"])} for x in streams_load(True)], "web": {"on": hypeweb.ST["on"], "starting": hypeweb.ST["starting"]}, "media_vol": MEDIA_VOL["v"], "decks": self.decks_state(), "stream_note": STREAM_NOTE if time.time() - STREAM_NOTE["t"] < 120 else None, "pip_frames": pip_frames(), "pip": os.path.basename(getattr(self.tv, "pip", "") or ""), "scene_groups": self.sgroups, "layouts": self.layouts,
+                    "stop_at_end": self.stop_at_end, "stopped": self.stopped, "aux_on": self.aux_on, "paused": round(self.paused["pos"], 1) if self.paused else None, "scene": self.tv.scene, "auto_scene": self.tv.auto, "aux": self.aux, "aux_played": getattr(self, "aux_played", {}), "dj": {"on": self.dj, "deck": self.deck}, "loop": getattr(self, "loop", False), "faders": self.get_faders(), "elements": self.screen.manual(), "pad_loops": list(self.pad_loops), "media": self.media.cur, "streams": [{"id": x["id"], "name": x["name"], "yt": is_youtube(x["url"])} for x in streams_load(True)], "web": {"on": hypeweb.ST["on"], "starting": hypeweb.ST["starting"]}, "media_vol": MEDIA_VOL["v"], "decks": self.decks_state(), "stream_note": STREAM_NOTE if time.time() - STREAM_NOTE["t"] < 120 else None, "pip_frames": pip_frames(), "pip": os.path.basename(getattr(self.tv, "pip", "") or ""), "scene_groups": self.sgroups, "layouts": self.layouts,
                     "tv_sound": "clip" if self.tv.split else "radio", "live_layer": bool(planner.get_setting(c, "live_layer", True)),
                     "time": time.strftime("%H:%M:%S"), "server_time": time.time(), "slideshows": slideshow.STATE["list"]}
 
