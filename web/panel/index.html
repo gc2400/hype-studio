@@ -18,15 +18,7 @@ html.ch-eng:not(.ch-tv) #cScenes,html.ch-eng:not(.ch-tv) #cTvm,html.ch-eng #live
 html:not(.pm-media) #cTvm,html.pm-media #cPads{display:none!important}
 html.ch-eng:not(.ch-tv) .pmtab{display:none}html.ch-eng:not(.ch-tv).pm-media #cPads{display:flex!important}
 .pmtab .btn.on{background:var(--c,#05A9C6);border-color:var(--c,#05A9C6);color:#061423}.pmtab .btn.air::after{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:#FF4D5E;margin-left:6px;vertical-align:middle}
-/* 5 Dec: on a big screen the page itself never scrolls – each column scrolls on its own, the player stays at the top */
-@media (min-width:1280px) and (min-height:640px){
-  body.onair .wrap,body.live .wrap{height:100vh;box-sizing:border-box;overflow:hidden}
-  body.onair .cols,body.live .cols{flex:1;min-height:0;flex-wrap:nowrap;align-items:stretch}
-  body.onair .col,body.live .col{overflow-y:auto;overflow-x:hidden;min-height:0;padding-right:2px;scrollbar-width:thin;scrollbar-color:transparent transparent;scrollbar-gutter:stable}
-  body.onair .col:hover,body.live .col:hover{scrollbar-color:#23496B transparent}      /* 5 Dec: no white scrollbar – a thin dark one, only while the mouse is over that column */
-  body.onair #cPlayer,body.live #cPlayer{position:sticky;top:0;z-index:5}
-  body.onair #cLib .res,body.live #cLib .res{max-height:calc(100vh - 330px)}
-}[data-pltab].drop{outline:2px dashed var(--y)}</style>
+[data-pltab].drop{outline:2px dashed var(--y)}</style>
 </head>
 <body>
 <div class="wrap">
