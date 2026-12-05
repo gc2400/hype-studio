@@ -624,8 +624,10 @@ async function repOld() {
   box.innerHTML = r.length ? r.slice(0, 15).map(x => `<details style="margin-top:6px"><summary style="cursor:pointer"><b>${esc(x.when)}</b> · ${esc((x.lines[0] || '').replace(/^Show: /, ''))}</summary><div style="padding:4px 0 4px 14px">${x.lines.map(esc).join('<br>')}</div></details>`).join('') : '<span class="muted">No earlier show reports yet.</span>';
   box.hidden = false; $('#repCard').hidden = false;
 }
-$('#repOld').onclick = repOld; $('#repOpen').onclick = () => { $('#repList').hidden = true; if ($('#repBody').innerHTML === '') $('#repWhen').textContent = ''; repOld(); };
-$('#repClose').onclick = () => { $('#repCard').hidden = true; try { localStorage.removeItem('hype_report'); } catch (e) {} };
+$('#repOld').onclick = repOld; $('#repOpen').onclick = () => {      // 5 Dec: a second click hides the reports again
+  if (!$('#repCard').hidden) { $('#repCard').hidden = true; $('#repList').hidden = true; $('#repOpen').textContent = 'Show reports'; return; }
+  $('#repList').hidden = true; if ($('#repBody').innerHTML === '') $('#repWhen').textContent = ''; repOld(); $('#repOpen').textContent = 'Hide reports'; };
+$('#repClose').onclick = () => { $('#repCard').hidden = true; $('#repOpen').textContent = 'Show reports'; try { localStorage.removeItem('hype_report'); } catch (e) {} };
 $('#repCopy').onclick = () => { navigator.clipboard && navigator.clipboard.writeText('Show report ' + $('#repWhen').textContent + '\n' + $('#repBody').innerText).then(() => toast('Report copied')); };
 try { const r = JSON.parse(localStorage.getItem('hype_report') || 'null'); if (r) { $('#repBody').innerHTML = r.h; $('#repWhen').textContent = r.w; $('#repCard').hidden = false; } } catch (e) {}
 setInterval(repTick, 2000);

@@ -457,7 +457,8 @@ html[data-station] .card.hi{border-color:var(--line2)}
   function paint() {
     if (!S) return;
     q('#' + A).classList.toggle('on', !!S.auto); q('#' + M).classList.toggle('on', !S.auto);
-    q('#stRadio').className = 'chip ' + (S.stopped ? (S.auto ? 'bad' : 'idle') : 'ok');   // 4 Dec: a STOP you pressed (MANUAL) = amber, not red q('#stTv').className = 'chip ' + (S.scene ? 'ok' : 'bad');
+    q('#stRadio').className = 'chip ' + (S.stopped ? (S.auto ? 'bad' : 'idle') : 'ok');   // 4 Dec: a STOP you pressed (MANUAL) = amber, not red
+    q('#stTv').className = 'chip ' + (S.scene ? 'ok' : 'bad');      // (5 Dec: was swallowed by the comment above – the TV dot stayed grey on the other pages)
     q('#stClock').textContent = '◷ ' + (S.clock || 'no hour plan');
     const m = S.dj && S.dj.on ? 'dj' : MODE;
     h.querySelectorAll('.modes [data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === m));

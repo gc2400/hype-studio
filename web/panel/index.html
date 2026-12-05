@@ -293,7 +293,7 @@ function render() {
   $('#bAuto').classList.toggle('on', S.auto); $('#bManual').classList.toggle('on', !S.auto);
   $('#bLoop').classList.toggle('on', !!S.loop);
   $('#bSae').classList.toggle('redon', S.stop_at_end); $('#bStop').classList.toggle('redon', S.stopped);
-  $('#stRadio').className = 'chip ' + (S.stopped ? 'bad' : 'ok'); $('#stTv').className = 'chip ' + (S.scene ? 'ok' : 'bad');
+  $('#stRadio').className = 'chip ' + (S.stopped ? (S.auto ? 'bad' : 'idle') : 'ok');      // (a STOP you pressed in MANUAL = amber, like the other pages) $('#stTv').className = 'chip ' + (S.scene ? 'ok' : 'bad');
   $('#stClock').textContent = '◷ ' + (S.clock || 'no hour plan');
   { const t_ = String(S.clock || 'no hour plan').toUpperCase(); if ($('#npOnair').dataset.t !== t_) { $('#npOnair').dataset.t = t_; $('#npOnair').innerHTML = '<svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" style="vertical-align:-1px;margin-right:4px"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>' + esc(t_); } $('#npOnair').title = 'Hour plan' + (S.show ? ' · show: ' + S.show : ''); }
   $('#npTitle').textContent = n.title || '–'; $('#npArtist').textContent = n.artist || '';
