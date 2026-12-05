@@ -90,6 +90,14 @@ def row_item(r, src="clock"):
 class Liq:
     def __init__(self, port=None): self.port = port or LIQ_PORT   # this engine's own radio engine (Hype Radio 1234; a theme station on Hype Radio's engine: its own port)
     def cmd(self, line):
+        # 5 Dec – song-start investigation: with /var/lib/hype/liqcmd_on present, every command to the radio (not the level /
+        # var.get polls) goes to /var/lib/hype/liqcmd.log with its time, so the exact sequence around a song start can be
+        # replayed in the lab. Off by itself after 3 h (the flag file's age).
+        try:
+            st_ = os.stat("/var/lib/hype/liqcmd_on")
+            if time.time() - st_.st_mtime < 3 * 3600 and not line.startswith(("radio.level", "var.get", "q.queue")):
+                with open("/var/lib/hype/liqcmd.log", "a") as f_: f_.write("%.3f %d %s\n" % (time.time(), self.port, line))
+        except OSError: pass
         with socket.create_connection(("127.0.0.1", self.port), timeout=5) as s:
             s.sendall((line + "\nquit\n").encode()); data = b""
             while True:
