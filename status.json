@@ -1,17 +1,17 @@
 {
- "time": "2026-12-05T22:51:11",
+ "time": "2026-12-05T22:52:14",
  "result": "ok",
- "commit": "ddfc4bd154358c38fca55f55b6985ae086604a22",
- "subject": "Panel: list heights only change on a real change (no small up-and-down), adjust at once and smoothly when the mixer / filters above them open or close; the playlist's scrollbar only shows while you scroll",
+ "commit": "cd99ab5c8a61c525bbdb0f65ff7297beddc4ed76",
+ "subject": "Panel: pads and media 3 rows per page again",
  "log": [
-  "22:51:10 update 0a6c2164 \u2192 ddfc4bd1 \u00b7 1 file(s): web/panel/index.html",
-  "22:51:11 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "22:52:14 update ddfc4bd1 \u2192 cd99ab5c \u00b7 1 file(s): web/panel/index.html",
+  "22:52:14 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
   "song": "MBA | Festival Macumba \u2013 Vunzige Deuntjes Stage | Amsterdam",
   "listeners": 6,
   "obs": true,
-  "seg_age": 0.1,
+  "seg_age": 1.5,
   "problems": [],
   "ok": true
  },
