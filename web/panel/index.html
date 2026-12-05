@@ -9,7 +9,11 @@
 <link rel="stylesheet" href="/panel/onair.css?v=1795262300">
 <style>/* a theme station on Hype Radio's engine: the same On Air page, without what only Hype Radio has (TV, studio, guests, AUX decks) */
 html.ch-eng:not(.ch-tv) #cScenes,html.ch-eng:not(.ch-tv) #cTvm,html.ch-eng #liveCard,html.ch-eng #cXfade,html.ch-eng #cGuests,html.ch-eng #deckA,html.ch-eng #deckB,html.ch-eng [data-pltab="1"],html.ch-eng [data-pltab="2"]{display:none!important}
-#aux{padding-bottom:36px;min-height:60px}[data-pltab].drop{outline:2px dashed var(--y)}</style>
+#aux{padding-bottom:36px;min-height:60px}
+/* 5 Dec: pads and media tiles keep one size – a long name no longer makes the tile (and the page) taller */
+#pads .pad,#tvPads .pad{height:60px;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:2px}
+#pads .pad .pl,#tvPads .pad .pl{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word;line-height:1.15}
+#pads .pad small,#tvPads .pad small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}[data-pltab].drop{outline:2px dashed var(--y)}</style>
 </head>
 <body>
 <div class="wrap">
@@ -123,8 +127,9 @@ html.ch-eng:not(.ch-tv) #cScenes,html.ch-eng:not(.ch-tv) #cTvm,html.ch-eng #live
       </div>
       <div id="volHold" hidden><label class="gvol" style="gap:10px"><span class="lab" style="color:var(--mut)">VOL</span><input type="range" min="0" max="1.6" step="0.01" id="padVol" aria-label="Pads volume"><span class="mono" id="padVolV" style="width:62px">0 dB</span></label><label class="gvol" style="gap:10px"><span class="lab" style="color:var(--mut)">VOL</span><input type="range" min="0" max="1.6" step="0.01" id="mediaVol" aria-label="TV Media volume"><span class="mono" id="mediaVolV" style="width:62px">0 dB</span></label></div>
       <div class="card" id="cTvm">
-        <div class="row between"><span class="lab">Media</span><span class="row" style="gap:6px"><span class="muted" id="tvSum" style="font-size:11px"></span><button class="btn sm" id="bMLoop" aria-pressed="false" title="Loop: a media video plays again and again until you stop it (click it again / ■)">Loop</button><button class="btn sm ic" id="tvGear" aria-expanded="false" aria-label="Media settings" title="Sound, scene, edit">⚙︎</button><button class="btn sm red ic" id="bMediaStop" aria-label="Stop media" title="Media off – back to the automatic scene"><svg viewBox="0 0 24 24" aria-hidden="true" width="14" height="14"><rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor"/></svg></button></span></div>
+        <div class="row between"><span class="lab">Media</span><span class="row" style="gap:6px"><span class="muted" id="tvSum" style="font-size:11px"></span><button class="btn sm ic" id="tvGear" aria-expanded="false" aria-label="Media settings" title="Sound, scene, edit">⚙︎</button><button class="btn sm red ic" id="bMediaStop" aria-label="Stop media" title="Media off – back to the automatic scene"><svg viewBox="0 0 24 24" aria-hidden="true" width="14" height="14"><rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor"/></svg></button></span></div>
         <div class="subbox" id="tvOpts" hidden>
+          <div class="row" style="gap:6px;flex-wrap:wrap"><span class="muted" style="font-size:12px;width:62px">Repeat</span><button class="btn sm" id="bMLoop" aria-pressed="false" title="Loop: a media video plays again and again until you stop it (■)">Loop</button></div>
           <div class="row" style="gap:6px;flex-wrap:wrap"><span class="muted" style="font-size:12px;width:62px">Sound</span><span class="row" style="gap:6px" id="mSound"><button class="btn sm" data-ms="mute" title="The video plays without sound">MUTE</button><button class="btn sm" data-ms="duck" title="The video's sound plays, the music goes down">DUCK</button><button class="btn sm" data-ms="off" title="The video's sound plays, the music is off (live streams / the browser: the music waits)">MUSIC OFF</button></span></div>
           <div class="row" style="gap:6px;flex-wrap:wrap"><span class="muted" style="font-size:12px;width:62px">Plays on</span><select id="mScene" aria-label="Media scene" title="The scene a media item / stream / the browser goes on air in" style="background:var(--deep);border:1px solid var(--line2);border-radius:8px;color:var(--txt);min-height:32px;padding:0 8px;max-width:190px"></select><span style="flex:1"></span><button class="btn sm" id="tvEdit" title="Add live links, delete media, pin / hide listener items">Edit media</button></div>
         </div>
@@ -985,6 +990,10 @@ function showPVid() { $('#bPVid').textContent = 'Video'; $('#bPVid').classList.t
 $('#bPVid').onclick = () => { PVID = !PVID; try { localStorage.setItem('hypePVid', PVID ? '1' : '0'); } catch (e) {} showPVid(); }; showPVid();
 let PLOOP = false; try { PLOOP = localStorage.getItem('hypePLoop') === '1'; } catch (e) {}
 // 5 Dec: media has its own Loop (on the Media card) – was the Pads' Loop, hidden behind the Pads gear
+// 5 Dec: a tile's name in its own span (2 lines max, see the style) + the full name as tooltip
+function padWrap(box) { box.querySelectorAll('.pad').forEach(b => { if (b.querySelector(':scope > .pl')) return; const t = []; for (const n of [...b.childNodes]) { if (n.nodeType === 3 || (n.nodeType === 1 && n.tagName === 'B')) t.push(n); else break; }
+  const txt = t.map(n => n.textContent).join('').trim(); if (!txt) return; const sp = document.createElement('span'); sp.className = 'pl'; t.forEach(n => sp.appendChild(n)); b.insertBefore(sp, b.firstChild); if (!b.title || b.title.startsWith('Click')) b.title = txt + (b.title ? ' – ' + b.title : ''); }); }
+['#pads', '#tvPads'].forEach(sel => { const box = $(sel); if (box) { new MutationObserver(() => padWrap(box)).observe(box, {childList: true}); padWrap(box); } });
 let MLOOP = false; try { MLOOP = localStorage.getItem('hypeMLoop') === '1'; } catch (e) {}
 function showMLoop() { $('#bMLoop').classList.toggle('on', MLOOP); $('#bMLoop').setAttribute('aria-pressed', MLOOP); }
 $('#bMLoop').onclick = () => { MLOOP = !MLOOP; try { localStorage.setItem('hypeMLoop', MLOOP ? '1' : '0'); } catch (e) {} showMLoop(); toast(MLOOP ? 'Media loop on: the next media video you start plays again and again' : 'Media loop off'); }; showMLoop();
@@ -1329,7 +1338,7 @@ $('#padGear').onclick = () => gearToggle('#padGear', '#padOpts');
 $('#tvGear').onclick = () => gearToggle('#tvGear', '#tvOpts');
 $('#bMediaStop').onclick = () => cmd('media_stop', {}).then(() => toast('Media off – back to the automatic scene'));
 setInterval(() => { if (document.hidden) return; $('#padSum').textContent = [DUCK && 'Duck', PVID && 'Video', PLOOP && 'Loop'].filter(Boolean).join(' · ');
-  $('#tvSum').textContent = {mute: 'Mute', duck: 'Duck', off: 'Music off'}[MSOUND] || ''; $('#bMediaStop').disabled = !(S && S.media); }, 1000);
+  $('#tvSum').textContent = [{mute: 'Mute', duck: 'Duck', off: 'Music off'}[MSOUND], MLOOP && 'Loop'].filter(Boolean).join(' · '); $('#bMediaStop').disabled = !(S && S.media); }, 1000);
 function applyMode(m) {
   MODE = m; try { localStorage.setItem('hypeMode', m); } catch (e) {}
   document.body.className = m; $('#deckA').appendChild(deckEl('1')); $('#deckB').appendChild(deckEl('2'));
