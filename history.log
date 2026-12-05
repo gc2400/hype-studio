@@ -698,3 +698,4 @@
 2026-12-05T23:01:33 ok debb0e8e Panel scenes: camera tab k = the full-screen CAM 1 … CAM k + the scenes with k cameras (not all 1-camera scenes)
 2026-12-05T23:24:06 ok ceedf3f2 Broadcast: a guest with a weak line (5%+ lost) gets a red frame + a clear warning on their card and a chip in the STATUS row (was only small text)
 2026-12-05T23:25:11 ok af3d9d19 Settings → Live: Safety recordings (last 24 h) – listen and download what the studio sent, also when you were not LIVE
+2026-12-05T23:39:17 ok 2eca57d2 Engine: /safety_recs + /safety_rec – the studio's safety recordings for Settings → Live (list, listen, download)

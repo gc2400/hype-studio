@@ -1,17 +1,19 @@
 {
- "time": "2026-12-05T23:25:11",
+ "time": "2026-12-05T23:39:17",
  "result": "ok",
- "commit": "af3d9d19e396073ede494b2841a77a221422dad0",
- "subject": "Settings \u2192 Live: Safety recordings (last 24 h) \u2013 listen and download what the studio sent, also when you were not LIVE",
+ "commit": "2eca57d27f017a787e860a64ef2a1654a0e072f6",
+ "subject": "Engine: /safety_recs + /safety_rec \u2013 the studio's safety recordings for Settings \u2192 Live (list, listen, download)",
  "log": [
-  "23:25:10 update ceedf3f2 \u2192 af3d9d19 \u00b7 1 file(s): web/panel/settings.html",
-  "23:25:11 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "23:38:32 update af3d9d19 \u2192 2eca57d2 \u00b7 2 file(s): engine/engine.py, web/panel/index.html",
+  "23:38:32 restart hype-engine@*",
+  "23:38:32 restart hype-engine",
+  "23:39:17 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
  ],
  "guard": {
-  "song": "Feid x El Americano 4KT x Pirlo \u2013 PARADIXE",
-  "listeners": 6,
+  "song": "Diquenza x Yssi SB x Ashafar x Bryan MG \u2013 Ca Va Aller",
+  "listeners": 5,
   "obs": true,
-  "seg_age": 0.6,
+  "seg_age": 0.5,
   "problems": [],
   "ok": true
  },
