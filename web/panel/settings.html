@@ -250,6 +250,10 @@ table{border-collapse:collapse;width:100%}
       <label class="opt" data-find="record live show recording"><input type="checkbox" id="auto_record"><div><b>Record every live show</b><span>GO LIVE starts a recording (what: see Record below) in Library → Recordings, END LIVE stops it. The REC button in the panel records any time.</span></div></label>
       <div class="row" data-find="record recording audio video mp3 mp4" style="gap:10px"><span style="font-weight:700">Record</span><div class="seg" id="recWhat" role="group" aria-label="What is recorded"><button type="button" data-rw="both">Video + audio</button><button type="button" data-rw="video">Video</button><button type="button" data-rw="audio">Audio</button></div><span class="muted" style="font-size:12px" id="recWhatT"></span></div>
       <div class="sl" data-find="lip sync camera delay"><label>Lip sync (TV)<small>right = sound later, left = picture later</small></label><input type="range" id="cam_delay" min="-500" max="800" step="20"><span class="v" id="cam_delay_v"></span></div>
+      <span class="lab" style="margin-top:6px" data-find="safety recording studio interview forgot go live">Safety recordings · last 24 h</span>
+      <p class="muted" style="margin:0;font-size:12px">Everything your studio sends is recorded, also when you are not LIVE (forgot GO LIVE? your interview is here). Deleted automatically after 24 hours – download what you want to keep.</p>
+      <div id="safeList" style="display:flex;flex-direction:column;gap:4px;font-size:13px"><span class="muted">Loading…</span></div>
+      <div class="row" style="gap:6px"><button class="btn sm" id="safeMore" type="button" hidden>Show all</button><button class="btn sm" id="safeRefresh" type="button">↻ Refresh</button></div>
       <span class="lab" style="margin-top:6px">Restream to</span>
       <div id="dests" style="display:flex;flex-direction:column;gap:8px"></div>
       <div class="row" style="gap:6px;flex-wrap:wrap"><span class="muted" style="font-size:12px">Add:</span><button class="btn sm" data-dadd="youtube">+ YouTube</button><button class="btn sm" data-dadd="facebook">+ Facebook</button><button class="btn sm" data-dadd="twitch">+ Twitch</button><button class="btn sm" data-dadd="other">+ Other</button><span style="flex:1"></span><button class="btn sm yellow" id="destSave">Save restream</button></div>
@@ -584,6 +588,22 @@ $('#newKey').onclick = () => { const b = $('#newKey');
   delete b.dataset.sure; b.textContent = 'New studio key'; b.classList.remove('yellow');
   post('live/new_key', {}).then(d => { if (d.error) return toast(d.error); LV = d; toast('New studio key made'); }); };
 get('live').then(d => { LV = d; lvRender(); testPoll(); });
+
+// 5 Dec: the studio's safety recordings (kept 24 h on the server) – listen / download
+let SAFE_ALL = false;
+function safeLoad() {
+  get('safety_recs').then(d => { const L = (d && d.files) || [], box = document.getElementById('safeList');
+    const f2 = t => { const x = new Date(t * 1000); return x.toLocaleDateString([], {weekday: 'short'}) + ' ' + x.toTimeString().slice(0, 5); };
+    const len = v => v >= 3600 ? Math.floor(v / 3600) + 'h ' + String(Math.floor(v % 3600 / 60)).padStart(2, '0') + 'm' : Math.floor(v / 60) + ':' + String(Math.round(v % 60)).padStart(2, '0');
+    const show = SAFE_ALL ? L : L.filter(x => x.dur >= 30 || x.growing).slice(0, 30);      // (short bits from a reconnect only under "Show all")
+    document.getElementById('safeMore').hidden = SAFE_ALL || show.length === L.length;
+    document.getElementById('safeMore').textContent = 'Show all (' + L.length + ')';
+    box.innerHTML = show.length ? show.map(x => `<div class="row" style="gap:10px;align-items:center;padding:6px 8px;border-radius:9px;background:var(--deep)"><b style="width:92px">${f2(x.start)}</b><span class="muted" style="width:70px">${x.dur ? len(x.dur) : '…'}</span><span class="muted" style="flex:1">${(x.size / 1048576).toFixed(1)} MB${x.growing ? ' · <b style="color:var(--r)">● recording now</b>' : ''}</span><audio controls preload="none" src="../api/safety_rec?f=${encodeURIComponent(x.f)}" style="height:30px;max-width:260px"></audio><a class="btn sm" href="../api/safety_rec?f=${encodeURIComponent(x.f)}" download>Download</a></div>`).join('')
+      : '<span class="muted">Nothing recorded in the last 24 hours (it starts as soon as the studio connects).</span>';
+  }).catch(() => { document.getElementById('safeList').innerHTML = '<span class="muted">Could not load the list.</span>'; });
+}
+document.getElementById('safeRefresh').onclick = safeLoad; document.getElementById('safeMore').onclick = () => { SAFE_ALL = true; safeLoad(); };
+safeLoad();
 </script>
 </body>
 </html>
