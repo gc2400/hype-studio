@@ -118,13 +118,15 @@ HANDOVER = {"on": False}     # hype-channels is being updated: leave the radio e
 def with_tap(cid, t):
     """5 Dec – song-start investigation: with /var/lib/hype/tap-<id> present, this station's radio gets a listening point
     right after the mix of the old and the new song (before all sound processing): an output to a WAV file that is OFF until
-    switched on over telnet ("tapmix.start" / "tapmix.stop"). Without the flag file: nothing changes."""
+    switched on over telnet ("tapmix_on" / "tapmix_off"). Without the flag file: nothing changes."""
     if not os.path.exists("/var/lib/hype/tap-%s" % cid): return t
     a = 's = metadata.deduplicate(cross(duration=3., override_duration="liq_cross_duration", mix, s))'
     i = t.find(a)
     if i < 0: return t
     j = t.index("\n", i) + 1
-    tap = ('output.file(id="tapmix", start=false, fallible=true, %%wav(stereo=true), "/root/tap/%s_mix.wav", s)   # (5 Dec: listening point)\n' % cid)
+    tap = ('tapo = output.file(id="tapmix", start=false, fallible=true, %%wav(stereo=true), "/root/tap/%s_mix.wav", s)   # (5 Dec: listening point)\n'
+           'server.register("tapmix_on", fun (_) -> begin tapo.start() "ok" end)\n'
+           'server.register("tapmix_off", fun (_) -> begin tapo.stop() "ok" end)\n' % cid)
     return t[:j] + tap + t[j:]
 class Channel:
     def __init__(self, cfg):
