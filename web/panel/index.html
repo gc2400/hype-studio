@@ -1352,7 +1352,7 @@ $('#tvGear').onclick = () => gearToggle('#tvGear', '#tvOpts');
 // 5 Dec: the playlist (MAIN / AUX / FIXED) and the library list end at the bottom of the screen and scroll inside, so the
 // page itself fits the screen height (on a wide screen, On Air / Live layout)
 function fitLists() {
-  const on = innerWidth >= 1100 && (MODE === 'onair' || MODE === 'live'); document.body.classList.toggle('fitl', on);
+  const on = innerWidth >= 1100 && (MODE === 'onair' || MODE === 'live' || MODE === 'dj'); document.body.classList.toggle('fitl', on);      // (DJ too: its library – 5 Dec)
   ['#log', '#aux', '#fixedList', '#res'].forEach(sel => { const el = $(sel); if (!el) return;
     if (!on || !el.offsetParent) { el.style.maxHeight = ''; return; }
     const top = el.getBoundingClientRect().top + scrollY, card = el.closest('.card'), pad = card ? (card.getBoundingClientRect().bottom - el.getBoundingClientRect().bottom) : 0;
