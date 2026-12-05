@@ -1,17 +1,17 @@
 {
- "time": "2026-12-05T22:44:57",
+ "time": "2026-12-05T22:48:04",
  "result": "ok",
- "commit": "53748afa826d684e3fcda044b7476ecdcc49c8f4",
- "subject": "Panel: the playlist (MAIN / AUX / FIXED) and the library list end at the bottom of the screen and scroll inside \u2013 the page fits the screen height (wide screen, On Air / Live)",
+ "commit": "0a6c2164db1f4d7bd9bb8bc386b6dd1b94b76d2e",
+ "subject": "Header: the compact size on every window width (was only up to 1320 px) \u2013 the same size on every page, side by side too",
  "log": [
-  "22:44:57 update d536941a \u2192 53748afa \u00b7 1 file(s): web/panel/index.html",
-  "22:44:57 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "22:48:04 update 53748afa \u2192 0a6c2164 \u00b7 1 file(s): web/panel/header.js",
+  "22:48:04 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
   "song": "MBA | Festival Macumba \u2013 Vunzige Deuntjes Stage | Amsterdam",
   "listeners": 6,
   "obs": true,
-  "seg_age": 0.6,
+  "seg_age": 1.9,
   "problems": [],
   "ok": true
  },

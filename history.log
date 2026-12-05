@@ -691,3 +691,4 @@
 2026-12-05T22:41:48 ok 9c7caae2 Broadcast: the 3 steps (connect studio, live on, go live) as coloured sections – red = still to do, green = done; GO LIVE is step 3
 2026-12-05T22:42:52 ok d536941a Panel: back to one page scrollbar – the columns no longer scroll on their own (Gianno: keep only the page's scrollbar)
 2026-12-05T22:44:57 ok 53748afa Panel: the playlist (MAIN / AUX / FIXED) and the library list end at the bottom of the screen and scroll inside – the page fits the screen height (wide screen, On Air / Live)
+2026-12-05T22:48:04 ok 0a6c2164 Header: the compact size on every window width (was only up to 1320 px) – the same size on every page, side by side too
