@@ -22,7 +22,8 @@ html.ch-eng:not(.ch-tv) .pmtab{display:none}html.ch-eng:not(.ch-tv).pm-media #cP
 @media (min-width:1280px) and (min-height:640px){
   body.onair .wrap,body.live .wrap{height:100vh;box-sizing:border-box;overflow:hidden}
   body.onair .cols,body.live .cols{flex:1;min-height:0;flex-wrap:nowrap;align-items:stretch}
-  body.onair .col,body.live .col{overflow-y:auto;overflow-x:hidden;min-height:0;scrollbar-width:thin;padding-right:2px}
+  body.onair .col,body.live .col{overflow-y:auto;overflow-x:hidden;min-height:0;padding-right:2px;scrollbar-width:thin;scrollbar-color:transparent transparent;scrollbar-gutter:stable}
+  body.onair .col:hover,body.live .col:hover{scrollbar-color:#23496B transparent}      /* 5 Dec: no white scrollbar – a thin dark one, only while the mouse is over that column */
   body.onair #cPlayer,body.live #cPlayer{position:sticky;top:0;z-index:5}
   body.onair #cLib .res,body.live #cLib .res{max-height:calc(100vh - 330px)}
 }[data-pltab].drop{outline:2px dashed var(--y)}</style>
