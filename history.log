@@ -682,3 +682,4 @@
 2026-12-05T21:12:51 ok f0988990 Panel: Media box above the Pads (all layouts); Media has its own Loop button on its card; AUX shows the last 2 songs that played from it (dim, ✓, drag back in) – the PLAYED tab is removed
 2026-12-05T21:13:57 ok 6eb599d9 Panel header: 'You are NOT LIVE' – studio and a guest connected for 45 s without GO LIVE: a red bar (GO LIVE now / I'm testing) on every panel page, GO LIVE blinks, the tab title says so
 2026-12-05T21:24:58 ok f66bba51 Engine: ▶ play now on an AUX song / DJ deck play after STOP starts it (was: stayed stopped, STOP had to be pressed again); the last 2 songs played from each AUX are in the state (aux_played) for the AUX list
+2026-12-05T22:29:31 ok 71be6b2e Panel: pads and media tiles keep one size (long names cut after 2 lines, full name on hover); media Loop moved into the Media settings (shown as 'Loop' next to the gear when on)

@@ -1,19 +1,17 @@
 {
- "time": "2026-12-05T21:24:58",
+ "time": "2026-12-05T22:29:31",
  "result": "ok",
- "commit": "f66bba5190eac8a587af16c949df1bc2281e805a",
- "subject": "Engine: \u25b6 play now on an AUX song / DJ deck play after STOP starts it (was: stayed stopped, STOP had to be pressed again); the last 2 songs played from each AUX are in the state (aux_played) for the AUX list",
+ "commit": "71be6b2ee78fb851ecf0171b3638d901b4d2938c",
+ "subject": "Panel: pads and media tiles keep one size (long names cut after 2 lines, full name on hover); media Loop moved into the Media settings (shown as 'Loop' next to the gear when on)",
  "log": [
-  "21:24:13 update 6eb599d9 \u2192 f66bba51 \u00b7 1 file(s): engine/engine.py",
-  "21:24:13 restart hype-engine@*",
-  "21:24:13 restart hype-engine",
-  "21:24:58 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "22:29:31 update f66bba51 \u2192 71be6b2e \u00b7 1 file(s): web/panel/index.html",
+  "22:29:31 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
-  "song": " \u2013 LIFE IS GOOD MIX #09 HOSTED BY DJ KROKZZ |AFRO | AMAPIANO | BOUYON | DANCEHALL | DEMBOW & MORE",
-  "listeners": 5,
+  "song": "MBA | Festival Macumba \u2013 Vunzige Deuntjes Stage | Amsterdam",
+  "listeners": 6,
   "obs": true,
-  "seg_age": 0.4,
+  "seg_age": 1.1,
   "problems": [],
   "ok": true
  },
