@@ -1,19 +1,19 @@
 {
- "time": "2026-12-05T13:31:31",
+ "time": "2026-12-05T13:37:27",
  "result": "ok",
- "commit": "83f0dc8a0fe46e2d3bdf528f14dd28a612d9daef",
- "subject": "Paired video: its own sound on only once OBS really plays the clip (opening it unmuted made OBS raise its audio buffer to 960 ms, 5 Dec 05:08)",
+ "commit": "ba09365ae8719777a439d2741cbd35100770f4c0",
+ "subject": "Engine start: ask the radio what is really on air \u2013 a song whose start the engine missed (restart at that moment) is taken over, not queued again",
  "log": [
-  "13:30:46 update 69c7f38b \u2192 83f0dc8a \u00b7 1 file(s): engine/engine.py",
-  "13:30:46 restart hype-engine@*",
-  "13:30:46 restart hype-engine",
-  "13:31:31 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "13:36:41 update 83f0dc8a \u2192 ba09365a \u00b7 1 file(s): engine/engine.py",
+  "13:36:41 restart hype-engine@*",
+  "13:36:42 restart hype-engine",
+  "13:37:27 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
  ],
  "guard": {
-  "song": "HYPE RADIO \u2013 Sweeper Visual Radio",
-  "listeners": 4,
+  "song": "Jonna Fraser x Frenna \u2013 Go Bad Girl",
+  "listeners": 5,
   "obs": true,
-  "seg_age": 0.3,
+  "seg_age": 1.2,
   "problems": [],
   "ok": true
  },
