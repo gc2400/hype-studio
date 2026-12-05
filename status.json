@@ -1,19 +1,18 @@
 {
- "time": "2026-12-05T13:37:27",
+ "time": "2026-12-05T13:44:22",
  "result": "ok",
- "commit": "ba09365ae8719777a439d2741cbd35100770f4c0",
- "subject": "Engine start: ask the radio what is really on air \u2013 a song whose start the engine missed (restart at that moment) is taken over, not queued again",
+ "commit": "6b5c1b260864ce5c7e90a03b93457f500e13f9bd",
+ "subject": "Stations: optional listening point right after the mix (flag /var/lib/hype/tap-<id>, telnet tapmix.start/stop) \u2013 song-start investigation",
  "log": [
-  "13:36:41 update 83f0dc8a \u2192 ba09365a \u00b7 1 file(s): engine/engine.py",
-  "13:36:41 restart hype-engine@*",
-  "13:36:42 restart hype-engine",
-  "13:37:27 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "13:43:37 update ba09365a \u2192 6b5c1b26 \u00b7 1 file(s): engine/chan.py",
+  "13:43:37 restart hype-channels",
+  "13:44:22 installed OK \u00b7 restarted: hype-channels"
  ],
  "guard": {
-  "song": "Jonna Fraser x Frenna \u2013 Go Bad Girl",
+  "song": " \u2013 Hype SWP Lunchtime",
   "listeners": 5,
   "obs": true,
-  "seg_age": 1.2,
+  "seg_age": 1.4,
   "problems": [],
   "ok": true
  },

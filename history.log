@@ -673,3 +673,4 @@
 2026-12-05T13:16:24 ok 69c7f38b hype-pulse: no Nice line (PulseAudio already raises itself to -11)
 2026-12-05T13:31:31 ok 83f0dc8a Paired video: its own sound on only once OBS really plays the clip (opening it unmuted made OBS raise its audio buffer to 960 ms, 5 Dec 05:08)
 2026-12-05T13:37:27 ok ba09365a Engine start: ask the radio what is really on air – a song whose start the engine missed (restart at that moment) is taken over, not queued again
+2026-12-05T13:44:22 ok 6b5c1b26 Stations: optional listening point right after the mix (flag /var/lib/hype/tap-<id>, telnet tapmix.start/stop) – song-start investigation
