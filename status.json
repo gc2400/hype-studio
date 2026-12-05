@@ -1,19 +1,19 @@
 {
- "time": "2026-12-05T01:21:11",
+ "time": "2026-12-05T13:16:24",
  "result": "ok",
- "commit": "1a13fffcae3a037a3fe68aab0ca87a71f2379684",
- "subject": "Radio command log for the song-start investigation (only while /var/lib/hype/liqcmd_on exists, max 3 h)",
+ "commit": "69c7f38bc48fd12ea699b3af29c5581c6a4f8c6c",
+ "subject": "hype-pulse: no Nice line (PulseAudio already raises itself to -11)",
  "log": [
-  "01:20:26 update 1a45ac83 \u2192 1a13fffc \u00b7 1 file(s): engine/engine.py",
-  "01:20:26 restart hype-engine@*",
-  "01:20:26 restart hype-engine",
-  "01:21:11 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "13:15:39 update 1a13fffc \u2192 69c7f38b \u00b7 1 file(s): engine/engine.py",
+  "13:15:39 restart hype-engine@*",
+  "13:15:39 restart hype-engine",
+  "13:16:24 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
  ],
  "guard": {
-  "song": "Jorja Smith x Devlin \u2013 This City",
-  "listeners": 5,
+  "song": "CARIBANG \u2013 Essovilla Live DJ Set @ Caribang Worldwide Aruba December 2025",
+  "listeners": 4,
   "obs": true,
-  "seg_age": 0.4,
+  "seg_age": 1.1,
   "problems": [],
   "ok": true
  },
