@@ -75,6 +75,7 @@ def mix(a, b) =
   fin = if cut_next() then 0.05 else max(0.02, mix_in()) end
   # how long the old item fades: songs = the whole overlap; jingles = Settings (0 = plays out at full volume to its END)
   f = if cut_next() then 0.25 else float_of_string(default=d, a.metadata["hype_fade"]) end
+  cut_next0 = cut_next()
   cut_next := false
   cv = a.metadata["hype_curve"] == "1"
   t0 = ref(-1.)
@@ -106,7 +107,15 @@ def mix(a, b) =
     k = (t - t1()) - (d - 1.2)
     if dk >= 1. or k >= 1.2 then 1. elsif k <= 0. then dk else dk + (1. - dk) * k / 1.2 end
   end
-  add(normalize=false, [amplify(override=null(), gb, fade.in(duration=fin, b.source)), amplify(override=null(), g, sa)])
+  # 5 Dec: own fade-in for the new song. Liquidsoap's fade.in holds the volume at 0 until its first frame has passed,
+  # which cut 60-90 ms off the start of ~1 in 4 songs. mix_in 0 (Settings) = full volume at once, no fade.
+  tf = ref(-1.)
+  def gi() =
+    t = time()
+    if tf() < 0. then tf := t end
+    if mix_in() <= 0. or cut_next0 then 1. else min(1., (t - tf() + 0.04) / fin) end
+  end
+  add(normalize=false, [amplify(override=null(), fun () -> gb() * gi(), b.source), amplify(override=null(), g, sa)])
 end
 s = metadata.deduplicate(cross(duration=3., override_duration="liq_cross_duration", mix, s))   # cross() so OUR mix is used
 agc_g = interactive.float("agc_g", min=0.3, max=3., description="AGC gain on the music (set by the engine 5x/s)", 1.)

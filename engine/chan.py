@@ -115,36 +115,6 @@ def pids_of(pattern):
 HANDOVER = {"on": False}     # hype-channels is being updated: leave the radio engines running, save the plan
 
 
-FADE_OLD = "amplify(override=null(), gb, fade.in(duration=fin, b.source))"
-FADE_NEW = "amplify(override=null(), fun () -> gb() * gi(), b.source)"
-GI = ("  # 5 Dec: own fade-in for the new song. Liquidsoap's fade.in holds the volume at 0 until its first frame has passed,\n"
-      "  # which cut 60-90 ms off the start of ~1 in 4 songs. mix_in 0 (Settings) = full volume at once, no fade.\n"
-      "  tf = ref(-1.)\n"
-      "  def gi() =\n"
-      "    t = time()\n"
-      "    if tf() < 0. then tf := t end\n"
-      "    if mix_in() <= 0. or cut_next0 then 1. else min(1., (t - tf() + 0.04) / fin) end\n"
-      "  end\n")
-def with_fix(cid, t):
-    """Test of the song-start fix on one station (flag /var/lib/hype/fix-<id>)."""
-    if not os.path.exists("/var/lib/hype/fix-%s" % cid) or FADE_OLD not in t: return t
-    t = t.replace("  cut_next := false\n", "  cut_next0 = cut_next()\n  cut_next := false\n", 1)
-    t = t.replace("  " + "add(normalize=false, [" + FADE_OLD, GI + "  add(normalize=false, [" + FADE_NEW, 1)
-    return t
-def with_tap(cid, t):
-    """5 Dec – song-start investigation: with /var/lib/hype/tap-<id> present, this station's radio gets a listening point
-    right after the mix of the old and the new song (before all sound processing): an output to a WAV file that is OFF until
-    switched on over telnet ("tapmix_on" / "tapmix_off"). Without the flag file: nothing changes."""
-    t = with_fix(cid, t)
-    if not os.path.exists("/var/lib/hype/tap-%s" % cid): return t
-    a = 's = metadata.deduplicate(cross(duration=3., override_duration="liq_cross_duration", mix, s))'
-    i = t.find(a)
-    if i < 0: return t
-    j = t.index("\n", i) + 1
-    tap = ('tapo = output.file(id="tapmix", start=false, fallible=true, %%wav(stereo=true), "/root/tap/%s_mix.wav", s)   # (5 Dec: listening point)\n'
-           'server.register("tapmix_on", fun (_) -> begin tapo.start() "ok" end)\n'
-           'server.register("tapmix_off", fun (_) -> begin tapo.stop() "ok" end)\n' % cid)
-    return t[:j] + tap + t[j:]
 class Channel:
     def __init__(self, cfg):
         self.cfg = cfg; self.id = cfg["id"]; self.lock = threading.RLock()
@@ -173,7 +143,7 @@ class Channel:
                 try: os.kill(pid, signal.SIGTERM)
                 except OSError: pass
             log.info("%s: %d extra HLS encoders stopped", self.id, len(hp) - 1); hp = hp[:1]
-        try: same = open(p).read() == with_tap(self.id, self.liq_text())
+        try: same = open(p).read() == self.liq_text()
         except OSError: same = False
         if lp and same:
             self.liq = Adopted(lp[0]); log.info("%s: radio engine kept running (pid %d)", self.id, lp[0])
@@ -205,7 +175,7 @@ class Channel:
 
     def liq_file(self):
         os.makedirs(RUN, exist_ok=True)
-        t = with_tap(self.id, self.liq_text())
+        t = self.liq_text()
         p = os.path.join(RUN, self.id + ".liq")
         with open(p + ".tmp", "w") as f: f.write(t)
         os.replace(p + ".tmp", p); return p
