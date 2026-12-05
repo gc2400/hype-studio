@@ -695,3 +695,4 @@
 2026-12-05T22:51:11 ok ddfc4bd1 Panel: list heights only change on a real change (no small up-and-down), adjust at once and smoothly when the mixer / filters above them open or close; the playlist's scrollbar only shows while you scroll
 2026-12-05T22:52:14 ok cd99ab5c Panel: pads and media 3 rows per page again
 2026-12-05T22:59:27 ok 3145553d Panel scenes: camera tabs build on each other – 1 = scenes with camera 1, 2 = cameras 1-2, 3 = cameras 1-3, 4 = all (was: exactly that many cameras on screen)
+2026-12-05T23:01:33 ok debb0e8e Panel scenes: camera tab k = the full-screen CAM 1 … CAM k + the scenes with k cameras (not all 1-camera scenes)

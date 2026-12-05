@@ -1,17 +1,17 @@
 {
- "time": "2026-12-05T22:59:27",
+ "time": "2026-12-05T23:01:33",
  "result": "ok",
- "commit": "3145553de14f08b63dd4ea9fb0286cdd77cc3b8f",
- "subject": "Panel scenes: camera tabs build on each other \u2013 1 = scenes with camera 1, 2 = cameras 1-2, 3 = cameras 1-3, 4 = all (was: exactly that many cameras on screen)",
+ "commit": "debb0e8e597166bf5a4ca88eb1c7c65ecce25f4d",
+ "subject": "Panel scenes: camera tab k = the full-screen CAM 1 \u2026 CAM k + the scenes with k cameras (not all 1-camera scenes)",
  "log": [
-  "22:59:27 update cd99ab5c \u2192 3145553d \u00b7 1 file(s): web/panel/index.html",
-  "22:59:27 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "23:01:33 update 3145553d \u2192 debb0e8e \u00b7 1 file(s): web/panel/index.html",
+  "23:01:33 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
   "song": "MBA | Festival Macumba \u2013 Vunzige Deuntjes Stage | Amsterdam",
   "listeners": 6,
   "obs": true,
-  "seg_age": 0.2,
+  "seg_age": 0.1,
   "problems": [],
   "ok": true
  },
