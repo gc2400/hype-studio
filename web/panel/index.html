@@ -19,6 +19,8 @@ html:not(.pm-media) #cTvm,html.pm-media #cPads{display:none!important}
 .pmlab{display:none}html.ch-eng:not(.ch-tv) .pmtab{display:none}html.ch-eng:not(.ch-tv) .pmlab{display:inline}html.ch-eng:not(.ch-tv).pm-media #cPads{display:flex!important}
 .pmtab .btn.on{background:var(--c,#05A9C6);border-color:var(--c,#05A9C6);color:#061423}.pmtab .btn.air::after{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:#FF4D5E;margin-left:6px;vertical-align:middle}
 [data-pltab].drop{outline:2px dashed var(--y)}
+.tvox{display:inline-block;margin-top:3px;padding:2px 8px;border-radius:7px;background:#3A2A00;border:1px solid #FFB54D;color:#FFD08A;font:800 12px 'JetBrains Mono',monospace;letter-spacing:.02em}
+.tvox.soon{background:#FF4D5E;border-color:#FF4D5E;color:#fff}
 /* 5 Dec: the playlist / AUX / fixed list and the library list end at the bottom of the screen and scroll inside (fitLists) */
 body.fitl #log,body.fitl #aux,body.fitl #fixedList,body.fitl #res{overflow-y:auto;overflow-x:hidden;transition:max-height .25s ease}
 /* the playlist's scrollbar only shows while you scroll it */
@@ -43,6 +45,7 @@ body.fitl #log.scr,body.fitl #aux.scr,body.fitl #fixedList.scr{scrollbar-color:#
           <div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:none">
             <span class="mono big" id="tRem">-0:00</span>
             <span class="mono" id="tMix" style="font-size:11px;color:var(--b)"></span>
+            <span class="tvox" id="tVox" hidden title="Talk over the intro: the singing starts in … (VOCALS point, set in the song's cue editor)"></span>
           </div>
         </div>
         <div class="wwrap" id="waveWrap"><canvas class="wave" id="wave" width="800" height="96" style="height:46px" aria-label="Waveform of the song on air"></canvas><button class="wlock" id="waveLock" title="Locked – click to unlock, then click in the waveform to jump (locks again by itself)" aria-label="Unlock jumping in the song"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div>
@@ -220,12 +223,13 @@ body.fitl #log.scr,body.fitl #aux.scr,body.fitl #fixedList.scr{scrollbar-color:#
         <canvas class="wave" id="cueWave" width="1600" height="140" style="height:72px;cursor:pointer;margin-top:10px" aria-label="Waveform: click to jump, drag the markers; zoomed in: drag sideways to move"></canvas>
         <div class="cues" role="group" aria-label="Set cue points at the play line">
           <button class="cueset" data-set="s" style="color:var(--g)" title="Set START at the play line (key S)">SET START</button>
+          <button class="cueset" id="voxSet" style="color:#FFB54D" title="Set VOCALS at the play line (key V) – where the singing starts: on air the player counts down to it while you talk over the intro. Click again on the same spot / ✕ to clear">SET VOCALS<small id="voxT" style="display:block;font-size:10px;opacity:.8"></small></button>
           <button class="cueset" data-set="m" style="color:var(--y)" title="Set MIX at the play line (key M) – the next song starts here">SET MIX</button>
           <button class="cueset auto" id="mixAuto" title="MIX back to AUTO: smart mix picks it from the song's loudness (your START and END stay)">AUTO</button>
           <button class="cueset" data-set="e" style="color:#FF8A97" title="Set END at the play line (key E) – nothing after it is heard">SET END</button>
         </div>
         <div class="cdf"><button class="btn sm" id="cueReset" title="Back to the automatic cue points">Automatic cues</button><div id="ovBox" class="ovb"><span class="lab">Intro sweeper</span>
-            <select id="ovSel" class="sel" aria-label="Intro sweeper"></select></div><span class="muted" style="font-size:11px">Space play · ← → 1 s (Shift 0.1 s) · S M E set · + − zoom</span><span style="flex:1"></span><button class="btn yellow" id="cueSave">Save</button></div>
+            <select id="ovSel" class="sel" aria-label="Intro sweeper"></select></div><span class="muted" style="font-size:11px">Space play · ← → 1 s (Shift 0.1 s) · S V M E set · + − zoom</span><span style="flex:1"></span><button class="btn yellow" id="cueSave">Save</button></div>
       </dialog>
     </section>
     <section class="col cB" id="deckB" hidden></section>
@@ -326,6 +330,9 @@ function tick() {
   const end = n.cue_end || n.duration || 0, mix = n.cue_mix || end;
   setT($('#tEl'), fmt(el)); setT($('#tRem'), '-' + fmt(end - el));
   setT($('#tMix'), mix - el > 0 ? 'next in ' + fmt(mix - el) : 'mixing');
+  // 5 Dec: talking over the intro – a countdown to the VOCALS point (set per song in the cue editor); red in the last 3 s
+  const vx = n.cue_intro, vl = vx ? vx - el : -1, tv = $('#tVox');
+  if (vl > 0 && vl < 90) { tv.hidden = false; setT(tv, 'VOCALS IN ' + Math.ceil(vl) + 's'); tv.classList.toggle('soon', vl <= 3); } else if (!tv.hidden) tv.hidden = true;
   drawWave(el / (n.duration || 1), (n.cue_start || 0) / (n.duration || 1), mix / (n.duration || 1), end / (n.duration || 1));
   setT($('#clock'), new Date(Date.now() - skew * 1000).toTimeString().slice(0, 8));
   if (MODE === 'dj') { deckTime('1'); deckTime('2'); xNow(); }
@@ -1162,7 +1169,7 @@ function openCueDlg(it) {
   $('#dTitle').textContent = (it.artist ? it.artist + ' – ' : '') + it.title;
   const [bt, bc] = badge(SEC === 'jingles' ? 'jingle' : it.mode); $('#dBadge').textContent = bt; $('#dBadge').className = 'chip ' + bc;
   $('#tvInfo').textContent = SEC !== 'music' ? '' : it.mode === 'pair' ? 'TV plays the clip "' + (it.clip_path || '').replace(/^clips\//, '') + '" with its own sound (found by name).' : it.mode === 'clip' ? 'TV plays this video – radio and TV the same sound.' : 'No clip with the same name in /clips → TV shows the Hype Screen.';
-  CUE = {s: it.cue_start || 0, m: it.cue_mix || it.duration || 0, e: it.cue_end || it.duration || 0, d: it.duration || 1, auto: !it.mix_set};
+  CUE = {s: it.cue_start || 0, m: it.cue_mix || it.duration || 0, e: it.cue_end || it.duration || 0, d: it.duration || 1, auto: !it.mix_set, i: it.cue_intro || null};
   cuePeaks = []; cw.reset(); fillCue(); drawCue(); smartFetch();
   api('wave?path=' + encodeURIComponent(it.path)).then(p => { if (SEL === it) { cuePeaks = p; cw.setPeaks(p); } });
   const m = M(); m.pause(); m.src = '../media/' + it.path.split('/').map(encodeURIComponent).join('/');
@@ -1177,7 +1184,8 @@ let smT = null;
 function smartFetch() { if (!CUE || !CUE.auto || !SEL) return; const it = SEL; clearTimeout(smT);
   smT = setTimeout(() => api('smartmix?path=' + encodeURIComponent(it.path) + '&s=' + CUE.s + '&e=' + CUE.e).then(r => { if (SEL === it && CUE.auto && r && r.mix != null) { CUE.m = r.mix; fillCue(); drawCue(); } }), 150); }
 const fmtF = t => { t = Math.max(0, t || 0); const m = Math.floor(t / 60), r = t - m * 60; return m + ':' + r.toFixed(2).padStart(5, '0'); };
-function fillCue() { ['s', 'm', 'e'].forEach(k => { const el = $('#v' + k.toUpperCase()); if (el && document.activeElement !== el) el.value = fmtF(CUE[k]); });
+function fillCue() { if ($('#voxT')) $('#voxT').textContent = CUE && CUE.i ? fmtF(CUE.i) + ' ✕' : '';
+  ['s', 'm', 'e'].forEach(k => { const el = $('#v' + k.toUpperCase()); if (el && document.activeElement !== el) el.value = fmtF(CUE[k]); });
   $('#mixAuto').style.opacity = CUE.auto ? 1 : .55; $('#mixAuto').textContent = CUE.auto ? 'AUTO ✓' : 'AUTO'; }
 function parseT(v) { v = String(v).trim().replace(',', '.'); if (!v) return null; let t = 0; for (const x of v.split(':')) { const n = parseFloat(x); if (isNaN(n)) return null; t = t * 60 + n; } return t; }
 function setCueAt(k, t) { cw.focus(k); CUE[k] = Math.round(Math.max(0, Math.min(CUE.d, t)) * 100) / 100;
@@ -1194,9 +1202,15 @@ let cueSaveT = null, cuePend = null;
 function cueSaveSoon() { if (cuePend && cuePend.q !== CUE) cueSaveNow(cuePend.it, cuePend.q); clearTimeout(cueSaveT);
   const p = cuePend = {it: SEL, q: CUE}; cueSaveT = setTimeout(() => { if (cuePend === p) cueSaveNow(p.it, p.q); }, 900); }
 function cueSaveNow(it = SEL, q = CUE) { if (cuePend && cuePend.q === q) { clearTimeout(cueSaveT); cuePend = null; } if (!it || !q) return;
-  return cmd('set_cues', {path: it.path, cue_start: q.s, cue_mix: q.m, cue_end: q.e, mix_auto: !!q.auto}).then(r => { if (r.ok) { Object.assign(it, {cue_start: q.s, cue_mix: q.m, cue_end: q.e, mix_set: q.auto ? 0 : 1}); toast('Saved ✓'); } else toast(r.error || 'Not saved', 1); }); }
+  return cmd('set_cues', {path: it.path, cue_start: q.s, cue_mix: q.m, cue_end: q.e, mix_auto: !!q.auto, cue_intro: q.i || null}).then(r => { if (r.ok) { Object.assign(it, {cue_start: q.s, cue_mix: q.m, cue_end: q.e, mix_set: q.auto ? 0 : 1, cue_intro: q.i || null}); toast('Saved ✓'); } else toast(r.error || 'Not saved', 1); }); }
 $('#mixAuto').onclick = () => { if (!CUE) return; CUE.auto = true; cw.focus('m'); fillCue(); drawCue(); smartFetch(); cueSaveSoon(); };
 $$('#cueDlg [data-set]').forEach(b => b.onclick = () => setCueAt(b.dataset.set, M().currentTime));
+// 5 Dec: VOCALS – where the singing starts (✕ / the same spot again = clear)
+function voxSet(clear) { if (!CUE) return; const t = Math.round(M().currentTime * 100) / 100;
+  CUE.i = clear || (CUE.i && Math.abs(CUE.i - t) < 0.3) ? null : (t > CUE.s && t < CUE.e ? t : CUE.i);
+  if (!clear && !CUE.i && !(t > CUE.s && t < CUE.e)) toast('VOCALS must be between START and END');
+  fillCue(); cueSaveSoon(); toast(CUE.i ? 'VOCALS at ' + fmtF(CUE.i) : 'VOCALS cleared'); }
+$('#voxSet').onclick = e => voxSet(e.target.id === 'voxT');
 $$('#cueDlg [data-nud]').forEach(b => b.onclick = () => { if (!CUE) return; const k = b.dataset.nud; setCueAt(k, CUE[k] + parseFloat(b.dataset.d)); M().pause(); M().currentTime = CUE[k]; });
 $$('#cueDlg .tin').forEach(el => { el.onfocus = () => { cw.focus(el.dataset.k); el.select(); };
   el.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') el.blur(); if (e.key === 'Escape') { e.preventDefault(); el.value = fmtF(CUE[el.dataset.k]); el.blur(); } };
@@ -1213,6 +1227,7 @@ $('#pvFwd').onclick = () => { cw.follow(); M().currentTime = Math.min(CUE.d, M()
 $('#pvStart').onclick = () => playFrom(CUE.s); $('#pvMix').onclick = () => playFrom(CUE.m - 8, CUE.e);
 setInterval(() => { if (!CUE || !$('#cueDlg').open) return; const t = M().currentTime || 0; $('#pvPos').textContent = fmtC(t); drawCue(); }, 100);
 document.addEventListener('keydown', e => { if (!$('#cueDlg').open || e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT') return; if (e.key === ' ') { e.preventDefault(); $('#pvPlay').click(); } if (e.key === 'ArrowLeft') { cw.follow(); M().currentTime -= e.shiftKey ? 0.1 : 1; } if (e.key === 'ArrowRight') { cw.follow(); M().currentTime += e.shiftKey ? 0.1 : 1; } if (e.key === '+' || e.key === '=') cw.zoom(1); if (e.key === '-' || e.key === '_') cw.zoom(-1);
+  if (e.key.toLowerCase() === 'v' && !e.ctrlKey && !e.metaKey) { e.preventDefault(); voxSet(false); return; }
   const k = {s: 's', m: 'm', e: 'e'}[e.key.toLowerCase()]; if (k && !e.ctrlKey && !e.metaKey) { e.preventDefault(); document.querySelector('#cueDlg [data-set="' + k + '"]').click(); } });
 $('#cueSave').onclick = () => cueSaveNow();
 $('#cueReset').onclick = () => { clearTimeout(cueSaveT); cuePend = null; cmd('reset_cues', {path: SEL.path}).then(() => toast('Automatic cue points – measured again in a minute')); };
