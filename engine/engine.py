@@ -1074,7 +1074,10 @@ class TV:
                         if gen != self.gen: return          # a newer song already took over
                         try:
                             cl2 = self.client()
-                            if sound and not getattr(self, "live", False): cl2.set_input_mute(nxt, False); self._pair_on_t = time.time()
+                            # 5 Dec: a paired video's OWN sound is switched on only once OBS really plays the clip (below) – switched on
+                            # while OBS was still opening it (05:08 Rosea Malu) OBS got its timing wrong ("lagging 62 s") and raised its
+                            # sound buffer to 960 ms: the TV sound ran ~1 s behind the picture until OBS restarted
+                            want_snd = sound and not getattr(self, "live", False)
                             if play_k is not None:       # preloaded: it waits paused at play_k – start it, no seek
                                 try: st_d = cl2.get_media_input_status(nxt); pre_diag({"ev": "start", "file": os.path.basename((self.pre_last or {}).get("file", "")) if getattr(self, "pre_last", None) else "", "state": st_d.media_state, "cur": st_d.media_cursor, "k": play_k})
                                 except Exception: pass
@@ -1121,6 +1124,17 @@ class TV:
                                                 log.info("clip was %.1f s off – put back in sync", cur - want)
                                         except Exception: pass
                                 threading.Timer(1.2, verify).start()
+                            if want_snd:
+                                t_w = time.time() + 1.2; c_first = None
+                                while time.time() < t_w:
+                                    try:
+                                        st_w = cl2.get_media_input_status(nxt)
+                                        if st_w.media_state == "OBS_MEDIA_STATE_PLAYING" and st_w.media_cursor is not None:
+                                            if c_first is None: c_first = st_w.media_cursor
+                                            elif st_w.media_cursor > c_first: break      # it really runs: frames (and its sound) are flowing
+                                    except Exception: pass
+                                    time.sleep(0.06)
+                                cl2.set_input_mute(nxt, False); self._pair_on_t = time.time()
                             hides = []
                             for sc in ("Music video", "Clips window"):
                                 try:
