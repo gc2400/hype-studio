@@ -79,6 +79,7 @@ details.sec>summary .btn{margin-left:auto}.secb{display:flex;flex-direction:colu
 .tsteps{display:flex;align-items:center;gap:10px 22px;flex-wrap:wrap;flex:1 1 auto;min-width:0}.tstep{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .tstep .sb,.tlive .sb{display:flex;flex-direction:column;gap:2px;min-width:0}.tstep .sb b{font-size:14px}.tstep .sb .muted,.tlive .sb .muted{font-size:12px}
 .sn.done{background:var(--g);border-color:var(--g);color:#061423}
+.guest.gweak{outline:2px solid var(--r);outline-offset:2px;border-radius:12px}.gwarn{grid-column:1/-1;background:rgba(255,77,94,.15);border:1px solid var(--r);color:#FFB3BC;border-radius:10px;padding:8px 10px;font-size:13px;font-weight:700}
 /* 5 Dec: the 3 steps as coloured sections – red = still to do, green = done */
 .tsteps{gap:10px}.tstep{padding:10px 14px;border-radius:12px;border:1px solid var(--line2);background:var(--card2)}
 .tstep.todo{background:rgba(255,77,94,.10);border-color:rgba(255,77,94,.55)}.tstep.todo .sn{background:#3A0E18;border-color:var(--r);color:#FF8A97}
@@ -120,7 +121,7 @@ details.sec>summary .btn{margin-left:auto}.secb{display:flex;flex-direction:colu
     </div>
     <div class="step grow" id="airBox" hidden><span style="font-size:22px" id="airIcon">◌</span>
       <div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:900" id="airTitle"></div><div class="muted" id="airSub" style="font-size:12px"></div></div></div>
-    <div class="statrow"><span class="lab">Status</span><span class="chip" id="stStudio">Studio: not connected</span><span class="chip" id="stOnAir">On air: automation</span><span class="chip" id="stRec">REC off</span><span class="chip" id="airDrops" hidden></span>
+    <div class="statrow"><span class="lab">Status</span><span class="chip" id="stStudio">Studio: not connected</span><span class="chip" id="stOnAir">On air: automation</span><span class="chip" id="stRec">REC off</span><span class="chip bad" id="stGNet" hidden></span><span class="chip" id="airDrops" hidden></span>
       <span id="topHealth" class="tophealth" hidden></span>
       <button class="btn sm" id="repOpen" type="button" style="margin-left:auto">Show reports</button></div>
     <div class="setrow">
@@ -270,7 +271,14 @@ function paintGQ() {
       : nl >= 1 ? `<span class="bad">${q.gaps.toFixed(1)}% gaps – from their internet, not this laptop</span>`
       : `<span class="bad">${q.gaps.toFixed(1)}% gaps – their line is clean: this laptop's network (WiFi / VPN) or the laptop is busy</span>`));
     if (ls != null) parts.push(`Lip sync <b>${ls} ms</b> (measured)`); else if (n) parts.push('Lip sync: measuring when they talk…');
-    el.innerHTML = parts.join(' · '); });
+    el.innerHTML = parts.join(' · ');
+    // 5 Dec: a weak guest line is shown big – a red frame + a warning on their card, and a chip in the STATUS row
+    const card = el.closest('.guest'), weak = !!(L.guests[s] || {}).online && nl >= 5;
+    if (card) { card.classList.toggle('gweak', weak); let w = card.querySelector('.gwarn');
+      if (weak && !w) { w = document.createElement('div'); w.className = 'gwarn'; card.appendChild(w); }
+      if (w) { if (weak) w.textContent = `⚠ ${(L.guests[s] || {}).name || s}'s internet is weak: ${nl}% of their sound and picture is lost on the way. Ask them to move closer to their WiFi, or switch to mobile data / audio only.`; else w.remove(); } } });
+  const weakG = Object.keys(L.guests || {}).filter(s => (L.guests[s] || {}).online && (n => n && Math.max(n.loss || 0, n.worst || 0) >= 5)((L.guest_net || {})[s]));
+  const ch = $('#stGNet'); if (ch) { ch.hidden = !weakG.length; ch.textContent = weakG.length ? '⚠ Weak guest internet: ' + weakG.map(s => (L.guests[s] || {}).name || s).join(', ') : ''; }
 }
 setInterval(async () => {
   const box = $('#camHealth'); if (!connected) { box.hidden = true; return; }
