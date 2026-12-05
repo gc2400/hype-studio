@@ -20,7 +20,10 @@ html.ch-eng:not(.ch-tv) .pmtab{display:none}html.ch-eng:not(.ch-tv).pm-media #cP
 .pmtab .btn.on{background:var(--c,#05A9C6);border-color:var(--c,#05A9C6);color:#061423}.pmtab .btn.air::after{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:#FF4D5E;margin-left:6px;vertical-align:middle}
 [data-pltab].drop{outline:2px dashed var(--y)}
 /* 5 Dec: the playlist / AUX / fixed list and the library list end at the bottom of the screen and scroll inside (fitLists) */
-body.fitl #log,body.fitl #aux,body.fitl #fixedList,body.fitl #res{overflow-y:auto;overflow-x:hidden}</style>
+body.fitl #log,body.fitl #aux,body.fitl #fixedList,body.fitl #res{overflow-y:auto;overflow-x:hidden;transition:max-height .25s ease}
+/* the playlist's scrollbar only shows while you scroll it */
+body.fitl #log,body.fitl #aux,body.fitl #fixedList{scrollbar-width:thin;scrollbar-color:transparent transparent}
+body.fitl #log.scr,body.fitl #aux.scr,body.fitl #fixedList.scr{scrollbar-color:#2F5A80 transparent}</style>
 </head>
 <body>
 <div class="wrap">
@@ -1350,9 +1353,15 @@ function fitLists() {
   ['#log', '#aux', '#fixedList', '#res'].forEach(sel => { const el = $(sel); if (!el) return;
     if (!on || !el.offsetParent) { el.style.maxHeight = ''; return; }
     const top = el.getBoundingClientRect().top + scrollY, card = el.closest('.card'), pad = card ? (card.getBoundingClientRect().bottom - el.getBoundingClientRect().bottom) : 0;
-    el.style.maxHeight = Math.max(200, Math.floor(innerHeight - top - Math.max(0, pad) - 30)) + 'px'; });
+    const want = Math.max(200, Math.floor(innerHeight - top - Math.max(0, pad) - 30)), now = parseInt(el.style.maxHeight) || 0;
+    if (Math.abs(want - now) > 6) el.style.maxHeight = want + 'px'; });      // (only a real change: no small up-and-down every second)
 }
-addEventListener('resize', fitLists); setInterval(() => { if (!document.hidden) fitLists(); }, 1000); setTimeout(fitLists, 300);
+addEventListener('resize', fitLists); setInterval(() => { if (!document.hidden) fitLists(); }, 2000); setTimeout(fitLists, 300);
+// what sits above the lists changes size (the mixer opens / closes, the library's filters, the AUX bar…): adjust at once (smoothly)
+try { const ro = new ResizeObserver(() => fitLists()); ['#cPlayer', '#cTabs', '#auxManual', '#auxNext', '#auxPlayed', '#stRow', '#libSearch'].forEach(sel => { const el = $(sel); if (el) ro.observe(el); });
+  $$('#cLib > :not(#res)').forEach(el => ro.observe(el)); } catch (e) {}
+// the playlist's scrollbar: hidden, it shows while you scroll and fades 1 s later
+['#log', '#aux', '#fixedList'].forEach(sel => { const el = $(sel); if (!el) return; let t; el.addEventListener('scroll', () => { el.classList.add('scr'); clearTimeout(t); t = setTimeout(() => el.classList.remove('scr'), 1000); }, {passive: true}); });
 // 5 Dec: PADS | MEDIA tabs (one box instead of two) – remembered on this computer
 let PM = 'pads'; try { PM = localStorage.getItem('hypePM') || 'pads'; } catch (e) {}
 function pmApply() { document.documentElement.classList.toggle('pm-media', PM === 'media'); $$('[data-pm]').forEach(b => { b.classList.toggle('on', b.dataset.pm === PM); b.setAttribute('aria-selected', b.dataset.pm === PM);
