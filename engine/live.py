@@ -300,9 +300,10 @@ class Live:
             except Exception as e: log.warning("cams: %s", e); self.tv.cl = None
     # ---------- guests: lip sync (measured) + connection ----------
     def studio_loop_ms(self):
-        """How long the radio's sound takes to come back in the studio mix (measured, median of the last 5), else a default."""
-        m = getattr(self, "loop_ms", None) or []
-        return int(sorted(m)[len(m) // 2]) if m else 450
+        """How long the radio's sound takes to come back in the studio mix (measured, median of the last 3 – 5 Dec: was 5, too
+        slow to follow a change), else a default."""
+        m = (getattr(self, "loop_ms", None) or [])[-3:]
+        return int(sorted(m)[len(m) // 2]) if m else 650      # (5 Dec: 650 – the Studio page's music buffer is 450 ms now, was 200)
     def guest_sync_ms(self, slot):
         """The measured delay of this guest's voice in the studio mix (median of the last good measurements), else the default."""
         m = self.gmeas.get(slot) or []
@@ -341,7 +342,7 @@ class Live:
                 slots = sorted(s for s, v in paths.items() if re.fullmatch(r"guest\d+", s) and v.get("ready"))
                 import guestsync
                 rp = ("return-" + self.target()) if self.target() else "return"
-                if paths.get(rp, {}).get("ready") and (not slots or turn % 3 == 2):
+                if paths.get(rp, {}).get("ready") and (not slots or turn % 2 == 1):      # (5 Dec: with guests every 2nd turn, was every 3rd)
                     # the studio loop (27 Nov: a media pad's video ran ahead of its sound while LIVE): the radio's sound goes
                     # server -> laptop -> Mixcast -> laptop -> server; a media video waits this long so picture and sound match
                     turn += 1

@@ -2079,6 +2079,12 @@ class Engine:
             if self.liq.queue_len() != 0: return
         except Exception: return
         self._dead_t = None
+        if not self.auto and not self.dj and not self.plan and not (self.aux.get(self.aux_on) or []):
+            # 5 Dec 19:19: MANUAL, the AUX is empty – that is a planned stop. After a jump back in the song the engine missed the end,
+            # said "queuing the next item" every 6 s with nothing to queue, and after 25 s of silence the guard restarted the
+            # engine (which then played something you hadn't chosen). Now: stopped, like at a normal end of the AUX.
+            self.stopped = True; self.paused = None; self.stop_tv()
+            log.info("MANUAL: AUX %s is empty – the radio stops (PLAY starts the next song you put in)", self.aux_on); return
         log.warning("dead air: the radio is empty (restarted?) – queuing the next item now")
         self.push_next(c, force=True)
     def recover_stuck(self):
@@ -3764,6 +3770,7 @@ def agc_loop():
     sock = None; last_set = None; n = 0; lift_t = 0.0
     peaks = collections.deque(maxlen=50)   # 2 Dec: the level without our gain over the last 10 s (5 per second): the up-limit
     catch_t = 0.0                          # 2 Dec: the last "catch": no turning up for 10 s after it
+    other = False                          # 5 Dec: the studio (LIVE) or a joined live show is on air instead of the automation
     while True:
         time.sleep(DT)
         try:
@@ -3779,6 +3786,13 @@ def agc_loop():
                 try: AGC["strength"] = float(ask("var.get snd_agc").split()[-1])
                 except Exception: pass
             n += 1
+            if n % 5 == 1:
+                # 5 Dec (Gianno: "when I press GO LIVE the music to the Mixcast gets louder"): while LIVE the automation's sound
+                # chain is not pulled (the studio is on air), so its meter – what this AGC measures – stands still. The AGC saw a
+                # level that never followed its own gain and turned the music up, up to +6 dB, on the return feed to the Mixcast.
+                # Now: while something else is on air the AGC glides back to 0 dB and waits (the songs are loudness-matched).
+                try: other = ask("live.source").startswith("studio") or "true" in ask("var.get ext_on")
+                except Exception: other = False
             v = ask("radio.level").split()
             if len(v) < 6: continue
             lvl = float(v[5])
@@ -3793,7 +3807,9 @@ def agc_loop():
             # is there at once, so a quiet first second after a loud song doesn't sound like a gap
             lift = lw if (lw < lift or age_ < 1.5) else min(lw, lift + 2.0 * DT)
             if lift > 0.3: lift_t = time.time()
-            if lift > 0.3 or time.time() - lift_t < 4.0:              # lifting (or just done): the song AGC keeps still, the 3 s meter still has the lift in it
+            if other:
+                g += (0.0 - g) * DT / 3.0; state = "live"; avg = None; body = None; peaks.clear()
+            elif lift > 0.3 or time.time() - lift_t < 4.0:              # lifting (or just done): the song AGC keeps still, the 3 s meter still has the lift in it
                 state = "lift" if lift > 0.3 else "hold"
                 if lvl > TARGET + 4.0: lift = max(0.0, lift - 1.0)     # safety: still too loud -> lift away fast
                 if age_ < HOLD_S: g += (0.0 - g) * DT / 5.0; avg = None      # 2 Dec: the previous song's gain glides back to 0 during the intro (songs are loudness-matched)
