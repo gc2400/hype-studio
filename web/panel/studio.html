@@ -79,6 +79,12 @@ details.sec>summary .btn{margin-left:auto}.secb{display:flex;flex-direction:colu
 .tsteps{display:flex;align-items:center;gap:10px 22px;flex-wrap:wrap;flex:1 1 auto;min-width:0}.tstep{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .tstep .sb,.tlive .sb{display:flex;flex-direction:column;gap:2px;min-width:0}.tstep .sb b{font-size:14px}.tstep .sb .muted,.tlive .sb .muted{font-size:12px}
 .sn.done{background:var(--g);border-color:var(--g);color:#061423}
+/* 5 Dec: the 3 steps as coloured sections – red = still to do, green = done */
+.tsteps{gap:10px}.tstep{padding:10px 14px;border-radius:12px;border:1px solid var(--line2);background:var(--card2)}
+.tstep.todo{background:rgba(255,77,94,.10);border-color:rgba(255,77,94,.55)}.tstep.todo .sn{background:#3A0E18;border-color:var(--r);color:#FF8A97}
+.tstep.ok{background:rgba(61,220,151,.10);border-color:rgba(61,220,151,.6)}.tstep.ok .sn{background:var(--g);border-color:var(--g);color:#061423}
+.tgo.tstep{margin-left:0;flex:none}.tgo .sb .muted{text-align:left}#tBar{flex-wrap:wrap}#tBar .tsteps{flex:0 1 auto}
+@media (min-width:1350px){#tBar{flex-wrap:nowrap}}
 .tlive{display:flex;align-items:center;gap:14px;flex:1 1 auto;min-width:0;flex-wrap:wrap}.tlive .sb b{font-size:20px;font-weight:900}
 .onair{background:var(--r);color:#fff;font-weight:900;font-size:14px;letter-spacing:.08em;padding:7px 12px;border-radius:9px;white-space:nowrap}
 .ttime{font-size:30px;font-weight:800}
@@ -110,7 +116,7 @@ details.sec>summary .btn{margin-left:auto}.secb{display:flex;flex-direction:colu
       <div class="tlive" id="tLive" hidden><span class="onair">● ON AIR</span>
         <div class="sb"><b id="tLiveName">Hype Radio</b><span class="muted" id="tLiveSub">TV + radio</span></div>
         <span class="mono ttime" id="tLiveTime">0:00:00</span></div>
-      <div class="tgo"><span class="muted" id="goHint">your Mixcast mix on air<br>END LIVE = automation</span><button class="golive" id="goLive" disabled>GO LIVE</button></div>
+      <div class="tgo tstep" id="s3"><span class="sn" id="s3n">3</span><div class="sb"><b id="s3t">Go live</b><span class="muted" id="goHint">your Mixcast mix on air</span></div><button class="golive" id="goLive" disabled>GO LIVE</button></div>
     </div>
     <div class="step grow" id="airBox" hidden><span style="font-size:22px" id="airIcon">◌</span>
       <div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:900" id="airTitle"></div><div class="muted" id="airSub" style="font-size:12px"></div></div></div>
@@ -655,15 +661,23 @@ $$('[data-pto]').forEach(b => b.onclick = () => post('live/settings', {pads_to: 
 function tTick() { if (!L || !L.live || !L.live_since) return; const t = Math.max(0, Math.floor(Date.now() / 1000 - L.live_since));
   const v = Math.floor(t / 3600) + ':' + String(Math.floor(t / 60) % 60).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); if ($('#tLiveTime').textContent !== v) $('#tLiveTime').textContent = v; }
 setInterval(tTick, 1000);
-function s1Paint() { $('#s1n').textContent = connected ? '✓' : '1'; $('#s1n').classList.toggle('done', connected); $('#s1t').textContent = connected ? 'Studio connected' : 'Connect the studio'; }
+function s1Paint() { $('#s1n').textContent = connected ? '✓' : '1'; $('#s1n').classList.toggle('done', connected); $('#s1t').textContent = connected ? 'Studio connected' : 'Connect the studio'; stepPaint(); }
+// 5 Dec: steps 1-2-3 red (to do) / green (done): 1 = studio connected, 2 = the station is chosen (ready once the studio is
+// connected), 3 = you are LIVE
+function stepPaint() {
+  const live = !!(L && L.live), s2 = connected || live;
+  [['#s1', connected || live, '1'], ['#tgStep', s2, '2'], ['#s3', live, '3']].forEach(([id, ok]) => { const el = $(id); if (!el) return; el.classList.toggle('ok', ok); el.classList.toggle('todo', !ok); });
+  const n2 = $('#tgStep .sn'); if (n2) n2.textContent = s2 ? '✓' : '2';
+  $('#s3n').textContent = live ? '✓' : '3'; $('#s3t').textContent = live ? 'You are LIVE' : 'Go live';
+}
 function render() {
   restRender(); rtRender();
-  const g = $('#goLive'); g.disabled = false; g.textContent = L.live ? 'END LIVE' : (L.target ? 'GO LIVE on ' + tgName(L.target) : 'GO LIVE'); g.classList.toggle('live', L.live); tgRender();
+  stepPaint(); const g = $('#goLive'); g.disabled = false; g.textContent = L.live ? 'END LIVE' : (L.target ? 'GO LIVE on ' + tgName(L.target) : 'GO LIVE'); g.classList.toggle('live', L.live); tgRender();
   $('#stOnAir').textContent = L.live ? (L.studio_online ? 'On air: STUDIO' : 'On air: automation (studio lost!)') : 'On air: automation'; $('#stOnAir').className = 'chip ' + (L.live ? (L.studio_online ? 'bad' : 'wait') : '');
   const ab = $('#airBox'), studioAir = L.live && L.air === 'studio';
   ab.classList.toggle('on', studioAir); ab.classList.toggle('lost', L.live && !studioAir);
   ab.hidden = !(L.live && !studioAir);      // the bar itself shows ON AIR; this box only speaks up when something is wrong
-  $('#tBar').classList.toggle('live', !!L.live); $('#tSteps').hidden = !!L.live; $('#tLive').hidden = !L.live; $('#goHint').innerHTML = L.live ? 'press to end<br>back to the automation' : 'your Mixcast mix on air<br>END LIVE = automation';
+  $('#tBar').classList.toggle('live', !!L.live); $('#tSteps').hidden = !!L.live; $('#tLive').hidden = !L.live; $('#goHint').textContent = L.live ? 'press to end – back to the automation' : 'your Mixcast mix on air';
   if (L.live) { $('#tLiveName').textContent = 'Live on ' + tgName(L.target); $('#tLiveSub').textContent = 'TV + radio' + (L.rec ? ' · recording' : '') + (L.studio_online ? '' : ' · studio signal lost!'); }
   tTick();
   $('#airIcon').textContent = studioAir ? '✓' : L.live ? '⚠' : '◌';
