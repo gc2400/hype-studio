@@ -1,19 +1,19 @@
 {
- "time": "2026-12-05T13:16:24",
+ "time": "2026-12-05T13:31:31",
  "result": "ok",
- "commit": "69c7f38bc48fd12ea699b3af29c5581c6a4f8c6c",
- "subject": "hype-pulse: no Nice line (PulseAudio already raises itself to -11)",
+ "commit": "83f0dc8a0fe46e2d3bdf528f14dd28a612d9daef",
+ "subject": "Paired video: its own sound on only once OBS really plays the clip (opening it unmuted made OBS raise its audio buffer to 960 ms, 5 Dec 05:08)",
  "log": [
-  "13:15:39 update 1a13fffc \u2192 69c7f38b \u00b7 1 file(s): engine/engine.py",
-  "13:15:39 restart hype-engine@*",
-  "13:15:39 restart hype-engine",
-  "13:16:24 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "13:30:46 update 69c7f38b \u2192 83f0dc8a \u00b7 1 file(s): engine/engine.py",
+  "13:30:46 restart hype-engine@*",
+  "13:30:46 restart hype-engine",
+  "13:31:31 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
  ],
  "guard": {
-  "song": "CARIBANG \u2013 Essovilla Live DJ Set @ Caribang Worldwide Aruba December 2025",
+  "song": "HYPE RADIO \u2013 Sweeper Visual Radio",
   "listeners": 4,
   "obs": true,
-  "seg_age": 1.1,
+  "seg_age": 0.3,
   "problems": [],
   "ok": true
  },
