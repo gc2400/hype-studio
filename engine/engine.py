@@ -914,8 +914,12 @@ class TV:
             k = max([x for x in kf if x <= (cue_start or 0) + 0.05] or [kf[0]])
             if abs(k - (cue_start or 0)) > 1.0: return
         else: k = next((x for x in kf if x >= (cue_start or 0) + 0.3), None)
-        if k is None or k - (cue_start or 0) > 3: return
-        time.sleep(max(0.0, 2.0 - (time.time() - getattr(self, "t_show", 0))))   # the free player is hidden ~1.3 s after a switch
+        if k is None or k - (cue_start or 0) > 3:
+            pre_diag({"ev": "preload_skipped", "file": os.path.basename(clip_file or ""), "why": "keyframe %s s after the cue" % (None if k is None else round(k - (cue_start or 0), 1))}); return
+        # the free player is hidden ~1.3 s after a switch. 5 Dec: 1.5 s (was 2.0): after a SHORT jingle video (New Music 3/5,
+        # Throwback tag – 3 s) the next song is queued as the jingle starts and begins ~2.5 s later; with 2.0 s + the checks the
+        # preload was not ready in time and the clip started the less exact way (19 in 36 h)
+        time.sleep(max(0.0, 1.5 - (time.time() - getattr(self, "t_show", 0))))
         with self.olock:
             try:
                 cl = self.client(); nxt = "Clip A" if self.cur == "Clip B" else "Clip B"
@@ -933,7 +937,7 @@ class TV:
                     tries += 1
                     cl.set_media_input_cursor(nxt, int(k * 1000)); time.sleep(0.2)
                     cl.trigger_media_input_action(nxt, "OBS_WEBSOCKET_MEDIA_INPUT_ACTION_PAUSE"); time.sleep(0.2)
-                    st = cl.get_media_input_status(nxt); time.sleep(0.4); st2 = cl.get_media_input_status(nxt)
+                    st = cl.get_media_input_status(nxt); time.sleep(0.3); st2 = cl.get_media_input_status(nxt)
                     held = (st2.media_state == "OBS_MEDIA_STATE_PAUSED" and st.media_cursor is not None
                             and abs((st2.media_cursor or 0) - st.media_cursor) < 60 and abs(st2.media_cursor / 1000 - k) < 0.6)
                 if not held:     # it won't stand still: no preload – the song starts its clip the normal way
