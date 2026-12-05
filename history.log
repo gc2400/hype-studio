@@ -689,3 +689,4 @@
 2026-12-05T22:38:38 ok f0c6ee33 Header: the TV dot was grey on every page except On Air (its line had ended up inside a comment); On Air: a STOP you pressed in MANUAL = amber dot (like the other pages); Broadcast: 'Show reports' clicked again hides them
 2026-12-05T22:39:43 ok 9da1ac23 Panel: the columns' scrollbar is thin and dark, only visible while the mouse is over the column (was a wide white bar)
 2026-12-05T22:41:48 ok 9c7caae2 Broadcast: the 3 steps (connect studio, live on, go live) as coloured sections – red = still to do, green = done; GO LIVE is step 3
+2026-12-05T22:42:52 ok d536941a Panel: back to one page scrollbar – the columns no longer scroll on their own (Gianno: keep only the page's scrollbar)

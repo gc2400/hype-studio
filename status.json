@@ -1,17 +1,17 @@
 {
- "time": "2026-12-05T22:41:48",
+ "time": "2026-12-05T22:42:52",
  "result": "ok",
- "commit": "9c7caae2279a1b5e2351e51053a74e23dae2c5c2",
- "subject": "Broadcast: the 3 steps (connect studio, live on, go live) as coloured sections \u2013 red = still to do, green = done; GO LIVE is step 3",
+ "commit": "d536941a0341f16bbad23003b84d6c88654ea94a",
+ "subject": "Panel: back to one page scrollbar \u2013 the columns no longer scroll on their own (Gianno: keep only the page's scrollbar)",
  "log": [
-  "22:41:48 update 9da1ac23 \u2192 9c7caae2 \u00b7 1 file(s): web/panel/studio.html",
-  "22:41:48 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "22:42:52 update 9c7caae2 \u2192 d536941a \u00b7 1 file(s): web/panel/index.html",
+  "22:42:52 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
   "song": "MBA | Festival Macumba \u2013 Vunzige Deuntjes Stage | Amsterdam",
   "listeners": 6,
   "obs": true,
-  "seg_age": 0.8,
+  "seg_age": 1.5,
   "problems": [],
   "ok": true
  },
