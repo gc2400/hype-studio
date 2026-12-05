@@ -1,17 +1,17 @@
 {
- "time": "2026-12-05T22:36:33",
+ "time": "2026-12-05T22:38:38",
  "result": "ok",
- "commit": "0756efbba70939c4fa985aa24ba4e3ae2e2567ac",
- "subject": "Broadcast page: fix \u2013 a comment cut off the rest of the music player line (page did not work)",
+ "commit": "f0c6ee3391f6a3b783ee9a1f7552f50de46b6184",
+ "subject": "Header: the TV dot was grey on every page except On Air (its line had ended up inside a comment); On Air: a STOP you pressed in MANUAL = amber dot (like the other pages); Broadcast: 'Show reports' clicked again hides them",
  "log": [
-  "22:36:33 update b391a151 \u2192 0756efbb \u00b7 1 file(s): web/panel/studio.html",
-  "22:36:33 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "22:38:38 update 0756efbb \u2192 f0c6ee33 \u00b7 3 file(s): web/panel/header.js, web/panel/index.html, web/panel/studio.html",
+  "22:38:38 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
   "song": "MBA | Festival Macumba \u2013 Vunzige Deuntjes Stage | Amsterdam",
   "listeners": 6,
   "obs": true,
-  "seg_age": 1.8,
+  "seg_age": 0.9,
   "problems": [],
   "ok": true
  },
