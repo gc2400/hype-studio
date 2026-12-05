@@ -677,3 +677,4 @@
 2026-12-05T13:47:13 ok 625f5132 Stations: listening point gets its own on/off telnet commands (tapmix_on / tapmix_off)
 2026-12-05T14:23:51 ok 16972603 Stations: test of the song-start fix (flag /var/lib/hype/fix-<id>): own fade-in instead of Liquidsoap's fade.in, which held the new song at 0 for its first frame(s)
 2026-12-05T17:52:21 ok 09af3e89 Song starts no longer clipped: own fade-in for the new song in the mix (Liquidsoap's fade.in held it at 0 for its first frame(s), 60-90 ms on ~1 in 4 songs); temporary listening point/test code removed
+2026-12-05T20:43:21 ok f6956cf2 Guest page: test switch &novideo=1 (no on-air picture, sound only) – to check whether the picture disturbs the sound on a guest's device
