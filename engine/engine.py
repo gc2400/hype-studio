@@ -2854,6 +2854,27 @@ class Engine:
                     "tv_sound": "clip" if self.tv.split else "radio", "live_layer": bool(planner.get_setting(c, "live_layer", True)),
                     "time": time.strftime("%H:%M:%S"), "server_time": time.time(), "slideshows": slideshow.STATE["list"]}
 
+SAFE_DIR = "/srv/hype-data/studio-safety/studio"
+SAFE_DUR = {}
+def safety_recs():
+    """The studio's safety recordings (MediaMTX records everything the studio sends, LIVE or not, and deletes it after 24 h):
+    newest first, with start time and length."""
+    out = []
+    try: names = sorted((n for n in os.listdir(SAFE_DIR) if n.endswith(".mp4")), reverse=True)
+    except OSError: names = []
+    for n in names[:200]:
+        f = os.path.join(SAFE_DIR, n)
+        try: st = os.stat(f)
+        except OSError: continue
+        k = (n, st.st_size)
+        if k not in SAFE_DUR:
+            try: SAFE_DUR[k] = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f], capture_output=True, text=True, timeout=10).stdout.strip() or 0)
+            except Exception: SAFE_DUR[k] = 0.0
+        try: t = time.mktime(time.strptime(n[:19], "%Y-%m-%d_%H-%M-%S"))
+        except ValueError: t = st.st_mtime
+        out.append({"f": n, "start": t, "dur": round(SAFE_DUR[k], 1), "size": st.st_size, "growing": time.time() - st.st_mtime < 10})
+    return out
+
 def pair_clip(c, clip_path):
     """Paired song: the TV plays the clip itself, with its own sound, from its own start cue, at radio loudness."""
     r = c.execute("SELECT cue_start, lufs, tv_path, COALESCE(tv_v, 1) FROM items WHERE path=?", (clip_path,)).fetchone() or (0, None, None, 1)
@@ -4431,6 +4452,20 @@ class H(BaseHTTPRequestHandler):
                         if it["path"].startswith(VOICE_PFX): it["voice"] = True; it["played"] = played.get(it["path"])
                 return self.send(200, b)
             if p == "/live": return self.send(200, E.live.status())
+            if p == "/safety_recs":      # 5 Dec: the studio's safety recordings (MediaMTX, kept 24 h) – Settings → Live
+                return self.send(200, {"files": safety_recs()})
+            if p == "/safety_rec":
+                f = os.path.join(SAFE_DIR, os.path.basename((qs.get("f") or [""])[0]))
+                if not re.fullmatch(r"[0-9_-]+\.mp4", os.path.basename(f)) or not os.path.isfile(f): return self.send(404, {"error": "not found"})
+                self.send_response(200); self.send_header("Content-Type", "audio/mp4")
+                self.send_header("Content-Disposition", 'attachment; filename="studio-%s"' % os.path.basename(f)); self.send_header("Content-Length", str(os.path.getsize(f)))
+                self.end_headers()
+                with open(f, "rb") as fh:
+                    while True:
+                        b_ = fh.read(1 << 16)
+                        if not b_: break
+                        self.wfile.write(b_)
+                return
             if p == "/live_reports":
                 try: return self.send(200, {"reports": json.load(open(REPORTS))})
                 except Exception: return self.send(200, {"reports": []})
