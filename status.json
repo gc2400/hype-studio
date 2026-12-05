@@ -1,18 +1,18 @@
 {
- "time": "2026-12-05T13:44:22",
+ "time": "2026-12-05T13:47:13",
  "result": "ok",
- "commit": "6b5c1b260864ce5c7e90a03b93457f500e13f9bd",
- "subject": "Stations: optional listening point right after the mix (flag /var/lib/hype/tap-<id>, telnet tapmix.start/stop) \u2013 song-start investigation",
+ "commit": "625f5132192b9d7da794c2380b2a8f1bfdd5c39b",
+ "subject": "Stations: listening point gets its own on/off telnet commands (tapmix_on / tapmix_off)",
  "log": [
-  "13:43:37 update ba09365a \u2192 6b5c1b26 \u00b7 1 file(s): engine/chan.py",
-  "13:43:37 restart hype-channels",
-  "13:44:22 installed OK \u00b7 restarted: hype-channels"
+  "13:46:28 update 6b5c1b26 \u2192 625f5132 \u00b7 1 file(s): engine/chan.py",
+  "13:46:28 restart hype-channels",
+  "13:47:13 installed OK \u00b7 restarted: hype-channels"
  ],
  "guard": {
-  "song": " \u2013 Hype SWP Lunchtime",
-  "listeners": 5,
+  "song": "Shockman x LIMITLESS \u2013 Online",
+  "listeners": 4,
   "obs": true,
-  "seg_age": 1.4,
+  "seg_age": 1.8,
   "problems": [],
   "ok": true
  },
