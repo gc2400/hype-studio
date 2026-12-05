@@ -1,17 +1,17 @@
 {
- "time": "2026-12-05T22:33:26",
+ "time": "2026-12-05T22:36:33",
  "result": "ok",
- "commit": "b391a151cf27dc443db9e79ba1f66fbdc941e7b5",
- "subject": "Panel: PADS | MEDIA tabs in one box (a red dot on MEDIA while media is on air), 2 rows of tiles per page; on a big screen (\u22651280 px wide) the page no longer scrolls \u2013 each column scrolls on its own, the player stays at the top",
+ "commit": "0756efbba70939c4fa985aa24ba4e3ae2e2567ac",
+ "subject": "Broadcast page: fix \u2013 a comment cut off the rest of the music player line (page did not work)",
  "log": [
-  "22:33:26 update 5e9128c3 \u2192 b391a151 \u00b7 1 file(s): web/panel/index.html",
-  "22:33:26 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "22:36:33 update b391a151 \u2192 0756efbb \u00b7 1 file(s): web/panel/studio.html",
+  "22:36:33 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
   "song": "MBA | Festival Macumba \u2013 Vunzige Deuntjes Stage | Amsterdam",
   "listeners": 6,
   "obs": true,
-  "seg_age": 0.2,
+  "seg_age": 1.8,
   "problems": [],
   "ok": true
  },
