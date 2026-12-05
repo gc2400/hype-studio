@@ -18,7 +18,9 @@ html.ch-eng:not(.ch-tv) #cScenes,html.ch-eng:not(.ch-tv) #cTvm,html.ch-eng #live
 html:not(.pm-media) #cTvm,html.pm-media #cPads{display:none!important}
 html.ch-eng:not(.ch-tv) .pmtab{display:none}html.ch-eng:not(.ch-tv).pm-media #cPads{display:flex!important}
 .pmtab .btn.on{background:var(--c,#05A9C6);border-color:var(--c,#05A9C6);color:#061423}.pmtab .btn.air::after{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:#FF4D5E;margin-left:6px;vertical-align:middle}
-[data-pltab].drop{outline:2px dashed var(--y)}</style>
+[data-pltab].drop{outline:2px dashed var(--y)}
+/* 5 Dec: the playlist / AUX / fixed list and the library list end at the bottom of the screen and scroll inside (fitLists) */
+body.fitl #log,body.fitl #aux,body.fitl #fixedList,body.fitl #res{overflow-y:auto;overflow-x:hidden}</style>
 </head>
 <body>
 <div class="wrap">
@@ -1341,6 +1343,16 @@ function fixedRender() {
 const gearToggle = (g, box) => { const o = $(box).hidden; $(box).hidden = !o; $(g).classList.toggle('on', o); $(g).setAttribute('aria-expanded', o); };
 $('#padGear').onclick = () => gearToggle('#padGear', '#padOpts');
 $('#tvGear').onclick = () => gearToggle('#tvGear', '#tvOpts');
+// 5 Dec: the playlist (MAIN / AUX / FIXED) and the library list end at the bottom of the screen and scroll inside, so the
+// page itself fits the screen height (on a wide screen, On Air / Live layout)
+function fitLists() {
+  const on = innerWidth >= 1100 && (MODE === 'onair' || MODE === 'live'); document.body.classList.toggle('fitl', on);
+  ['#log', '#aux', '#fixedList', '#res'].forEach(sel => { const el = $(sel); if (!el) return;
+    if (!on || !el.offsetParent) { el.style.maxHeight = ''; return; }
+    const top = el.getBoundingClientRect().top + scrollY, card = el.closest('.card'), pad = card ? (card.getBoundingClientRect().bottom - el.getBoundingClientRect().bottom) : 0;
+    el.style.maxHeight = Math.max(200, Math.floor(innerHeight - top - Math.max(0, pad) - 30)) + 'px'; });
+}
+addEventListener('resize', fitLists); setInterval(() => { if (!document.hidden) fitLists(); }, 1000); setTimeout(fitLists, 300);
 // 5 Dec: PADS | MEDIA tabs (one box instead of two) – remembered on this computer
 let PM = 'pads'; try { PM = localStorage.getItem('hypePM') || 'pads'; } catch (e) {}
 function pmApply() { document.documentElement.classList.toggle('pm-media', PM === 'media'); $$('[data-pm]').forEach(b => { b.classList.toggle('on', b.dataset.pm === PM); b.setAttribute('aria-selected', b.dataset.pm === PM);
