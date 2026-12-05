@@ -115,6 +115,17 @@ def pids_of(pattern):
 HANDOVER = {"on": False}     # hype-channels is being updated: leave the radio engines running, save the plan
 
 
+def with_tap(cid, t):
+    """5 Dec – song-start investigation: with /var/lib/hype/tap-<id> present, this station's radio gets a listening point
+    right after the mix of the old and the new song (before all sound processing): an output to a WAV file that is OFF until
+    switched on over telnet ("tapmix.start" / "tapmix.stop"). Without the flag file: nothing changes."""
+    if not os.path.exists("/var/lib/hype/tap-%s" % cid): return t
+    a = 's = metadata.deduplicate(cross(duration=3., override_duration="liq_cross_duration", mix, s))'
+    i = t.find(a)
+    if i < 0: return t
+    j = t.index("\n", i) + 1
+    tap = ('output.file(id="tapmix", start=false, fallible=true, %%wav(stereo=true), "/root/tap/%s_mix.wav", s)   # (5 Dec: listening point)\n' % cid)
+    return t[:j] + tap + t[j:]
 class Channel:
     def __init__(self, cfg):
         self.cfg = cfg; self.id = cfg["id"]; self.lock = threading.RLock()
@@ -143,7 +154,7 @@ class Channel:
                 try: os.kill(pid, signal.SIGTERM)
                 except OSError: pass
             log.info("%s: %d extra HLS encoders stopped", self.id, len(hp) - 1); hp = hp[:1]
-        try: same = open(p).read() == self.liq_text()
+        try: same = open(p).read() == with_tap(self.id, self.liq_text())
         except OSError: same = False
         if lp and same:
             self.liq = Adopted(lp[0]); log.info("%s: radio engine kept running (pid %d)", self.id, lp[0])
@@ -175,7 +186,7 @@ class Channel:
 
     def liq_file(self):
         os.makedirs(RUN, exist_ok=True)
-        t = self.liq_text()
+        t = with_tap(self.id, self.liq_text())
         p = os.path.join(RUN, self.id + ".liq")
         with open(p + ".tmp", "w") as f: f.write(t)
         os.replace(p + ".tmp", p); return p
