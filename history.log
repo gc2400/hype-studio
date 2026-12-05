@@ -678,3 +678,4 @@
 2026-12-05T14:23:51 ok 16972603 Stations: test of the song-start fix (flag /var/lib/hype/fix-<id>): own fade-in instead of Liquidsoap's fade.in, which held the new song at 0 for its first frame(s)
 2026-12-05T17:52:21 ok 09af3e89 Song starts no longer clipped: own fade-in for the new song in the mix (Liquidsoap's fade.in held it at 0 for its first frame(s), 60-90 ms on ~1 in 4 songs); temporary listening point/test code removed
 2026-12-05T20:43:21 ok f6956cf2 Guest page: test switch &novideo=1 (no on-air picture, sound only) – to check whether the picture disturbs the sound on a guest's device
+2026-12-05T21:11:47 ok 6d9de3d0 Stations: meter 'nan' no longer breaks the status JSON (page error 'Unexpected token N'); leaving Hype Radio's live show queues the station's next song through its engine first (was ~12 s of silence on Ambiente); guest page test switch novideo removed

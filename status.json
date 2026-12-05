@@ -1,17 +1,18 @@
 {
- "time": "2026-12-05T20:43:21",
+ "time": "2026-12-05T21:11:47",
  "result": "ok",
- "commit": "f6956cf2919cf90de39930d45d0d9a492b2561e3",
- "subject": "Guest page: test switch &novideo=1 (no on-air picture, sound only) \u2013 to check whether the picture disturbs the sound on a guest's device",
+ "commit": "6d9de3d0b1f119b54a431f1090a1708fb1f267be",
+ "subject": "Stations: meter 'nan' no longer breaks the status JSON (page error 'Unexpected token N'); leaving Hype Radio's live show queues the station's next song through its engine first (was ~12 s of silence on Ambiente); guest page test switch novideo removed",
  "log": [
-  "20:43:20 update 09af3e89 \u2192 f6956cf2 \u00b7 1 file(s): web/guest/index.html",
-  "20:43:21 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "21:11:02 update f6956cf2 \u2192 6d9de3d0 \u00b7 2 file(s): engine/chan.py, web/guest/index.html",
+  "21:11:02 restart hype-channels",
+  "21:11:47 installed OK \u00b7 restarted: hype-channels"
  ],
  "guard": {
-  "song": "Chavant\u00e9 x Kleine John \u2013 Afterparty",
-  "listeners": 7,
+  "song": " \u2013 LIFE IS GOOD MIX #09 HOSTED BY DJ KROKZZ |AFRO | AMAPIANO | BOUYON | DANCEHALL | DEMBOW & MORE",
+  "listeners": 5,
   "obs": true,
-  "seg_age": 0.2,
+  "seg_age": 0.5,
   "problems": [],
   "ok": true
  },
