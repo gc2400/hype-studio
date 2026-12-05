@@ -81,6 +81,9 @@ html[data-station] .card.hi{border-color:var(--line2)}
 #hhead .hlive{display:inline-flex;align-items:center;gap:6px;border:1px solid #FF4D5E;background:transparent;color:#FF8A97;border-radius:10px;padding:0 11px;height:32px;cursor:pointer;font:800 11px Inter,system-ui,sans-serif;letter-spacing:.06em;white-space:nowrap}
 #hhead .hlive:hover{background:#2A1420;color:#fff}#hhead .hlive.ask{background:#FFE000;border-color:#FFE000;color:#061423}
 #hhead .hlive.on{background:#FF4D5E;color:#fff}#hhead .hlive.on:hover{background:#FF6676}#hhead .hlive.on.ask{background:#FFE000;border-color:#FFE000;color:#061423}
+#hhead .hlive.nag{animation:hnag 1s ease-in-out infinite}@keyframes hnag{50%{background:#FF4D5E;color:#fff}}
+#hNotLive{position:fixed;top:0;left:0;right:0;z-index:120;background:#C8102E;color:#fff;font:700 15px Inter,system-ui,sans-serif;padding:10px 16px;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;box-shadow:0 4px 18px rgba(0,0,0,.4)}
+#hNotLive button{border:0;border-radius:9px;padding:8px 14px;font:800 13px Inter,system-ui,sans-serif;cursor:pointer}#hNotLive .go{background:#fff;color:#C8102E}#hNotLive .no{background:rgba(255,255,255,.18);color:#fff}
 #hhead .hlive.off{opacity:.45;cursor:not-allowed}#hhead .hlive.off:hover{background:transparent;color:#FF8A97}
 #hhead .hlive .t{font:700 12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 #hhead #hRecT:empty,#hhead #hLiveT:empty,#hhead .hrec b:empty{display:none}   /* no time shown = no empty space on the right */
@@ -405,7 +408,29 @@ html[data-station] .card.hi{border-color:var(--line2)}
     lb.classList.toggle('on', on); lb.classList.toggle('ask', !!ask); lb.classList.toggle('off', !on && !(LVH && LVH.studio_online));
     hT(lb.querySelector('b'), ask ? (on ? 'END LIVE?' : 'GO LIVE?') : (on ? 'LIVE' : 'GO LIVE'));
     hT(h.querySelector('#hLiveT'), on && LVH.live_since && !ask ? fmtT(Date.now() / 1000 - LVH.live_since) : '');
+    notLive(on);
     lb.title = on ? 'You are LIVE – click twice to END LIVE (back to the automation)' : (LVH && !LVH.studio_online ? 'The studio is not connected – connect it on Broadcast first' : 'GO LIVE: your studio mix goes on air (click twice)');
+  }
+  // 5 Dec (an interview was done without GO LIVE – nothing on air, nothing recorded): your studio AND a guest are connected
+  // for 45 s while you are not LIVE -> a red bar on every panel page + GO LIVE blinks + the tab title says so. "I'm testing"
+  // hides it until the guests change (or 20 min).
+  let nlSince = 0, nlMute = null; const nlTitle = document.title;
+  function notLive(on) {
+    const gs = Object.entries((LVH && LVH.guests) || {}).filter(([, g]) => g.online).map(([k]) => k).sort().join(','), now = Date.now();
+    const cond = !on && LVH && LVH.studio_online && gs;
+    if (!cond) nlSince = 0; else if (!nlSince) nlSince = now;
+    if (nlMute && (nlMute.gs !== gs || now > nlMute.until)) nlMute = null;
+    const show = !!(cond && now - nlSince > 45000 && !nlMute);
+    let bar = document.getElementById('hNotLive');
+    if (show && !bar) {
+      bar = document.createElement('div'); bar.id = 'hNotLive'; bar.setAttribute('role', 'alert');
+      bar.innerHTML = '<span>● You are NOT LIVE – your studio and a guest are connected, but nothing goes on air or is recorded.</span><button class="go">GO LIVE now</button><button class="no">I\'m testing</button>';
+      bar.querySelector('.go').onclick = () => fetch('/api/live/on', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}'}).then(r => r.json()).then(d => { LVH = d; REC = d.rec; livePaint(); recPaint(); if (window.hypeLiveChanged) hypeLiveChanged(d); });
+      bar.querySelector('.no').onclick = () => { nlMute = {gs, until: Date.now() + 20 * 60000}; livePaint(); };
+      document.body.appendChild(bar);
+    }
+    if (!show && bar) bar.remove();
+    lb.classList.toggle('nag', show); document.title = show ? '● NOT LIVE – ' + nlTitle : nlTitle;
   }
   lb.onclick = () => {
     if (!(LVH && LVH.live) && !(LVH && LVH.studio_online)) { liveAsk = 0; hTip('Connect the studio first (Broadcast) – then you can go live'); return; }   // never live without the studio
