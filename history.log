@@ -680,3 +680,4 @@
 2026-12-05T20:43:21 ok f6956cf2 Guest page: test switch &novideo=1 (no on-air picture, sound only) – to check whether the picture disturbs the sound on a guest's device
 2026-12-05T21:11:47 ok 6d9de3d0 Stations: meter 'nan' no longer breaks the status JSON (page error 'Unexpected token N'); leaving Hype Radio's live show queues the station's next song through its engine first (was ~12 s of silence on Ambiente); guest page test switch novideo removed
 2026-12-05T21:12:51 ok f0988990 Panel: Media box above the Pads (all layouts); Media has its own Loop button on its card; AUX shows the last 2 songs that played from it (dim, ✓, drag back in) – the PLAYED tab is removed
+2026-12-05T21:13:57 ok 6eb599d9 Panel header: 'You are NOT LIVE' – studio and a guest connected for 45 s without GO LIVE: a red bar (GO LIVE now / I'm testing) on every panel page, GO LIVE blinks, the tab title says so

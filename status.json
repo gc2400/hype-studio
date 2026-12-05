@@ -1,17 +1,17 @@
 {
- "time": "2026-12-05T21:12:51",
+ "time": "2026-12-05T21:13:57",
  "result": "ok",
- "commit": "f0988990242a7771a56639ad2016c11728ede52a",
- "subject": "Panel: Media box above the Pads (all layouts); Media has its own Loop button on its card; AUX shows the last 2 songs that played from it (dim, \u2713, drag back in) \u2013 the PLAYED tab is removed",
+ "commit": "6eb599d997c59d11acae93815f147292f9361b3f",
+ "subject": "Panel header: 'You are NOT LIVE' \u2013 studio and a guest connected for 45 s without GO LIVE: a red bar (GO LIVE now / I'm testing) on every panel page, GO LIVE blinks, the tab title says so",
  "log": [
-  "21:12:51 update 6d9de3d0 \u2192 f0988990 \u00b7 1 file(s): web/panel/index.html",
-  "21:12:51 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "21:13:56 update f0988990 \u2192 6eb599d9 \u00b7 1 file(s): web/panel/header.js",
+  "21:13:57 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
   "song": " \u2013 LIFE IS GOOD MIX #09 HOSTED BY DJ KROKZZ |AFRO | AMAPIANO | BOUYON | DANCEHALL | DEMBOW & MORE",
   "listeners": 5,
   "obs": true,
-  "seg_age": 1.5,
+  "seg_age": 0.4,
   "problems": [],
   "ok": true
  },
