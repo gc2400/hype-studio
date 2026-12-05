@@ -1,18 +1,17 @@
 {
- "time": "2026-12-05T21:11:47",
+ "time": "2026-12-05T21:12:51",
  "result": "ok",
- "commit": "6d9de3d0b1f119b54a431f1090a1708fb1f267be",
- "subject": "Stations: meter 'nan' no longer breaks the status JSON (page error 'Unexpected token N'); leaving Hype Radio's live show queues the station's next song through its engine first (was ~12 s of silence on Ambiente); guest page test switch novideo removed",
+ "commit": "f0988990242a7771a56639ad2016c11728ede52a",
+ "subject": "Panel: Media box above the Pads (all layouts); Media has its own Loop button on its card; AUX shows the last 2 songs that played from it (dim, \u2713, drag back in) \u2013 the PLAYED tab is removed",
  "log": [
-  "21:11:02 update f6956cf2 \u2192 6d9de3d0 \u00b7 2 file(s): engine/chan.py, web/guest/index.html",
-  "21:11:02 restart hype-channels",
-  "21:11:47 installed OK \u00b7 restarted: hype-channels"
+  "21:12:51 update 6d9de3d0 \u2192 f0988990 \u00b7 1 file(s): web/panel/index.html",
+  "21:12:51 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
   "song": " \u2013 LIFE IS GOOD MIX #09 HOSTED BY DJ KROKZZ |AFRO | AMAPIANO | BOUYON | DANCEHALL | DEMBOW & MORE",
   "listeners": 5,
   "obs": true,
-  "seg_age": 0.5,
+  "seg_age": 1.5,
   "problems": [],
   "ok": true
  },

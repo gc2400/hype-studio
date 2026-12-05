@@ -679,3 +679,4 @@
 2026-12-05T17:52:21 ok 09af3e89 Song starts no longer clipped: own fade-in for the new song in the mix (Liquidsoap's fade.in held it at 0 for its first frame(s), 60-90 ms on ~1 in 4 songs); temporary listening point/test code removed
 2026-12-05T20:43:21 ok f6956cf2 Guest page: test switch &novideo=1 (no on-air picture, sound only) – to check whether the picture disturbs the sound on a guest's device
 2026-12-05T21:11:47 ok 6d9de3d0 Stations: meter 'nan' no longer breaks the status JSON (page error 'Unexpected token N'); leaving Hype Radio's live show queues the station's next song through its engine first (was ~12 s of silence on Ambiente); guest page test switch novideo removed
+2026-12-05T21:12:51 ok f0988990 Panel: Media box above the Pads (all layouts); Media has its own Loop button on its card; AUX shows the last 2 songs that played from it (dim, ✓, drag back in) – the PLAYED tab is removed
