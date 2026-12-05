@@ -1,11 +1,13 @@
 {
- "time": "2026-12-05T21:13:57",
+ "time": "2026-12-05T21:24:58",
  "result": "ok",
- "commit": "6eb599d997c59d11acae93815f147292f9361b3f",
- "subject": "Panel header: 'You are NOT LIVE' \u2013 studio and a guest connected for 45 s without GO LIVE: a red bar (GO LIVE now / I'm testing) on every panel page, GO LIVE blinks, the tab title says so",
+ "commit": "f66bba5190eac8a587af16c949df1bc2281e805a",
+ "subject": "Engine: \u25b6 play now on an AUX song / DJ deck play after STOP starts it (was: stayed stopped, STOP had to be pressed again); the last 2 songs played from each AUX are in the state (aux_played) for the AUX list",
  "log": [
-  "21:13:56 update f0988990 \u2192 6eb599d9 \u00b7 1 file(s): web/panel/header.js",
-  "21:13:57 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "21:24:13 update 6eb599d9 \u2192 f66bba51 \u00b7 1 file(s): engine/engine.py",
+  "21:24:13 restart hype-engine@*",
+  "21:24:13 restart hype-engine",
+  "21:24:58 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
  ],
  "guard": {
   "song": " \u2013 LIFE IS GOOD MIX #09 HOSTED BY DJ KROKZZ |AFRO | AMAPIANO | BOUYON | DANCEHALL | DEMBOW & MORE",
