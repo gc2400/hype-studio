@@ -16,7 +16,7 @@ html.ch-eng:not(.ch-tv) #cScenes,html.ch-eng:not(.ch-tv) #cTvm,html.ch-eng #live
 #pads .pad small,#tvPads .pad small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* 5 Dec: PADS and MEDIA share one place (tabs) */
 html:not(.pm-media) #cTvm,html.pm-media #cPads{display:none!important}
-html.ch-eng:not(.ch-tv) .pmtab{display:none}html.ch-eng:not(.ch-tv).pm-media #cPads{display:flex!important}
+.pmlab{display:none}html.ch-eng:not(.ch-tv) .pmtab{display:none}html.ch-eng:not(.ch-tv) .pmlab{display:inline}html.ch-eng:not(.ch-tv).pm-media #cPads{display:flex!important}
 .pmtab .btn.on{background:var(--c,#05A9C6);border-color:var(--c,#05A9C6);color:#061423}.pmtab .btn.air::after{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:#FF4D5E;margin-left:6px;vertical-align:middle}
 [data-pltab].drop{outline:2px dashed var(--y)}
 /* 5 Dec: the playlist / AUX / fixed list and the library list end at the bottom of the screen and scroll inside (fitLists) */
@@ -159,7 +159,7 @@ body.fitl #log.scr,body.fitl #aux.scr,body.fitl #fixedList.scr{scrollbar-color:#
         <div class="row" id="lvRest" style="gap:6px"></div>
       </div>
       <div class="card" id="cPads">
-        <div class="row between"><span class="bjoin pmtab" role="tablist" aria-label="Pads or media"><button class="btn sm" data-pm="pads" role="tab">PADS</button><button class="btn sm" data-pm="media" role="tab">MEDIA</button></span><span class="row" style="gap:6px"><span class="muted" id="padSum" style="font-size:11px"></span><button class="btn sm ic" id="padGear" aria-expanded="false" aria-label="Pad settings" title="Duck, video, loop, edit pads">⚙︎</button><button class="btn sm red ic" id="bPadStop" aria-label="Stop pads" title="Stop pads (and media)"><svg viewBox="0 0 24 24" aria-hidden="true" width="14" height="14"><rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor"/></svg></button></span></div>
+        <div class="row between"><span class="lab pmlab">Pads</span><span class="bjoin pmtab" role="tablist" aria-label="Pads or media"><button class="btn sm" data-pm="pads" role="tab">PADS</button><button class="btn sm" data-pm="media" role="tab">MEDIA</button></span><span class="row" style="gap:6px"><span class="muted" id="padSum" style="font-size:11px"></span><button class="btn sm ic" id="padGear" aria-expanded="false" aria-label="Pad settings" title="Duck, video, loop, edit pads">⚙︎</button><button class="btn sm red ic" id="bPadStop" aria-label="Stop pads" title="Stop pads (and media)"><svg viewBox="0 0 24 24" aria-hidden="true" width="14" height="14"><rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor"/></svg></button></span></div>
         <div class="subbox" id="padOpts" hidden><div class="row" style="gap:6px;flex-wrap:wrap" id="padOptRow"><button class="btn sm" id="bDuck" aria-pressed="false" title="When on, the music dips while a pad plays">DUCK: OFF</button><button class="btn sm" id="bPVid" aria-pressed="false" title="When on, pads with a video (▶) also show their video full screen over what's on air">▶ VIDEO: OFF</button><button class="btn sm" id="bPLoop" aria-pressed="false" title="When on, a pad you start repeats until you click it again (or STOP PADS)">⟳ LOOP: OFF</button><span style="flex:1"></span><button class="btn sm" id="padEdit" title="Add banks, add or remove pads">Edit pads</button></div></div>
         <div class="banks" id="padBanks"></div>
         <div class="row" id="padEditBar" hidden style="gap:6px;flex-wrap:wrap">
