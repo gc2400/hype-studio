@@ -170,11 +170,7 @@ async function join(video) {
   ret = HypeRTC.keep('studio', async () => { const r = await HypeRTC.play('mixminus', {key: T}); $('#studio').srcObject = r.stream; applySink(); $('#studio').play().catch(() => {}); return r; }, () => {});
   clearInterval(othersT); othersT = setInterval(listenOthers, 2000); listenOthers();
   // what is on air: a small picture (it follows your connection), next to your own camera - no sound (you hear the studio)
-  document.body.classList.add('incall');
-  // 5 Dec: test switch – &novideo=1 in the guest link: no on-air picture (only the sound), to find out whether the picture
-  // disturbs the sound on the guest's device
-  if (/[?&]novideo=1/.test(location.search)) return;
-  $('#airBox').hidden = false;
+  document.body.classList.add('incall'); $('#airBox').hidden = false;
   air = HypeRTC.keep('air', async () => { const r = await HypeRTC.play('guestview', {key: T, video: true, audio: false}); $('#air').srcObject = r.stream; $('#air').play().catch(() => {});
     $('#air').onplaying = () => { $('#airWait').hidden = true; }; return r; }, () => {});
 }

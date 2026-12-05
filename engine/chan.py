@@ -84,6 +84,11 @@ def akey(a):
     return [x for x in o if x not in ("club hype", "hype radio", "hype radio tv", "hype")] or o
 
 
+def fin(x):
+    """A meter value from Liquidsoap; "nan" (a silent station: 5 Dec, the page showed "Unexpected token 'N'… not valid JSON")
+    becomes -90 dB, so the status stays valid JSON."""
+    v = float(x)
+    return v if v == v and abs(v) != float("inf") else -90.0
 class Adopted:
     """A radio engine / HLS process started by an earlier hype-channels (it keeps running over an update of this service)."""
     def __init__(self, pid): self.pid = pid; self.returncode = None
@@ -540,7 +545,7 @@ class Channel:
                 self.start_procs(); self.tick()
                 try:
                     v = self.tel("radio.level", 1).split()
-                    vals = [float(x) for x in v]; self.level = vals[:2] if len(vals) >= 2 else None; self.meter = vals
+                    vals = [fin(x) for x in v]; self.level = vals[:2] if len(vals) >= 2 else None; self.meter = vals
                     if getattr(self, "fresh", False):          # a (re)started radio engine never starts with the music dipped (a pad was ducking when it stopped)
                         self.tel("var.set duck_lvl = 1.0", 1); self.fresh = False
                 except (OSError, ValueError): self.level = None
@@ -786,7 +791,7 @@ class EngineChannel(Channel):
                     if "refused" in str(e): self.unit("start")
                 try:
                     v = self.tel("radio.level", 1).split()
-                    if len(v) >= 2: self.level = [float(v[0]), float(v[1])]; self.meter = [float(x) for x in v[:9]]
+                    if len(v) >= 2: self.level = [fin(v[0]), fin(v[1])]; self.meter = [fin(x) for x in v[:9]]
                 except Exception: pass
                 if time.time() - last_l > 15: last_l = time.time(); self.count_listeners()
                 try: self.join_step()
@@ -809,7 +814,13 @@ class EngineChannel(Channel):
         if want and not on:
             self.tel("var.set ext_on = true"); self.sim = True; self.joined = True; log.info("%s: joins Hype Radio's live show", self.id)
         elif not want and on:
-            self.tel("var.set ext_on = false"); self.tel("radio.skip"); self.sim = False      # (its own NEXT song, not the rest of the waiting one)
+            # its own NEXT song, not the rest of the waiting one. 5 Dec: through the station's engine (NEXT = queue the next item
+            # + skip), first, while the live sound still plays – was a plain radio.skip with nothing queued: ~12 s of silence on
+            # Ambiente after the show (the engine only noticed the dead air later)
+            try: self.eng("/cmd/next", {}, timeout=6); time.sleep(0.5)
+            except Exception as e:
+                log.warning("%s: next song after the live show: %s", self.id, e); self.tel("radio.skip")
+            self.tel("var.set ext_on = false"); self.sim = False
             log.info("%s: back to its own programme", self.id)
         else: self.sim = on
         if getattr(self, "joined", False) and not MAIN_LIVE["on"] and self.cfg.get("join_live"):
