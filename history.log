@@ -692,3 +692,4 @@
 2026-12-05T22:42:52 ok d536941a Panel: back to one page scrollbar – the columns no longer scroll on their own (Gianno: keep only the page's scrollbar)
 2026-12-05T22:44:57 ok 53748afa Panel: the playlist (MAIN / AUX / FIXED) and the library list end at the bottom of the screen and scroll inside – the page fits the screen height (wide screen, On Air / Live)
 2026-12-05T22:48:04 ok 0a6c2164 Header: the compact size on every window width (was only up to 1320 px) – the same size on every page, side by side too
+2026-12-05T22:51:11 ok ddfc4bd1 Panel: list heights only change on a real change (no small up-and-down), adjust at once and smoothly when the mixer / filters above them open or close; the playlist's scrollbar only shows while you scroll
