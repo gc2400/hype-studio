@@ -1,17 +1,19 @@
 {
- "time": "2026-12-05T22:29:31",
+ "time": "2026-12-05T22:32:22",
  "result": "ok",
- "commit": "71be6b2ee78fb851ecf0171b3638d901b4d2938c",
- "subject": "Panel: pads and media tiles keep one size (long names cut after 2 lines, full name on hover); media Loop moved into the Media settings (shown as 'Loop' next to the gear when on)",
+ "commit": "5e9128c3409dbcb32dff74a789f689d8b16f6f36",
+ "subject": "Engine: AGC waits at 0 dB while the studio / a joined live show is on air (its meter stood still and it turned the music to the Mixcast up, up to +6 dB); MANUAL with an empty AUX = a planned stop also after a jump in the song (was: dead air + guard restart); LIVE studio loop: median of the last 3, measured more often with guests; Studio page music buffer 450 ms for a steady loop",
  "log": [
-  "22:29:31 update f66bba51 \u2192 71be6b2e \u00b7 1 file(s): web/panel/index.html",
-  "22:29:31 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "22:31:37 update 71be6b2e \u2192 5e9128c3 \u00b7 3 file(s): engine/engine.py, engine/live.py, web/panel/studio.html",
+  "22:31:37 restart hype-engine@*",
+  "22:31:37 restart hype-engine",
+  "22:32:22 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
  ],
  "guard": {
   "song": "MBA | Festival Macumba \u2013 Vunzige Deuntjes Stage | Amsterdam",
-  "listeners": 6,
+  "listeners": 7,
   "obs": true,
-  "seg_age": 1.1,
+  "seg_age": 0.9,
   "problems": [],
   "ok": true
  },
