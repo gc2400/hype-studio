@@ -1,17 +1,17 @@
 {
- "time": "2026-12-05T22:39:43",
+ "time": "2026-12-05T22:41:48",
  "result": "ok",
- "commit": "9da1ac23e76aabfc4e2664b2e2d4565a4453364c",
- "subject": "Panel: the columns' scrollbar is thin and dark, only visible while the mouse is over the column (was a wide white bar)",
+ "commit": "9c7caae2279a1b5e2351e51053a74e23dae2c5c2",
+ "subject": "Broadcast: the 3 steps (connect studio, live on, go live) as coloured sections \u2013 red = still to do, green = done; GO LIVE is step 3",
  "log": [
-  "22:39:43 update f0c6ee33 \u2192 9da1ac23 \u00b7 1 file(s): web/panel/index.html",
-  "22:39:43 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "22:41:48 update 9da1ac23 \u2192 9c7caae2 \u00b7 1 file(s): web/panel/studio.html",
+  "22:41:48 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
   "song": "MBA | Festival Macumba \u2013 Vunzige Deuntjes Stage | Amsterdam",
   "listeners": 6,
   "obs": true,
-  "seg_age": 1.7,
+  "seg_age": 0.8,
   "problems": [],
   "ok": true
  },

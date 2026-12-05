@@ -688,3 +688,4 @@
 2026-12-05T22:36:33 ok 0756efbb Broadcast page: fix – a comment cut off the rest of the music player line (page did not work)
 2026-12-05T22:38:38 ok f0c6ee33 Header: the TV dot was grey on every page except On Air (its line had ended up inside a comment); On Air: a STOP you pressed in MANUAL = amber dot (like the other pages); Broadcast: 'Show reports' clicked again hides them
 2026-12-05T22:39:43 ok 9da1ac23 Panel: the columns' scrollbar is thin and dark, only visible while the mouse is over the column (was a wide white bar)
+2026-12-05T22:41:48 ok 9c7caae2 Broadcast: the 3 steps (connect studio, live on, go live) as coloured sections – red = still to do, green = done; GO LIVE is step 3
