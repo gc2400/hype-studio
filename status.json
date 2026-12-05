@@ -1,17 +1,17 @@
 {
- "time": "2026-12-05T23:01:33",
+ "time": "2026-12-05T23:24:06",
  "result": "ok",
- "commit": "debb0e8e597166bf5a4ca88eb1c7c65ecce25f4d",
- "subject": "Panel scenes: camera tab k = the full-screen CAM 1 \u2026 CAM k + the scenes with k cameras (not all 1-camera scenes)",
+ "commit": "ceedf3f25c81d7cc278cc86016daf0562aacdf74",
+ "subject": "Broadcast: a guest with a weak line (5%+ lost) gets a red frame + a clear warning on their card and a chip in the STATUS row (was only small text)",
  "log": [
-  "23:01:33 update 3145553d \u2192 debb0e8e \u00b7 1 file(s): web/panel/index.html",
-  "23:01:33 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "23:24:06 update debb0e8e \u2192 ceedf3f2 \u00b7 1 file(s): web/panel/studio.html",
+  "23:24:06 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
-  "song": "MBA | Festival Macumba \u2013 Vunzige Deuntjes Stage | Amsterdam",
+  "song": "Feid x El Americano 4KT x Pirlo \u2013 PARADIXE",
   "listeners": 6,
   "obs": true,
-  "seg_age": 0.1,
+  "seg_age": 1.2,
   "problems": [],
   "ok": true
  },
