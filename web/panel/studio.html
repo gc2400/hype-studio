@@ -349,7 +349,7 @@ async function connect() {
     }
     // music back to the Mixcast USB fader
     const ma = audEl('ma'); LIVE_.ma = ma;
-    conns.music = HypeRTC.keep('music', async alive => { const r = await HypeRTC.play((L && L.return_path) || 'return', {key: KEY, bufferMs: 450});      // 5 Dec: 450 (was 200) – a steady loop: Chrome's buffer moved between ~0.25 and 0.55 s, so music videos started a bit early or late while LIVE if (!alive()) return r; /* clean music for the Mixcast (a buffer that is too short makes the player speed up / slow down) */ await musicAttach(ma, r.stream, '#dMusic', 'Music'); meterTo(r.stream, 'mMusic'); return r; }, setState);
+    conns.music = HypeRTC.keep('music', async alive => { const r = await HypeRTC.play((L && L.return_path) || 'return', {key: KEY, bufferMs: 450}); /* 5 Dec: 450 (was 200) – a steady loop: Chrome's buffer moved between ~0.25 and 0.55 s, so music videos started a bit early or late while LIVE */ if (!alive()) return r; /* clean music for the Mixcast (a buffer that is too short makes the player speed up / slow down) */ await musicAttach(ma, r.stream, '#dMusic', 'Music'); meterTo(r.stream, 'mMusic'); return r; }, setState);
     // AUX 2 (deck 2) to the second output – silent unless Split is on and deck 2 plays
     if ($('#dMusic2').value) music2Start();
     toast('Studio connected – check the meters, then GO LIVE');
