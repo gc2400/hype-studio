@@ -1310,6 +1310,7 @@ class Engine:
             for t_, p_, a_ in c0.execute("SELECT started, path, artist FROM asrun WHERE started > ? AND path IS NOT NULL ORDER BY started", (time.time() - TITLE_SEP,)):
                 self.picker.recent.append((t_, p_, artist_key(a_ or "")))
         except Exception as e: log.warning("recent plays: %s", e)
+        self.catch_up_on_air(c0)
         kept = self.restore_plan(c0)
         if kept: pass        # Up next is back exactly as it was: its playlist positions stay used (snaps loaded with it)
         else:
@@ -1341,6 +1342,29 @@ class Engine:
                     a_ = getattr(self, "_aired", None) or {}
                     if a_.get("path") == r[0]: self.now.update({k_: a_[k_] for k_ in ("id", "src", "deck", "id_over", "event") if k_ in a_})   # (its deck / source survive the restart)
         except Exception as e: log.warning("restore now: %s", e)
+    def catch_up_on_air(self, c):
+        """5 Dec 13:30: the engine restarted at the very moment the radio started the next song (Hisa Bo Man) – the radio's
+        "song started" message reached no-one. The engine still thought the sweeper was on air (panel stuck on it, the TV
+        re-cued the 8 s sweeper video to 27 s = black) and queued the song AGAIN: it played twice. Now, at start, ask the radio
+        what is really on air; a song the engine did not see is written into the as-run first (with its real start time), so
+        "what is playing" and Up next are right."""
+        try:
+            rids = [x for x in self.liq.cmd("request.on_air").split() if x.isdigit()]
+            if not rids: return
+            md = {}
+            for ln in self.liq.cmd("request.metadata %s" % rids[-1]).splitlines():
+                m_ = re.match(r'^(\w+)="(.*)"$', ln.strip())
+                if m_: md[m_.group(1)] = m_.group(2)
+            path = md.get("hype_path"); t_on = float(md.get("on_air_timestamp") or 0)
+            if not path or not t_on or time.time() - t_on > 3600: return
+            last = c.execute("SELECT path, started FROM asrun ORDER BY id DESC LIMIT 1").fetchone()
+            if last and last[0] == path and abs(last[1] - t_on) < 30: return          # the engine saw it
+            r = c.execute("SELECT artist, title, folder, mode, section FROM items WHERE path=?", (path,)).fetchone()
+            if not r: return
+            c.execute("INSERT INTO asrun(started,path,artist,title,folder,mode,clip,scene,kind) VALUES(?,?,?,?,?,?,?,?,?)",
+                      (t_on, path, r[0], r[1], r[2], r[3], None, None, r[4])); c.commit()
+            log.info("after the restart: %s – %s is on air since %s (the engine missed its start) – taken over", r[0], r[1], time.strftime("%H:%M:%S", time.localtime(t_on)))
+        except Exception as e: log.warning("on air after restart: %s", e)
     def restore_plan(self, c):
         """After an engine restart (update, repair): Up next comes back exactly as it was - same songs, same order - when it
         was saved less than 20 min ago. The queued song (Liquidsoap is cleared at start) goes back to the top, unless it
