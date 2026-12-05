@@ -1,17 +1,17 @@
 {
- "time": "2026-12-05T22:52:14",
+ "time": "2026-12-05T22:59:27",
  "result": "ok",
- "commit": "cd99ab5c8a61c525bbdb0f65ff7297beddc4ed76",
- "subject": "Panel: pads and media 3 rows per page again",
+ "commit": "3145553de14f08b63dd4ea9fb0286cdd77cc3b8f",
+ "subject": "Panel scenes: camera tabs build on each other \u2013 1 = scenes with camera 1, 2 = cameras 1-2, 3 = cameras 1-3, 4 = all (was: exactly that many cameras on screen)",
  "log": [
-  "22:52:14 update ddfc4bd1 \u2192 cd99ab5c \u00b7 1 file(s): web/panel/index.html",
-  "22:52:14 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "22:59:27 update cd99ab5c \u2192 3145553d \u00b7 1 file(s): web/panel/index.html",
+  "22:59:27 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
   "song": "MBA | Festival Macumba \u2013 Vunzige Deuntjes Stage | Amsterdam",
   "listeners": 6,
   "obs": true,
-  "seg_age": 1.5,
+  "seg_age": 0.2,
   "problems": [],
   "ok": true
  },
