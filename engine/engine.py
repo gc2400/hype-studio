@@ -5073,6 +5073,68 @@ def obs_restored():
     resync_tv(force=True)
     E.tv.fresh = 0
     log.info("after OBS restart: logo / graphics at %d %%, the music video put back in step", 0 if GFX["hide"] else 100)
+TV_SYNC = {"on": True, "min_ms": 80, "max_fix": 2}      # 6 Dec: the TV's music-video sync, checked on every song and put right
+TV_SYNC_DONE = {}
+def tv_sync_check(n, tvf):
+    """One measurement of the music video on TV now (a separate low-priority process: /opt/hype/synccorr.py) -> dict or None."""
+    pos = (n.get("cue_start") or 0) + (time.time() - n["started"])
+    arg = json.dumps({"song": os.path.join(ROOT, n["path"]), "tv": tvf, "pos": pos})
+    try:
+        r = subprocess.run(["nice", "-n", "10", "python3", "-I", "/opt/hype/synccorr.py", arg], capture_output=True, text=True, timeout=60)
+        return json.loads(r.stdout.strip().splitlines()[-1])
+    except Exception as e: log.warning("TV sync check: %s", e); return None
+def tv_sync_fix(n, tvf, kf, ms):
+    """Put the picture right by ms (> 0: the picture is ahead): the same clip waits paused in the hidden player at a keyframe
+    ~2 s ahead and starts at the corrected moment, then the TV cuts over to it (the precise way songs start: ~0.04 s;
+    a plain seek lands 0.2-0.37 s off – 4 Dec). The sound is never touched."""
+    cue = n.get("cue_start") or 0
+    cs_v = cue + (time.time() - n["started"]) + 2.0            # a 'cue point' ~2 s ahead: preload() takes the keyframe after it
+    E.tv.preload(tvf, cs_v, kf)
+    pre = getattr(E.tv, "pre", None)
+    if not pre or pre.get("file") != tvf: log.info("TV sync: no keyframe to restart on – left as it is"); return False
+    if tv_now().get("started") != n.get("started"): E.tv.pre = None; return False
+    # show() starts it when the sound reaches the keyframe: cue_start + (now - t0) = where the sound is, shifted by ms
+    E.tv.show("clip", tvf, cs_v, False, 0.0, kf, t0=n["started"] + ms / 1000.0 + (cs_v - cue))
+    return True
+def tv_sync_loop():
+    """Every music video (Hype Radio's or the station's the TV follows): ~12 s in, the TV picture is measured against the sound;
+    more than 80 ms apart -> put right (max 2x per song), then measured once more. Not during LIVE (your studio mix is the sound),
+    not for paired videos (their own sound), only while the music video is on screen."""
+    time.sleep(30)
+    while True:
+        time.sleep(2)
+        try:
+            if not TV_SYNC["on"] or getattr(E.live, "live", False) or E.tv.scene != "Music video": continue
+            if (E.stopped and not TVF["ch"]) or (TVF["ch"] and TVF.get("stopped")): continue
+            n = tv_now() or {}
+            if n.get("mode") != "clip" or not n.get("path") or not n.get("started"): continue
+            key = (n["path"], n["started"]); st_ = TV_SYNC_DONE.setdefault(key, {"fix": 0, "next": n["started"] + 12})
+            if len(TV_SYNC_DONE) > 50:
+                for k_ in list(TV_SYNC_DONE)[:-20]: TV_SYNC_DONE.pop(k_, None)
+            if st_.get("end") or time.time() < st_["next"]: continue
+            left = (n.get("cue_mix") or n.get("cue_end") or n.get("duration") or 0) - ((n.get("cue_start") or 0) + time.time() - n["started"])
+            if left < 35 or os.getloadavg()[0] > 14: st_["end"] = True; continue
+            c = dbc(); tvf = tv_file(c, n["path"]); kf = keyframes(c, n["path"])
+            if not kf or not tvf.startswith("/srv/hype-data/tv/"): st_["end"] = True; continue
+            gen0 = E.tv.gen
+            r = tv_sync_check(n, tvf)
+            if (tv_now() or {}).get("started") != n["started"] or E.tv.gen != gen0: continue
+            title = "%s – %s" % (n.get("artist"), n.get("title"))
+            if not r or not r.get("ok"):
+                st_["tries"] = st_.get("tries", 0) + 1; st_["next"] = time.time() + 8
+                if st_["tries"] >= 3: st_["end"] = True; log.info("TV sync: %s – not measurable (dark / still picture), left as it is", title)
+                continue
+            ms = r["ms"]
+            if abs(ms) < TV_SYNC["min_ms"]:
+                st_["end"] = True; log.info("TV sync: %s – in sync (%+d ms)%s", title, ms, " after the correction" if st_["fix"] else "")
+                continue
+            if st_["fix"] >= TV_SYNC["max_fix"]:
+                st_["end"] = True; log.warning("TV sync: %s – still %+d ms after %d corrections, left as it is", title, ms, st_["fix"]); continue
+            log.info("TV sync: %s – picture %d ms %s the sound: put right", title, abs(ms), "ahead of" if ms > 0 else "behind")
+            st_["fix"] += 1; st_["next"] = time.time() + 12
+            if not tv_sync_fix(n, tvf, kf, ms): st_["end"] = True
+        except Exception as e:
+            log.warning("TV sync loop: %s", e); time.sleep(10)
 def resync_tv(force=False, early=False):
     """After an OBS or engine restart: show the clip of the song on air again, at the right spot. force: right now (after a jump)."""
     if (E.stopped and not TVF["ch"]) or (TVF["ch"] and TVF.get("stopped")):      # stopped: Branding stays
@@ -6660,6 +6722,7 @@ if __name__ == "__main__":
     threading.Thread(target=recap_loop, daemon=True).start()
     threading.Thread(target=media_in_loop, daemon=True).start()
     threading.Thread(target=hl_sync_loop, daemon=True).start()
+    threading.Thread(target=tv_sync_loop, daemon=True).start()   # 6 Dec: every music video's sync measured + put right
     highlights.start()      # (6 Dec: Library → Recordings → Highlights renders its clips one at a time in the background)
     try: MEDIA_VOL["v"] = float(planner.get_setting(dbc(), "media_vol", 1.0))
     except Exception: pass
