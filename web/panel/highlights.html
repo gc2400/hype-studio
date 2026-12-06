@@ -18,16 +18,18 @@ button,input,select{font-family:inherit}
 .btn:hover{border-color:var(--b)}.btn.y{background:var(--y);color:#061423;border-color:var(--y)}.btn.sm{min-height:30px;font-size:12px;padding:0 9px}.btn[disabled]{opacity:.5;cursor:default}
 .muted{color:var(--mut);font-size:12px}.lab{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
 select,input[type=text],input[type=number]{background:var(--deep);border:1px solid var(--line2);border-radius:9px;color:var(--txt);min-height:34px;padding:0 9px;font-size:13px;width:100%}
-.recs{display:flex;gap:8px;flex-wrap:wrap}.rec{cursor:pointer;padding:8px 12px;border-radius:11px;background:var(--deep);border:1px solid var(--line2);font-size:13px;font-weight:700}
-.rec.on{border-color:var(--y);box-shadow:0 0 0 1px var(--y)}.rec small{display:block;color:var(--mut);font-weight:600;font-size:11px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
-.mo{background:var(--deep);border:1px solid var(--line2);border-radius:14px;padding:10px;display:grid;grid-template-columns:150px 1fr;gap:10px}
-.mo .pv{width:150px;aspect-ratio:9/16;border-radius:10px;overflow:hidden;background:#000;position:relative;display:flex;align-items:center;justify-content:center}
+#recSel{max-width:520px;font-size:14px;font-weight:700;min-height:40px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(520px,1fr));gap:14px}
+.mo{background:var(--deep);border:1px solid var(--line2);border-radius:14px;padding:12px;display:grid;grid-template-columns:190px 1fr;gap:14px}
+.mo .pv{width:190px;aspect-ratio:9/16;border-radius:12px;overflow:hidden;background:#000;position:relative;display:flex;align-items:center;justify-content:center}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:9px;overflow:hidden}.seg button{border:0;background:var(--card2);color:var(--mut);font-weight:800;font-size:12px;padding:0 12px;min-height:34px;cursor:pointer}.seg button.on{background:var(--b);color:#061423}
+.tm{display:flex;align-items:center;gap:4px}.tm input{width:74px;text-align:center;font-family:'JetBrains Mono',monospace}.tm .btn{min-width:34px;justify-content:center;padding:0}
+.make{width:100%;justify-content:center;min-height:40px;font-size:14px}
 .mo .pv img{width:100%;height:100%;object-fit:cover}.mo .pv video{width:100%;height:100%;object-fit:cover}
 .mo .pv .st{position:absolute;left:6px;top:6px;font-size:10px;font-weight:900;letter-spacing:.06em;padding:2px 7px;border-radius:6px;background:#061423cc}
 .kind{font-size:10px;font-weight:900;letter-spacing:.08em;padding:2px 7px;border-radius:999px;background:var(--card2);color:var(--b)}
 .f{display:flex;flex-direction:column;gap:5px;min-width:0}.f label{font-size:10px;font-weight:800;color:var(--mut);letter-spacing:.08em;text-transform:uppercase;margin-top:2px}
-.two{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#0F2B44;border:1px solid #23496B;padding:10px 16px;border-radius:12px;font-weight:600;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none}.toast.on{opacity:1}
 </style>
 </head>
@@ -36,7 +38,7 @@ select,input[type=text],input[type=number]{background:var(--deep);border:1px sol
   <header id="hhead"></header><script src="/panel/header.js?v=1793567541"></script>
   <section class="card">
     <div class="row" style="justify-content:space-between"><span class="lab">Highlights · short clips from your live shows for Reels, TikTok and Shorts</span><a class="btn sm" href="library.html">← Library</a></div>
-    <div class="recs" id="recs"><span class="muted">Loading recordings…</span></div>
+    <div class="row"><select id="recSel" aria-label="Recording"><option>Loading recordings…</option></select><span class="muted" id="recInfo"></span></div>
   </section>
   <section class="card" id="cMo" hidden>
     <div class="row"><b id="rTitle" style="font-size:16px"></b><span class="muted" id="rInfo"></span><span style="flex:1"></span>
@@ -60,9 +62,11 @@ const furl = (f, dl) => `../api/highlight_file?rec=${encodeURIComponent(REC)}&f=
 function recsLoad() {
   get('highlights').then(d => { const L = d.recordings || [];
     if (!REC && L.length) REC = L[0].rec;
-    $('#recs').innerHTML = L.length ? L.map(r => `<div class="rec ${r.rec === REC ? 'on' : ''}" data-rec="${esc(r.rec)}">${esc(r.rec.replace(/\.mp4$/, '').replace(/_/g, ' '))}<small>${(r.size / 1073741824).toFixed(1)} GB${r.moments ? ' · ' + r.moments + ' moments' : ''}${r.clips ? ' · ' + r.clips + ' clips' : ''}</small></div>`).join('')
-      : '<span class="muted">No TV recordings yet – record a live show first (it records by itself when you GO LIVE).</span>';
-    $$('#recs [data-rec]').forEach(b => b.onclick = () => { REC = b.dataset.rec; history.replaceState(null, '', '?rec=' + encodeURIComponent(REC)); $$('#recs .rec').forEach(x => x.classList.toggle('on', x === b)); load(); });
+    const nice = r => { const m = r.rec.match(/^(\d{4})-(\d\d)-(\d\d) (\d\d)(\d\d) (.+)\.mp4$/); const nm = (m ? m[6] : r.rec).replace(/_/g, ' ');
+      const dt = m ? new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString([], {weekday: 'short', day: 'numeric', month: 'short'}) + ' ' + m[4] + ':' + m[5] : '';
+      return `${dt} · ${nm} · ${(r.size / 1073741824).toFixed(1)} GB${r.clips ? ' · ' + r.clips + ' clips' : r.moments ? ' · ' + r.moments + ' moments' : ''}`; };
+    $('#recSel').innerHTML = L.length ? L.map(r => `<option value="${esc(r.rec)}" ${r.rec === REC ? 'selected' : ''}>${esc(nice(r))}</option>`).join('') : '<option>No TV recordings yet</option>';
+    $('#recSel').onchange = () => { REC = $('#recSel').value; history.replaceState(null, '', '?rec=' + encodeURIComponent(REC)); $('#mos').dataset.sig = ''; load(); };
     if (REC) load();
   });
 }
@@ -82,17 +86,25 @@ function render() {
     const done = m.state === 'done' && m.clip, st = m.state === 'rendering' ? 'MAKING…' : m.state === 'queued' ? 'WAITING' : m.state === 'error' ? 'FAILED' : done ? 'READY' : '';
     return `<div class="mo" data-id="${m.id}">
       <div class="pv">${done ? `<video src="${furl(m.clip)}" controls playsinline preload="metadata"></video>` : `<img src="${furl(m.id + '.jpg')}" alt="" loading="lazy">`}${st ? `<span class="st" style="color:${done ? 'var(--g)' : m.state === 'error' ? 'var(--r)' : 'var(--y)'}">${st}</span>` : ''}</div>
-      <div class="f"><div class="row" style="gap:6px"><span class="kind">${KIND[m.kind] || 'MOMENT'}</span><span class="muted">${fmt(m.start)} in the show</span><span style="flex:1"></span><button class="btn sm" data-del title="Remove this moment">✕</button></div>
-        <label>Headline (*word* = yellow)</label><input type="text" data-k="cap" maxlength="40" value="${esc(m.cap)}">
+      <div class="f"><div class="row" style="gap:6px"><span class="kind">${KIND[m.kind] || 'MOMENT'}</span><span class="muted">${fmt(m.start)} in the show</span><span style="flex:1"></span><a class="btn sm" href="../media/music/RECORDINGS/${encodeURIComponent(REC)}#t=${m.start},${m.start + m.dur}" target="_blank" rel="noopener" title="Watch this part of the recording">▶ Original</a><button class="btn sm" data-del title="Remove this moment" aria-label="Remove this moment">✕</button></div>
+        <label>Headline <span style="text-transform:none;letter-spacing:0;font-weight:600">– put *stars* around the yellow word</span></label><input type="text" data-k="cap" maxlength="40" value="${esc(m.cap)}">
         <label>Second line</label><input type="text" data-k="sub" maxlength="40" value="${esc(m.sub)}">
-        <div class="two"><div><label>Show</label><input type="text" data-k="show" maxlength="22" value="${esc(m.show)}"></div><div><label>Guest</label><input type="text" data-k="guest" maxlength="24" value="${esc(m.guest)}"></div><div><label>Picture</label><select data-k="case"><option value="cam" ${m.case === 'cam' ? 'selected' : ''}>Camera (upright)</option><option value="wide" ${m.case === 'wide' ? 'selected' : ''}>Video (whole)</option></select></div></div>
-        <label>Song (pill)</label><input type="text" data-k="song" maxlength="45" value="${esc(m.song)}">
-        <div class="two"><div><label>Start (s)</label><input type="number" data-k="start" step="1" value="${m.start}"></div><div><label>Length (s)</label><input type="number" data-k="dur" step="1" min="5" max="60" value="${m.dur}"></div><div><label>&nbsp;</label><a class="btn sm" href="../media/music/RECORDINGS/${encodeURIComponent(REC)}#t=${m.start},${m.start + m.dur}" target="_blank" rel="noopener" title="Watch this part of the recording">▶ Original</a></div></div>
-        <div class="row" style="margin-top:4px"><button class="btn sm y" data-make ${m.state === 'queued' || m.state === 'rendering' ? 'disabled' : ''}>${done ? '↻ Make again' : '🎬 Make clip'}</button>${done ? `<a class="btn sm" href="${furl(m.clip, 1)}">⬇ Download</a>` : ''}${m.state === 'error' ? '<span class="muted" style="color:var(--r)">Making the clip failed – try again</span>' : ''}</div>
+        <label>Song <span style="text-transform:none;letter-spacing:0;font-weight:600">(yellow pill – leave empty for none)</span></label><input type="text" data-k="song" maxlength="45" value="${esc(m.song)}">
+        <div class="two"><div><label>Show</label><input type="text" data-k="show" maxlength="22" value="${esc(m.show)}"></div><div><label>Guest</label><input type="text" data-k="guest" maxlength="24" value="${esc(m.guest)}" placeholder="none"></div></div>
+        <div class="two"><div><label>Picture</label><div class="seg" data-case><button type="button" data-cv="cam" class="${m.case === 'cam' ? 'on' : ''}">CAMERA upright</button><button type="button" data-cv="wide" class="${m.case === 'wide' ? 'on' : ''}">VIDEO whole</button></div></div>
+          <div><label>Start · length</label><div class="tm"><button class="btn sm" data-nudge="-5" title="5 s earlier">−5</button><input type="text" data-k="start" value="${fmt(m.start)}" aria-label="Start"><button class="btn sm" data-nudge="5" title="5 s later">+5</button>
+            <select data-k="dur" aria-label="Length" style="width:auto">${[10, 15, 20, 30, 45, 60].map(v => `<option value="${v}" ${Math.round(m.dur) === v ? 'selected' : ''}>${v} s</option>`).join('')}</select></div></div></div>
+        <div style="margin-top:6px;display:flex;gap:8px"><button class="btn y make" data-make ${m.state === 'queued' || m.state === 'rendering' ? 'disabled' : ''}>${m.state === 'rendering' ? '⏳ Making the clip…' : m.state === 'queued' ? '⏳ Waiting…' : done ? '↻ Make again' : '🎬 Make clip'}</button>${done ? `<a class="btn make" style="width:auto;padding:0 16px;white-space:nowrap" href="${furl(m.clip, 1)}">⬇ Download</a>` : ''}</div>${m.state === 'error' ? '<span class="muted" style="color:var(--r)">Making the clip failed – try again</span>' : ''}
       </div></div>`; }).join('')
     : `<div class="muted">${D.finding ? 'Searching…' : 'Press <b>✨ Find highlights</b> – Studio suggests the moments.'}</div>`;
   $$('#mos .mo').forEach(el => { const id = el.dataset.id;
-    el.querySelectorAll('[data-k]').forEach(i => i.onchange = () => { const v = i.type === 'number' ? +i.value : i.value;
+    const put = (k, v, redraw) => cmd({op: 'update', rec: REC, id, vals: {[k]: v}}).then(r => { if (r.ok) { const m = D.moments.find(x => x.id === id); Object.assign(m, r.moment); if (redraw) { $('#mos').dataset.sig = ''; render(); } toast('Saved'); } else toast(r.error || 'Not saved'); });
+    const m0 = D.moments.find(x => x.id === id);
+    el.querySelectorAll('[data-nudge]').forEach(b => b.onclick = () => put('start', Math.max(0, m0.start + +b.dataset.nudge), true));
+    el.querySelectorAll('[data-cv]').forEach(b => b.onclick = () => { if (m0.case !== b.dataset.cv) put('case', b.dataset.cv, true); });
+    el.querySelectorAll('[data-k]').forEach(i => i.onchange = () => { let v = i.value;
+      if (i.dataset.k === 'start') { const p = String(v).split(':').map(Number); v = p.reduce((a, x) => a * 60 + (x || 0), 0); if (isNaN(v)) return toast('Start like 12:34'); }
+      if (i.dataset.k === 'dur') v = +v;
       cmd({op: 'update', rec: REC, id, vals: {[i.dataset.k]: v}}).then(r => { if (r.ok) { const m = D.moments.find(x => x.id === id); Object.assign(m, r.moment); if (['start', 'dur', 'case'].includes(i.dataset.k)) { $('#mos').dataset.sig = ''; render(); } toast('Saved'); } else toast(r.error || 'Not saved'); }); });
     el.querySelector('[data-make]').onclick = () => cmd({op: 'render', rec: REC, id}).then(r => { toast(r.ok ? 'Making the clip – about 1–2 minutes' : (r.error || 'Failed')); load(); });
     el.querySelector('[data-del]').onclick = () => { if (confirm('Remove this moment (and its clip)?')) cmd({op: 'delete', rec: REC, id}).then(load); };
