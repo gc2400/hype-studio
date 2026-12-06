@@ -1653,15 +1653,25 @@ class Engine:
         self.duck_until = max(getattr(self, "duck_until", 0), time.time() + secs)
         if getattr(self, "_ducking", False): return
         self._ducking = True
+        def tvd(v):
+            # 6 Dec: a paired video plays its OWN sound on TV (OBS) – that has to dip too (was: 100 % under the ID on TV)
+            tv = self.tv
+            if getattr(tv, "split", False) and getattr(tv, "clip_sound", False) and getattr(tv, "cur", None) in ("Clip A", "Clip B"):
+                try: tv.client().set_input_volume(tv.cur, vol_mul=max(0.0, min(1.0, v)))
+                except Exception: pass
         def run():
             try:
                 cur = 1.0
-                for i in range(1, 7): cur = 1 - (1 - level) * i / 6; self.liq.cmd(f"var.set duck_lvl = {cur:.3f}"); time.sleep(0.05)
+                for i in range(1, 7): cur = 1 - (1 - level) * i / 6; self.liq.cmd(f"var.set duck_lvl = {cur:.3f}"); tvd(cur); time.sleep(0.05)
                 while time.time() < self.duck_until - 0.25: time.sleep(0.05)
-                for i in range(1, 11): self.liq.cmd(f"var.set duck_lvl = {level + (1 - level) * i / 10:.3f}"); time.sleep(0.05)
+                for i in range(1, 11): v_ = level + (1 - level) * i / 10; self.liq.cmd(f"var.set duck_lvl = {v_:.3f}"); tvd(v_); time.sleep(0.05)
             except Exception as e: log.warning("duck: %s", e)
             finally:
                 try: self.liq.cmd("var.set duck_lvl = 1.0")
+                except Exception: pass
+                try:
+                    cl_ = self.tv.client()
+                    for n_ in ("Clip A", "Clip B"): cl_.set_input_volume(n_, vol_mul=1.0)
                 except Exception: pass
                 self._ducking = False
         threading.Thread(target=run, daemon=True).start()
@@ -2149,8 +2159,14 @@ class Engine:
             else: scene = self.tv.show(mode, clip_file, start_at, sound, gain, kf)
             if mode == "pair" and it["clip_path"] and not TVF["ch"]:
                 cd = c.execute("SELECT duration FROM items WHERE path=?", (it["clip_path"],)).fetchone()
-                if cd and cd[0] and it["duration"] and cd[0] < it["duration"] - 1:
-                    threading.Timer(max(1.0, cd[0] - 0.3), lambda p=path: self.now.get("path") == p and self.tv.show("audio", None, 0)).start()
+                # 6 Dec: a paired video shorter than the song – at the video's end the TV goes to the radio's sound + the Hype
+                # Screen at once. The video starts at its own cue point (start_at), so it ends (duration - start_at) after the
+                # song's start (t0); was: duration after this point -> late by the cue + the switch time (black / silent on TV)
+                left_clip = (cd[0] - (start_at or 0)) if cd and cd[0] else None
+                left_song = (it.get("cue_end") or it["duration"] or 0) - (it.get("cue_start") or 0)
+                if left_clip and left_song and left_clip < left_song - 1:
+                    wait_ = max(0.5, t0 + left_clip - 0.35 - time.time())
+                    threading.Timer(wait_, lambda p=path: self.now.get("path") == p and (log.info("paired video ended before the song – radio sound + Hype Screen"), self.tv.show("audio", None, 0))).start()
             c.execute("INSERT INTO asrun(started,path,artist,title,folder,mode,clip,scene,kind) VALUES(?,?,?,?,?,?,?,?,?)",
                       (t0, path, it["artist"], it["title"], it["folder"], mode, it["clip_path"], scene, it["section"])); c.commit()
             # started = when the radio started it, not when this function got here (19 Nov: after a short video jingle the next
