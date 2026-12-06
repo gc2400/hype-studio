@@ -3,6 +3,7 @@ engine/engine.py|/opt/hype/engine.py|644|hype-engine,hype-engine@*
 engine/planner.py|/opt/hype/planner.py|644|hype-engine,hype-channels,hype-engine@*
 engine/live.py|/opt/hype/live.py|644|hype-engine,hype-engine@*
 engine/guestsync.py|/opt/hype/guestsync.py|644|hype-engine
+engine/highlights.py|/opt/hype/highlights.py|644|hype-engine,hype-engine@*
 engine/tickers.py|/opt/hype/tickers.py|644|hype-engine,hype-engine@*
 engine/close_import.py|/opt/hype/close_import.py|644|hype-engine
 engine/indexer.py|/opt/hype/indexer.py|755|hype-indexer
@@ -21,6 +22,7 @@ web/panel/cuewave.js|/var/www/studio/panel/cuewave.js|644|-
 web/panel/cue.js|/var/www/studio/panel/cue.js|644|-
 web/obs/feed.html|/var/www/obs/feed.html|644|-
 web/panel/library.html|/var/www/studio/panel/library.html|644|-
+web/panel/highlights.html|/var/www/studio/panel/highlights.html|644|-
 web/panel/plan.html|/var/www/studio/panel/plan.html|644|-
 web/panel/voice.html|/var/www/studio/panel/voice.html|644|-
 web/panel/settings.html|/var/www/studio/panel/settings.html|644|-

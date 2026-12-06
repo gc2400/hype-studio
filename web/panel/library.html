@@ -186,7 +186,7 @@ dialog#upDlg::backdrop{background:rgba(2,8,16,.7)}
         <div class="sl" id="mvSel"></div><b style="font-size:12px;letter-spacing:.08em;color:var(--mut)">MOVE TO</b><div class="mvl" id="mvList"></div>
         <button class="btn yellow" id="mvGo" disabled>Choose a folder</button></div>
       <div id="box" hidden style="display:flex;flex-direction:column;gap:8px">
-        <div class="cdh"><div class="t"><b id="eTitle"></b><span id="eSub"></span><span id="eTv"></span></div><span class="chip" id="eBadge"></span></div>
+        <div class="cdh"><div class="t"><b id="eTitle"></b><span id="eSub"></span><span id="eTv"></span></div><a class="btn sm" id="eHl" hidden style="text-decoration:none;margin-right:8px">✨ Highlights</a><span class="chip" id="eBadge"></span></div>
         <div class="cdg" id="cdg">
           <video id="m" playsinline preload="metadata"></video>
         </div>
@@ -458,6 +458,7 @@ function pick(it) { setTimeout(fitRes, 0);
   const m = $('#m'); m.pause(); m.src = '../media/' + it.path.split('/').map(encodeURIComponent).join('/') + (it.tempo && it.tempo !== 1 ? '?tempo=' + it.tempo : '');
   m.style.display = it.has_video ? 'block' : 'none'; $('#bFull').hidden = !it.has_video; $('#cdg').classList.toggle('novid', !it.has_video); m.currentTime = CUE.s;
   $('#ovBox').hidden = !MUS();
+  { const hl = SEC === 'recordings' && /\.mp4$/i.test(it.path); $('#eHl').hidden = !hl; if (hl) $('#eHl').href = 'highlights.html?rec=' + encodeURIComponent(it.path.split('/').pop()); }      // (6 Dec: Reels / TikTok clips from a show)
   $('#tpBox').hidden = SEC !== 'music' || it.mode === 'pair'; { const tv = String(+(it.tempo || 1)), sel = $('#tpSel'); sel.querySelectorAll('option.old').forEach(o => o.remove());
     if (![...sel.options].some(o => o.value === tv)) sel.insertAdjacentHTML('beforeend', `<option class="old" value="${tv}" disabled>${tfmt(tv)} (now)</option>`); sel.value = tv; } $('#tpMsg').textContent = ''; $('#tpSel').disabled = false;
   if (SEC === 'music') tempoWatch(it, true);

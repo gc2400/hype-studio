@@ -7,7 +7,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 os.environ["TZ"] = "Europe/Amsterdam"; time.tzset()   # all show times are Amsterdam time, whatever the server's zone
 import obsws_python as obs
-import sys, urllib.parse; sys.path.insert(0, os.environ.get("HYPE_LIB") or "/opt/hype"); import planner, live, tickers, audstats, slideshow, hypeweb, chancfg
+import sys, urllib.parse; sys.path.insert(0, os.environ.get("HYPE_LIB") or "/opt/hype"); import planner, live, tickers, audstats, slideshow, hypeweb, chancfg, highlights
 
 ROOT = "/srv/hype"; DB = "/srv/hype-data/library.db"; WEB = "/var/www/studio"; WAVES = "/srv/hype-data/wave"
 CONF = json.load(open("/etc/hype/engine.json"))
@@ -808,7 +808,9 @@ class TV:
                     cl.set_current_scene_transition(tr); self._tr = tr     # every time (OBS may have another one set, e.g. after its restart)
                     # (the stinger's sound is CROSSFADE – set in OBS for each stinger; "fade out, then in" made ~0.1 s silence, 26 Nov)
                 except Exception as e: log.warning("transition %s: %s", tr, e)
-                if prev != scene: cl.set_current_program_scene(scene)
+                if prev != scene:
+                    cl.set_current_program_scene(scene)
+                    if not CH: highlights.scene_logged(scene)      # (6 Dec: Highlights find the camera moments in this log)
                 if prev == "PIP" and scene != "PIP": self.pip_done()
                 if scene == "PIP" and prev != "PIP": self._pip_t = time.time(); self._pip_f = getattr(self, "pip", None)
                 self.scene = scene; self.prog = scene
@@ -2263,6 +2265,7 @@ class Engine:
         if not planner.get_setting(c, "live_layer", True):
             planner.set_setting(c, "live_layer", True); self.tv.live_layer(True); log.info("Live Layer back on")
     def cmd(self, action, d):
+        if action == "highlights": return hl_cmd(d)      # (6 Dec – never under the engine's lock: finding reads the whole recording)
         if action.startswith("web_"):      # 🌐 the browser (hypeweb.py): never under the engine's lock (starting takes seconds)
             try:
                 if action == "web_start": hypeweb.start(); return {"ok": True, "web": hypeweb.info()}
@@ -2853,6 +2856,24 @@ class Engine:
                     "stop_at_end": self.stop_at_end, "stopped": self.stopped, "aux_on": self.aux_on, "paused": round(self.paused["pos"], 1) if self.paused else None, "scene": self.tv.scene, "auto_scene": self.tv.auto, "aux": self.aux, "aux_played": getattr(self, "aux_played", {}), "dj": {"on": self.dj, "deck": self.deck}, "loop": getattr(self, "loop", False), "faders": self.get_faders(), "elements": self.screen.manual(), "pad_loops": list(self.pad_loops), "media": self.media.cur, "streams": [{"id": x["id"], "name": x["name"], "yt": is_youtube(x["url"])} for x in streams_load(True)], "web": {"on": hypeweb.ST["on"], "starting": hypeweb.ST["starting"]}, "media_vol": MEDIA_VOL["v"], "decks": self.decks_state(), "stream_note": STREAM_NOTE if time.time() - STREAM_NOTE["t"] < 120 else None, "pip_frames": pip_frames(), "pip": os.path.basename(getattr(self.tv, "pip", "") or ""), "scene_groups": self.sgroups, "layouts": self.layouts,
                     "tv_sound": "clip" if self.tv.split else "radio", "live_layer": bool(planner.get_setting(c, "live_layer", True)),
                     "time": time.strftime("%H:%M:%S"), "server_time": time.time(), "slideshows": slideshow.STATE["list"]}
+
+HL_FINDING = set()
+def hl_cmd(d):
+    """Highlights: find / edit / render / delete (the work itself in highlights.py)."""
+    rec = highlights.safe_name(d.get("rec")); op = d.get("op")
+    if not rec: return {"ok": False, "error": "recording not found"}
+    if op == "find":
+        if rec in HL_FINDING: return {"ok": True, "note": "already searching"}
+        HL_FINDING.add(rec)
+        def run():
+            try: highlights.find(rec)
+            except Exception as e: log.warning("highlights find %s: %s", rec, e)
+            finally: HL_FINDING.discard(rec)
+        threading.Thread(target=run, daemon=True).start(); return {"ok": True}
+    if op == "update": return highlights.update(rec, d.get("id"), d.get("vals") or {})
+    if op == "render": return highlights.render(rec, d.get("id"))
+    if op == "delete": return highlights.delete(rec, d.get("id"))
+    return {"ok": False, "error": "unknown"}
 
 SAFE_DIR = "/srv/hype-data/studio-safety/studio"
 SAFE_DUR = {}
@@ -4452,6 +4473,24 @@ class H(BaseHTTPRequestHandler):
                         if it["path"].startswith(VOICE_PFX): it["voice"] = True; it["played"] = played.get(it["path"])
                 return self.send(200, b)
             if p == "/live": return self.send(200, E.live.status())
+            if p == "/highlights":      # 6 Dec: show highlights (Library → Recordings → Highlights)
+                rec = highlights.safe_name((qs.get("rec") or [""])[0])
+                if not rec: return self.send(200, {"recordings": highlights.recordings()})
+                d = highlights.load(rec)
+                return self.send(200, dict(d, rec=rec, finding=rec in HL_FINDING, busy=list(highlights.BUSY["id"] or []), queued=[list(x) for x in highlights.QUEUE]))
+            if p == "/highlight_file":
+                f = highlights.file_path((qs.get("rec") or [""])[0], (qs.get("f") or [""])[0])
+                if not f: return self.send(404, {"error": "not found"})
+                mp4 = f.endswith(".mp4"); self.send_response(200); self.send_header("Content-Type", "video/mp4" if mp4 else "image/jpeg")
+                if mp4 and (qs.get("dl") or [""])[0]:
+                    self.send_header("Content-Disposition", 'attachment; filename="Hype-highlight-%s"' % os.path.basename(f))
+                self.send_header("Content-Length", str(os.path.getsize(f))); self.send_header("Cache-Control", "no-store"); self.end_headers()
+                with open(f, "rb") as fh:
+                    while True:
+                        b_ = fh.read(1 << 16)
+                        if not b_: break
+                        self.wfile.write(b_)
+                return
             if p == "/safety_recs":      # 5 Dec: the studio's safety recordings (MediaMTX, kept 24 h) – Settings → Live
                 return self.send(200, {"files": safety_recs()})
             if p == "/safety_rec":
@@ -6579,6 +6618,7 @@ if __name__ == "__main__":
     threading.Thread(target=recap_loop, daemon=True).start()
     threading.Thread(target=media_in_loop, daemon=True).start()
     threading.Thread(target=hl_sync_loop, daemon=True).start()
+    highlights.start()      # (6 Dec: Library → Recordings → Highlights renders its clips one at a time in the background)
     try: MEDIA_VOL["v"] = float(planner.get_setting(dbc(), "media_vol", 1.0))
     except Exception: pass
     threading.Thread(target=slideshow_loop, daemon=True).start()
