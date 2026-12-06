@@ -705,3 +705,4 @@
 2026-12-06T01:19:28 ok 3486c63f Highlights: easier layout – recordings in one dropdown, wider moment cards, headline / second line / song full width, CAMERA / VIDEO switch, start with −5 / +5, length list, one big Make clip button; Library: a clear yellow '🎬 Make highlights' button
 2026-12-06T01:30:45 ok dd2f197d On Air: the TV dot is set again (my 5 Dec change put its line inside a comment – the dot stayed red)
 2026-12-06T12:18:13 ok 02bce7a7 AGC intro lift waits until the previous item's tail is over, then glides up – it pushed a jingle's end tag (12:00 TOH 'Hype your life') +6 dB over a quiet song intro
+2026-12-06T13:27:34 ok 8ddb2c25 TV: an ID over the intro also dips a paired video's own sound (was 100 % on TV); a paired video shorter than the song: radio sound + Hype Screen right at the video's end (counted from its cue point and the song's real start – was late)

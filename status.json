@@ -1,19 +1,19 @@
 {
- "time": "2026-12-06T12:18:13",
+ "time": "2026-12-06T13:27:34",
  "result": "ok",
- "commit": "02bce7a7498e6c4c5a12cb1c7261136d6c19370b",
- "subject": "AGC intro lift waits until the previous item's tail is over, then glides up \u2013 it pushed a jingle's end tag (12:00 TOH 'Hype your life') +6 dB over a quiet song intro",
+ "commit": "8ddb2c25508c1c007c57639696c6a503ceb67bfd",
+ "subject": "TV: an ID over the intro also dips a paired video's own sound (was 100 % on TV); a paired video shorter than the song: radio sound + Hype Screen right at the video's end (counted from its cue point and the song's real start \u2013 was late)",
  "log": [
-  "12:17:28 update dd2f197d \u2192 02bce7a7 \u00b7 1 file(s): engine/engine.py",
-  "12:17:28 restart hype-engine@*",
-  "12:17:28 restart hype-engine",
-  "12:18:13 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "13:26:49 update 02bce7a7 \u2192 8ddb2c25 \u00b7 1 file(s): engine/engine.py",
+  "13:26:49 restart hype-engine@*",
+  "13:26:49 restart hype-engine",
+  "13:27:34 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
  ],
  "guard": {
-  "song": "Jux x Tiwa Savage x Shoday \u2013 TENSION",
+  "song": " \u2013 MINNY | BIRTHDAY LIVESET @ PLEASE DON'T TELL, JIMMY WOO AMSTERDAM | AFRO, SHATTA, DANCEHALL, URBAN",
   "listeners": 4,
   "obs": true,
-  "seg_age": 1.4,
+  "seg_age": 1.7,
   "problems": [],
   "ok": true
  },
