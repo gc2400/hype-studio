@@ -1,17 +1,17 @@
 {
- "time": "2026-12-06T01:19:28",
+ "time": "2026-12-06T01:30:45",
  "result": "ok",
- "commit": "3486c63f80175e1c1a4a58922e05fc0b07703130",
- "subject": "Highlights: easier layout \u2013 recordings in one dropdown, wider moment cards, headline / second line / song full width, CAMERA / VIDEO switch, start with \u22125 / +5, length list, one big Make clip button; Library: a clear yellow '\ud83c\udfac Make highlights' button",
+ "commit": "dd2f197d676ac74b48748c8d05c90840c67e500f",
+ "subject": "On Air: the TV dot is set again (my 5 Dec change put its line inside a comment \u2013 the dot stayed red)",
  "log": [
-  "01:19:28 update f6b6fce7 \u2192 3486c63f \u00b7 2 file(s): web/panel/highlights.html, web/panel/library.html",
-  "01:19:28 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "01:30:45 update 3486c63f \u2192 dd2f197d \u00b7 1 file(s): web/panel/index.html",
+  "01:30:45 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
-  "song": "Jaido \u2013 Solo tei Sali (Jenneth Quinn, Domiprinz & Donavan Dorrell Kompa Remix)",
+  "song": "Ryan Castro x Blaiz Fayah x Tribal Kush \u2013 BOMBASTIK",
   "listeners": 6,
   "obs": true,
-  "seg_age": 1.2,
+  "seg_age": 0.4,
   "problems": [],
   "ok": true
  },
