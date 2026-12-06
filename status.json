@@ -1,17 +1,19 @@
 {
- "time": "2026-12-06T01:30:45",
+ "time": "2026-12-06T12:18:13",
  "result": "ok",
- "commit": "dd2f197d676ac74b48748c8d05c90840c67e500f",
- "subject": "On Air: the TV dot is set again (my 5 Dec change put its line inside a comment \u2013 the dot stayed red)",
+ "commit": "02bce7a7498e6c4c5a12cb1c7261136d6c19370b",
+ "subject": "AGC intro lift waits until the previous item's tail is over, then glides up \u2013 it pushed a jingle's end tag (12:00 TOH 'Hype your life') +6 dB over a quiet song intro",
  "log": [
-  "01:30:45 update 3486c63f \u2192 dd2f197d \u00b7 1 file(s): web/panel/index.html",
-  "01:30:45 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "12:17:28 update dd2f197d \u2192 02bce7a7 \u00b7 1 file(s): engine/engine.py",
+  "12:17:28 restart hype-engine@*",
+  "12:17:28 restart hype-engine",
+  "12:18:13 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
  ],
  "guard": {
-  "song": "Ryan Castro x Blaiz Fayah x Tribal Kush \u2013 BOMBASTIK",
-  "listeners": 6,
+  "song": "Jux x Tiwa Savage x Shoday \u2013 TENSION",
+  "listeners": 4,
   "obs": true,
-  "seg_age": 0.4,
+  "seg_age": 1.4,
   "problems": [],
   "ok": true
  },
