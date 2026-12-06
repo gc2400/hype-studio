@@ -701,3 +701,4 @@
 2026-12-05T23:39:17 ok 2eca57d2 Engine: /safety_recs + /safety_rec – the studio's safety recordings for Settings → Live (list, listen, download)
 2026-12-05T23:55:43 ok c59c4f75 Panel: VOCALS point in the cue editor (SET VOCALS / key V, ✕ clears) and a VOCALS IN … countdown in the player while the intro plays (red in the last 3 s)
 2026-12-05T23:57:48 ok 807b5dcc Panel: VOCALS point + countdown taken out again (Gianno: not needed)
+2026-12-06T01:04:03 ok f6b6fce7 Highlights: Library → Recordings → ✨ Highlights – Studio finds moments in a show's TV recording (premieres, guests talking, camera, liveliest moments) and makes Reels / TikTok clips with template B (edit texts, start, length; download); scene switches are logged for the camera moments
