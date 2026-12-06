@@ -3810,6 +3810,7 @@ def agc_loop():
     avg = None                        # the level without our gain, smoothed over ~3 s (so single beats do not move it)
     body = None                       # the slow "body" level (~20 s) that the gate compares against
     sock = None; last_set = None; n = 0; lift_t = 0.0
+    seen = {"start": None, "prev": None, "tail": 0.0}      # 6 Dec: the previous item, for its tail over the new song
     peaks = collections.deque(maxlen=50)   # 2 Dec: the level without our gain over the last 10 s (5 per second): the up-limit
     catch_t = 0.0                          # 2 Dec: the last "catch": no turning up for 10 s after it
     other = False                          # 5 Dec: the studio (LIVE) or a joined live show is on air instead of the automation
@@ -3845,9 +3846,20 @@ def agc_loop():
             lift = AGC["lift"]
             lw = intro_lift(E.now, st) if (st > 0.01 and E.now and not E.stopped) else 0.0
             age_ = time.time() - ((E.now or {}).get("started") or 0)
+            # 6 Dec (Gianno, 12:00 TOH): the end of the previous item still plays over the new song's start (a jingle plays
+            # out to its END, e.g. the TOH's "Hype your life" tag). The lift raised it too, +6 dB – "very hard over Tell
+            # Everybody". Now the lift waits until that tail is over, then glides up (2 dB/s).
+            nw = E.now or {}
+            if nw.get("started") != seen["start"]:
+                pv = seen["prev"] or {}
+                ce, cm = pv.get("cue_end") or pv.get("duration"), pv.get("cue_mix")
+                seen["tail"] = max(0.0, min(4.0, (ce - cm) if ce and cm and ce > cm else 0.0))
+                seen["start"] = nw.get("started"); seen["prev"] = dict(nw) if nw else None
+            in_tail = age_ < seen["tail"] + 0.2
+            if in_tail: lw = 0.0
             # up max 2 dB/s, down at once (the look-ahead already started it early); at the very start of a song the lift
             # is there at once, so a quiet first second after a loud song doesn't sound like a gap
-            lift = lw if (lw < lift or age_ < 1.5) else min(lw, lift + 2.0 * DT)
+            lift = lw if (lw < lift or (age_ < 1.5 and seen["tail"] < 0.3)) else min(lw, lift + 2.0 * DT)
             if lift > 0.3: lift_t = time.time()
             if other:
                 g += (0.0 - g) * DT / 3.0; state = "live"; avg = None; body = None; peaks.clear()
