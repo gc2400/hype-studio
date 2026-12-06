@@ -4784,6 +4784,19 @@ def tv_logo(cid, fade=True):
             except Exception: pass
     threading.Thread(target=run, daemon=True).start()
 TV_LOGO_LOCK = threading.Lock()
+PAIR_DUR = {}
+def pair_over(n):
+    """6 Dec: a paired video shorter than its song has ended (the TV went to the radio's sound + the Hype Screen): nothing may
+    put the video back (22:40 Estocolmo: the TV resync showed the ended clip again at 157 s -> a black screen)."""
+    try:
+        if not n or n.get("mode") != "pair" or not n.get("clip_path") or not n.get("started"): return False
+        cp = n["clip_path"]
+        if cp not in PAIR_DUR:
+            if len(PAIR_DUR) > 500: PAIR_DUR.clear()
+            PAIR_DUR[cp] = dbc().execute("SELECT duration, COALESCE(cue_start, 0) FROM items WHERE path=?", (cp,)).fetchone()
+        r = PAIR_DUR[cp]
+        return bool(r and r[0]) and r[1] + (time.time() - n["started"]) >= r[0] - 0.6
+    except Exception: return False
 def tv_scene():
     """The automatic scene for what the TV shows now (Hype Radio's song, or during a block the station's)."""
     if TVF["ch"]:
@@ -4791,8 +4804,10 @@ def tv_scene():
         except Exception: d_ = {}
         if d_.get("stopped"): return "Branding"          # the station is stopped (STOP / PAUSE / its AUX ran out)
         n = d_.get("now") or {}
+        if pair_over(n): return "Hype Screen"
         return "Music video" if n.get("mode") in ("clip", "jingle-video", "pair") else "Hype Screen"
     if E.stopped: return "Branding"                      # stopped: the logo, not a music video without sound
+    if pair_over(E.now): return "Hype Screen"
     return (E.now or {}).get("scene") or "Hype Screen"
 def tv_now():
     """The song the TV shows now: Hype Radio's, or during a block the station's."""
@@ -5141,6 +5156,9 @@ def resync_tv(force=False, early=False):
         if E.tv.auto: E.tv.set_scene("Branding")
         return
     n = tv_now()
+    if pair_over(n):      # its paired video already ended: radio sound + Hype Screen stay (never the ended clip again)
+        if E.tv.auto and E.tv.scene == "Music video": E.tv.show("audio", None, 0)
+        return
     if not n or n.get("mode") not in ("clip", "pair", "jingle-video"): 
         if n and E.tv.auto: E.tv.scene = None; E.tv.set_scene(n.get("scene") or "Hype Screen")
         return
@@ -5422,7 +5440,7 @@ class Media:
         if not keep_scene and eng.tv.scene in MEDIA_SCENES:
             with LOCK:
                 eng.tv.auto = True; eng.tv.scene = None
-                if eng.now: eng.tv.set_scene(eng.now.get("scene") or "Hype Screen")
+                if eng.now: eng.tv.set_scene("Hype Screen" if pair_over(eng.now) else (eng.now.get("scene") or "Hype Screen"))
 
 def pre_diag(d):
     """Measuring the preloaded clips (19 Nov): one line per preload / start in /var/lib/hype/preload_diag.jsonl, with OBS's running
