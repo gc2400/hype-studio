@@ -4872,6 +4872,20 @@ def tv_show_station(n):
         scene = E.tv.show("clip" if mode == "pair" else mode, clip, start + el, snd, gain, kf)
     else:
         scene = E.tv.show("clip" if mode == "pair" else mode, clip, start, snd, gain, kf, t0=n.get("started"))
+    if elif_pair and clip:
+        # 6 Dec (Kurashi on Ambiente, 13:19): a paired video shorter than the song – at its end: the radio's sound + the Hype
+        # Screen at once (was: a black ended video, no sound for 16 s, then sound but still black until the next song)
+        try:
+            cd_ = c.execute("SELECT duration FROM items WHERE path=?", (n["clip_path"],)).fetchone()
+            left_clip = (cd_[0] - (start or 0)) if cd_ and cd_[0] else None
+            left_song = (n.get("cue_end") or n.get("duration") or 0) - (n.get("cue_start") or 0)
+            if left_clip and left_song and left_clip < left_song - 1:
+                st_ = n.get("started") or time.time(); p_ = path
+                def end_(p_=p_):
+                    if (TVF.get("now") or {}).get("path") == p_ and TVF.get("ch"):
+                        log.info("paired video ended before the song (%s) – radio sound + Hype Screen", TVF["ch"]); E.tv.show("audio", None, 0)
+                threading.Timer(max(0.5, st_ + left_clip - 0.35 - time.time()), end_).start()
+        except Exception as e: log.warning("short paired video: %s", e)
     if n.get("section") == "music":
         ln = max(1.0, (n.get("cue_mix") or n.get("cue_end") or n.get("duration") or 180) - (n.get("cue_start") or 0)); now = time.time()
         E.screen.np = {"id": uuid.uuid4().hex[:8], "title": n.get("title") or "", "artist": n.get("artist") or "", "at": [now + 5.0] + ([now + ln / 2] if ln > 150 else []), "start": now, "end": now + max(5.0, ln - el)}
