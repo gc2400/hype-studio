@@ -69,7 +69,7 @@ def fit_score(length, fit):
     return abs(length - fit) + (0 if length >= fit else 45)      # ending before :00 is avoided (the TOH never starts early)
 
 NEW_GAP = 720          # new songs (never played yet) are spread: at most one per 12 min (~1 in 4 songs), in every folder (Gianno, 18 Nov)
-NEW_PICKS = {}         # never-played song -> the planned start it was given
+NEW_PICKS = {}         # database -> {never-played song: the planned start it was given}
 def take_smart(c, songs, ok, fit):
     """Smart pick: the song that rested longest (artist/title separation via ok), not the same song as yesterday around this time.
     A song that never played counts as 'rested longest', so new songs came all after each other: now at most one per NEW_GAP."""
@@ -84,13 +84,18 @@ def take_smart(c, songs, ok, fit):
     # "a new song, then a familiar one" spaces out NEW UPLOADS on Hype Radio (months of history: never played = just uploaded).
     # A theme channel is new itself – almost everything has never played there – so this rule would replay songs every other
     # pick (21 Nov, Ambiente). There: no spacing, the folder is worked through, longest rested first.
-    if not station_of(c):
-        for p_ in [p_ for p_, t_ in NEW_PICKS.items() if H["last"].get(p_) or t_ < time.time() - 7200]: NEW_PICKS.pop(p_, None)
-        if any(5 < abs(t_ - at) < NEW_GAP for t_ in NEW_PICKS.values()):      # (the same slot planned again = not "another" new song)
+    # 7 Dec: the stations now have weeks of history, so new uploads there are spaced the same way (Gianno: all the music added
+    # to Latina / Ambiente came up next in the list)
+    try: dbk = next((r[2] for r in c.execute("PRAGMA database_list") if r[1] == "main"), "") or ""
+    except sqlite3.Error: dbk = ""
+    NP = NEW_PICKS.setdefault(dbk, {})        # (per station's database: each station spaces its own new songs)
+    if True:
+        for p_ in [p_ for p_, t_ in NP.items() if H["last"].get(p_) or t_ < time.time() - 7200]: NP.pop(p_, None)
+        if any(5 < abs(t_ - at) < NEW_GAP for t_ in NP.values()):      # (the same slot planned again = not "another" new song)
             old = [p_ for p_ in cand if H["last"].get(p_)]
             if old: cand = old                       # a new song played / is planned close by: a familiar one now
     pick = _take_smart(c, cand, H, at, y0, fit)
-    if pick and not H["last"].get(pick) and not station_of(c): NEW_PICKS[pick] = at
+    if pick and not H["last"].get(pick): NP[pick] = at
     return pick
 def _take_smart(c, cand, H, at, y0, fit):
     fresh = [p_ for p_ in cand if not any(abs(t_ - y0) < 1800 for t_ in H["recent"].get(p_, []))]
