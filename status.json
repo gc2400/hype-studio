@@ -1,17 +1,17 @@
 {
- "time": "2026-12-07T14:33:36",
+ "time": "2026-12-07T19:18:18",
  "result": "ok",
- "commit": "2edb2c68a04b71e0647610f1a5e304800be8b338",
- "subject": "Planning: the Shows tab is called Hour plans (all stations)",
+ "commit": "3bc76b5fe218e83f65825a6ff7de1ed62f26e6e8",
+ "subject": "TV sync check: compare only the middle of the video's own area (overlays + bars of non-16:9 videos made 42 songs 'not measurable'); no engine restart needed for it",
  "log": [
-  "14:33:36 update 6c704c12 \u2192 2edb2c68 \u00b7 1 file(s): web/panel/plan.html",
-  "14:33:36 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "19:18:18 update 2edb2c68 \u2192 3bc76b5f \u00b7 1 file(s): engine/synccorr.py",
+  "19:18:18 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
-  "song": "Jonna Fraser \u2013 Tiki Taka",
+  "song": "Kybba x Ryan Castro x Bad Gyal x TopBoy \u2013 SE LE VE",
   "listeners": 4,
   "obs": true,
-  "seg_age": 1.9,
+  "seg_age": 0.5,
   "problems": [],
   "ok": true
  },
