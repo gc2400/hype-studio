@@ -230,7 +230,10 @@ input[type=date]{background:var(--deep,#071A2B);color:var(--txt,#F2F6FA);border:
     <button class="tab" data-tab="rc" role="tab">Recordings</button>
     <button class="tab" data-tab="ck" role="tab" hidden>All clocks</button>
     <button class="tab" data-tab="sc" role="tab" hidden>Schedule</button>
+    <span style="flex:1"></span>
+    <button class="btn sm" id="bPlanSt" aria-expanded="false" title="Which stations' folders and songs you can choose here (hour plans, playlists, fixed times)">◎ Stations</button>
   </nav>
+  <div id="planStRow" hidden style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 10px;font-size:12.5px;color:#A9BCCD"></div>
 
   <!-- WEEK -->
   <section id="tab-wk">
@@ -520,6 +523,18 @@ function tvGridPaint() {
 }
 
 let PL = [], CK = [], FOLD = {music: [], counts: {}, jingles: []};
+// 7 Dec: which stations' folders + songs Planning offers for this channel (its own choice – the Library's Stations button is separate)
+(() => {
+  const b = document.getElementById('bPlanSt'), row = document.getElementById('planStRow');
+  const ch = (window.HYPE_CH && window.HYPE_CH()) || 'main';
+  const paint = d => { row.innerHTML = '<span>Folders &amp; songs from:</span>' + d.stations.map(x => `<button class="btn sm ${d.show.includes(x.id) ? 'on' : ''}" data-st="${x.id}" aria-pressed="${d.show.includes(x.id)}"><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${x.color}"></i> ${esc(x.name)}</button>`).join('') + '<span>(hour plans, playlists and fixed times of this station)</span>';
+    row.querySelectorAll('[data-st]').forEach(x => x.onclick = () => { const id = x.dataset.st, show = d.show.includes(id) ? d.show.filter(y => y !== id) : [...d.show, id];
+      if (!show.length) return toast('Keep at least one', 1);
+      post('plan_show', {ch, show}).then(r => { d.show = r.show; paint(d); loadAll(); }).catch(e => toast(e.message, 1)); }); };
+  b.onclick = () => { row.hidden = !row.hidden; row.style.display = row.hidden ? 'none' : 'flex'; b.classList.toggle('on', !row.hidden); b.setAttribute('aria-expanded', !row.hidden);
+    if (!row.hidden) get('plan_show?ch=' + encodeURIComponent(ch)).then(paint); };
+  row.style.display = 'none';
+})();
 const loadAll = () => Promise.all([get('playlists'), get('clocks'), get('folders')]).then(([p, c, f]) => { PL = p; CK = c; FOLD = f; renderPL(); renderCK(); });
 
 /* ---------- auto recordings ---------- */
@@ -633,7 +648,7 @@ function fillPicker() {
   const q = nf($('#pickQ').value);
   if (pickMode === 'jingle') {
     const fl = (FOLD.jingles || []).filter(f => nf(f).includes(q)).map(f => pickRow('folder', 'jingles/' + f, esc(f), 'every jingle in this folder')).join('');
-    get('library?section=jingles&q=' + encodeURIComponent($('#pickQ').value)).then(d => {
+    get('library?plan=1&section=jingles&q=' + encodeURIComponent($('#pickQ').value)).then(d => {
       $('#pickRes').innerHTML = (fl + d.items.slice(0, 60).map(s => pickRow('song', s.path, esc(s.title || s.path.split('/').pop()), esc(s.folder))).join('')) || '<span class="muted">No jingles found.</span>'; bindPick();
     });
     return;
@@ -648,7 +663,7 @@ function fillPicker() {
     // songs: no search = the folders; open a folder for its songs (search still works inside it)
     if (!q && !PKF) { $('#pickRes').innerHTML = '<span class="muted" style="padding:4px 8px">Type an artist or title, or open a folder:</span>' + FOLD.music.map(f => `<button class="pkf" data-f="${esc(f)}"><b style="padding-left:${(f.split('/').length - 1) * 14}px">▸ ${esc(f.split('/').pop())}</b><span>${FOLD.counts[f] || 0} songs</span></button>`).join('');
       $$('#pickRes [data-f]').forEach(b => b.onclick = () => { PKF = b.dataset.f; fillPicker(); }); return; }
-    get('library?section=music&limit=1000' + (PKF ? '&folder=' + encodeURIComponent(PKF) : '') + '&q=' + encodeURIComponent($('#pickQ').value)).then(d => {
+    get('library?plan=1&section=music&limit=1000' + (PKF ? '&folder=' + encodeURIComponent(PKF) : '') + '&q=' + encodeURIComponent($('#pickQ').value)).then(d => {
       $('#pickRes').innerHTML = (PKF ? `<button class="pkf" data-back><b>◂ ${esc(PKF)}</b><span>back to the folders</span></button>` : '') +
         (d.items.slice(0, PKF ? 1000 : 60).map(s => pickRow('song', s.path, `${esc(s.artist)} – ${esc(s.title)}`, esc(s.folder))).join('') || '<span class="muted">Nothing found.</span>'); bindPick();
       const bk = $('#pickRes [data-back]'); if (bk) bk.onclick = () => { PKF = ''; $('#pickQ').value = ''; fillPicker(); };
@@ -720,7 +735,7 @@ function renderSlots() {
   $$('#ckSlots [data-up]').forEach(b => b.onclick = () => { const i = +b.dataset.up; if (i) [ck.slots[i - 1], ck.slots[i]] = [ck.slots[i], ck.slots[i - 1]]; renderSlots(); });
   $$('#ckSlots [data-dn]').forEach(b => b.onclick = () => { const i = +b.dataset.dn; if (i < ck.slots.length - 1) [ck.slots[i + 1], ck.slots[i]] = [ck.slots[i], ck.slots[i + 1]]; renderSlots(); });
   $$('#ckSlots [data-del]').forEach(b => b.onclick = () => { ck.slots.splice(+b.dataset.del, 1); renderSlots(); });
-  $$('#ckSlots [data-song]').forEach(b => b.onclick = () => { const q = prompt('Search a song (artist or title):'); if (!q) return; get('library?section=music&q=' + encodeURIComponent(q)).then(d => { if (!d.items.length) return toast('Nothing found', 1); const s = d.items[0]; ck.slots[+b.dataset.song].ref = s.path; toast('Chosen: ' + s.artist + ' – ' + s.title); renderSlots(); }); });
+  $$('#ckSlots [data-song]').forEach(b => b.onclick = () => { const q = prompt('Search a song (artist or title):'); if (!q) return; get('library?plan=1&section=music&q=' + encodeURIComponent(q)).then(d => { if (!d.items.length) return toast('Nothing found', 1); const s = d.items[0]; ck.slots[+b.dataset.song].ref = s.path; toast('Chosen: ' + s.artist + ' – ' + s.title); renderSlots(); }); });
   const songs = ck.slots.reduce((n, s) => n + (s.kind === 'playlist' || s.kind === 'folder' ? (s.amount && s.amount < 999 ? s.amount : 0) : s.kind === 'song' || s.kind === 'file' ? 1 : 0), 0);
   $('#ckSum').textContent = ck.slots.length + ' slots · ' + (ck.slots.some(s => s.amount >= 999) ? 'contains a "fill" slot' : ck.slots.some(s => (s.kind === 'playlist' || s.kind === 'folder') && !s.amount) ? 'contains an "all" slot' : songs + ' items per run');
 }
@@ -799,7 +814,7 @@ function renderFx() {
   $$('#fxRows [data-day]').forEach(b => b.onclick = () => { const [i, di] = b.dataset.day.split('-'); const e = FX[+i]; e.days = e.days.includes(di) ? e.days.replace(di, '') : [...e.days + di].sort().join(''); renderFx(); });
   $$('#fxRows [data-fall]').forEach(el => el.onchange = () => { FX[+el.dataset.fall].amount = el.checked ? 0 : 1; renderFx(); });
   $$('#fxRows [data-fdel]').forEach(b => b.onclick = () => { FX.splice(+b.dataset.fdel, 1); renderFx(); });
-  $$('#fxRows [data-fsong]').forEach(b => b.onclick = () => { const q = prompt('Search a song (artist or title):'); if (!q) return; get('library?section=music&q=' + encodeURIComponent(q)).then(d => { if (!d.items.length) return toast('Nothing found', 1); FX[+b.dataset.fsong].ref = d.items[0].path; toast('Chosen: ' + d.items[0].artist + ' – ' + d.items[0].title); renderFx(); }); });
+  $$('#fxRows [data-fsong]').forEach(b => b.onclick = () => { const q = prompt('Search a song (artist or title):'); if (!q) return; get('library?plan=1&section=music&q=' + encodeURIComponent(q)).then(d => { if (!d.items.length) return toast('Nothing found', 1); FX[+b.dataset.fsong].ref = d.items[0].path; toast('Chosen: ' + d.items[0].artist + ' – ' + d.items[0].title); renderFx(); }); });
 }
 $('#fxAdd').onclick = () => { FX.push({name: '', enabled: true, days: '0123456', at: '20:00', kind: 'playlist', ref: '', amount: 0, hard: false}); renderFx(); };
 $('#fxSave').onclick = () => { if (FX.some(e => !e.ref || !/^(\d{1,2}|\*):\d{2}$/.test(e.at) || !e.days)) return toast('Fill in days, time and what to play in every row', 1);
@@ -860,7 +875,7 @@ function renderOv() {
     <td><div class="row" style="flex-wrap:nowrap"><button class="btn sm" data-oup="${i}" aria-label="Move up">↑</button><button class="btn sm red" data-odel="${i}" aria-label="Remove rule">×</button></div></td></tr>`).join('') || '<tr><td colspan="9" class="muted">No rules yet. Example: songs in NEW get a sweeper from SWEEPERS, every song, at least 10 min apart.</td></tr>';
   $$('#ovRules [data-f]').forEach(e => e.onchange = () => { const r = OV[+e.dataset.i], f = e.dataset.f; r[f] = e.type === 'checkbox' ? e.checked : ['every', 'min_gap', 'offset', 'duck'].includes(f) ? +e.value : e.value; if (f === 'match_kind') { r.match_ref = ''; renderOv(); } });
   $$('#ovRules [data-songq]').forEach(inp => { let t; inp.oninput = () => { clearTimeout(t); const i = +inp.dataset.songq, box = document.querySelector(`[data-songres="${i}"]`);
-    t = setTimeout(() => { if (!inp.value.trim()) { box.hidden = true; return; } get('library?section=music&q=' + encodeURIComponent(inp.value)).then(d => {
+    t = setTimeout(() => { if (!inp.value.trim()) { box.hidden = true; return; } get('library?plan=1&section=music&q=' + encodeURIComponent(inp.value)).then(d => {
       box.innerHTML = d.items.slice(0, 12).map(s => `<button data-p="${esc(s.path)}" data-l="${esc((s.artist ? s.artist + ' – ' : '') + s.title)}"><b>${esc(s.artist ? s.artist + ' – ' : '')}${esc(s.title)}</b><span>${esc(s.folder)}</span></button>`).join('') || '<span class="muted" style="padding:8px">Nothing found.</span>';
       box.hidden = false; box.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { OV[i].match_ref = b.dataset.p; OV[i].match_label = b.dataset.l; renderOv(); }); }); }, 200); }; });
   $$('#ovRules [data-oup]').forEach(b => b.onclick = () => { const i = +b.dataset.oup; if (i) [OV[i - 1], OV[i]] = [OV[i], OV[i - 1]]; renderOv(); });
@@ -1154,7 +1169,7 @@ function shSlots() {
       <button class="rx" data-rx="${i}" aria-label="Remove">×</button></div>`).join('');
   $$('#shSlots [data-f]').forEach(e => e.onchange = () => { const s = SHC.slots[+e.dataset.i]; s[e.dataset.f] = e.dataset.f === 'amount' ? +e.value : e.value; shSlots(); shEst(); });
   $$('#shSlots [data-rx]').forEach(b => b.onclick = () => { SHC.slots.splice(+b.dataset.rx, 1); shSlots(); shEst(); });
-  $$('#shSlots [data-song]').forEach(b => b.onclick = () => { const q = prompt('Search a song (artist or title):'); if (!q) return; get('library?section=music&q=' + encodeURIComponent(q)).then(d => { if (!d.items.length) return toast('Nothing found', 1); SHC.slots[+b.dataset.song].ref = d.items[0].path; toast('Chosen: ' + d.items[0].artist + ' – ' + d.items[0].title); shSlots(); }); });
+  $$('#shSlots [data-song]').forEach(b => b.onclick = () => { const q = prompt('Search a song (artist or title):'); if (!q) return; get('library?plan=1&section=music&q=' + encodeURIComponent(q)).then(d => { if (!d.items.length) return toast('Nothing found', 1); SHC.slots[+b.dataset.song].ref = d.items[0].path; toast('Chosen: ' + d.items[0].artist + ' – ' + d.items[0].title); shSlots(); }); });
   $$('#shSlots [data-row]').forEach(r => {
     r.ondragstart = e => { SHDRAG = +r.dataset.row; r.classList.add('drag'); e.dataTransfer.effectAllowed = 'move'; };
     r.ondragend = () => { SHDRAG = null; $$('#shSlots .sl').forEach(x => x.classList.remove('drag', 'ib', 'ia')); };

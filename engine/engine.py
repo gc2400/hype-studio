@@ -2976,8 +2976,18 @@ def lib_show(ch=None, plan=False):
     # not set (Library → Stations): the Library follows the channel you're on (only its own songs); Planning also offers Hype Radio's folders
     if not isinstance(v, list): v = ["main"] if ch == "main" else ([ch, "main"] if plan else [ch])
     return [x for x in v if x == "main" or chancfg.valid(x)] or ["main"]
+def plan_show(ch=None):
+    """7 Dec: which stations' folders + songs Planning offers for a channel (hour plans, playlists, fixed times, jingles) – its own
+    choice, apart from the Library's (Latina's Library showed only Latina's songs, so LAT/LAT-POWER was gone from its hour plans).
+    Not set: Hype Radio its own; a theme channel its own + Hype Radio's."""
+    ch = ch or CH
+    ch = ch if ch and chancfg.valid(ch) else "main"
+    try: v = planner.get_setting(sqlite3.connect(DB, timeout=30), "plan_show_" + ch, None)
+    except Exception: v = None
+    if not isinstance(v, list): v = ["main"] if ch == "main" else [ch, "main"]
+    return [x for x in v if x == "main" or chancfg.valid(x)] or ["main"]
 def station_sql(ch=None, plan=False):
-    sts = ["" if x == "main" else x for x in lib_show(ch, plan)]
+    sts = ["" if x == "main" else x for x in (plan_show(ch) if plan else lib_show(ch))]
     return "COALESCE(station, '') IN (%s)" % ",".join("'%s'" % x for x in sts)      # ids are [a-z0-9] only (chancfg.ID_RE)
 def library(qs):
     c = dbc(); q = (qs.get("q", [""])[0]).strip(); sec = qs.get("section", ["music"])[0]; folder = qs.get("folder", [""])[0]
@@ -2988,7 +2998,7 @@ def library(qs):
     mixes = sec == "mixes"; recs = sec == "recordings"
     if recs: sec = "music"; sql += " AND folder LIKE 'RECORDINGS%'"           # recordings (REC / GO LIVE / auto): a Library tab of their own
     elif sec in ("music", "mixes"): sec = "music"; sql += (" AND folder LIKE 'MIXES%'" if mixes else " AND folder NOT LIKE 'MIXES%' AND folder NOT LIKE 'RECORDINGS%'")
-    if sec in ("music", "jingles"): sql += " AND " + station_sql(chq)      # theme channels: only the stations this channel shows
+    if sec in ("music", "jingles"): sql += " AND " + station_sql(chq, plan=qs.get("plan", ["0"])[0] == "1")      # theme channels: only the stations this channel shows (plan=1: Planning's own choice)
     args = [sec]; sort = qs.get("sort", ["az"])[0]; recent = int(qs.get("recent", ["0"])[0] or 0)
     if recent: sql += " AND added_at > ?"; args.append(time.time() - recent * 86400)   # uploaded in the last N days
     if folder: sql += " AND (folder=? OR folder LIKE ?)"; args += [folder, folder + "/%"]
@@ -4469,6 +4479,7 @@ class H(BaseHTTPRequestHandler):
                         if f_ not in d_["counts"]: d_["music"].append(f_); d_["counts"][f_] = 0
                     d_["music"] = sorted(set(d_["music"]))
                 return self.send(200, d_)
+            if p == "/plan_show": return self.send(200, {"show": plan_show((qs.get("ch") or [""])[0]), "stations": [{"id": "main", "name": "Hype Radio", "color": "#05A9C6"}] + [{"id": x["id"], "name": x["name"], "color": x["color"]} for x in chancfg.load()]})
             if p == "/lib_show": return self.send(200, {"show": lib_show((qs.get("ch") or [""])[0]), "stations": [{"id": "main", "name": "Hype Radio", "color": "#05A9C6"}] + [{"id": x["id"], "name": x["name"], "color": x["color"], "logo": x.get("logo")} for x in chancfg.load()],
                                                        "roots": sorted(d for d in os.listdir(ROOT) if re.match(r"^(music|jingles)-[a-z][a-z0-9]{1,19}$", d))})
             if p == "/overlays": return self.send(200, planner.api_overlays(dbc()))
@@ -4708,6 +4719,11 @@ class H(BaseHTTPRequestHandler):
         if p == "/recap_send":      # the weekly recap to Hype Live now (w = 0 this week so far, 1 last week)
             try: wk, a = recap_send(int(d.get("w", 1))); return self.send(200, {"week": wk, "answer": a[:80]})
             except Exception as e: return self.send(500, {"error": str(e)})
+        if p == "/plan_show":       # Planning: which stations' folders + songs this channel's hour plans / playlists offer
+            ch = str(d.get("ch") or "main"); ch = ch if chancfg.valid(ch) else "main"
+            show = [x for x in (d.get("show") or []) if x == "main" or chancfg.valid(x)] or ["main"]
+            c = sqlite3.connect(DB, timeout=30); planner.set_setting(c, "plan_show_" + ch, show)
+            return self.send(200, {"ok": True, "show": plan_show(ch)})
         if p == "/lib_show":        # Library: which stations' songs this channel sees
             ch = str(d.get("ch") or "main"); ch = ch if chancfg.valid(ch) else "main"
             show = [x for x in (d.get("show") or []) if x == "main" or chancfg.valid(x)] or ["main"]
