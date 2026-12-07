@@ -4782,7 +4782,15 @@ def tv_logo(cid, fade=True):
             log.warning("TV logo: %s", e)
             try: op(1.0)
             except Exception: pass
-    threading.Thread(target=run, daemon=True).start()
+            return False
+        return True
+    def runs():
+        # 7 Dec: the switch back to Hype Radio's logo at 03:00 failed (OBS was restarting: "socket is already closed") and nothing
+        # tried again – Ambiente's logo stayed on all morning. Now: again after 5, 15, 30 s while it fails.
+        for w in (0, 5, 15, 30):
+            time.sleep(w)
+            if run() is not False: return
+    threading.Thread(target=runs, daemon=True).start()
 TV_LOGO_LOCK = threading.Lock()
 PAIR_DUR = {}
 def pair_over(n):
@@ -5085,6 +5093,7 @@ def obs_restored():
             fl = [f["filterName"] for f in cl.get_source_filter_list(src).filters]
             if "JHide" in fl: cl.set_source_filter_settings(src, "JHide", {"opacity": want}, True)
             if src == "Logo" and "Fade" in fl: cl.set_source_filter_settings("Logo", "Fade", {"opacity": 1.0}, True)
+    tv_logo(TVF.get("ch"), fade=False)     # 7 Dec: the right station's logo (OBS keeps the file it had: a failed switch left Ambiente's on)
     resync_tv(force=True)
     E.tv.fresh = 0
     log.info("after OBS restart: logo / graphics at %d %%, the music video put back in step", 0 if GFX["hide"] else 100)
