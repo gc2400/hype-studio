@@ -167,6 +167,12 @@ class Picker:
             r = c.execute("SELECT artist FROM items WHERE path=?", (path,)).fetchone()
             return not (r and set(artist_key(r[0])) & near)
         ok.fallback = fallback
+        recent1h = {p_ for t_, p_, a_ in self.recent if now - t_ < 3600}
+        def last_resort(path):
+            """7 Dec: nothing fits even with the artist gap relaxed (a small folder used often): still never a song that is
+            already planned (in Up next / queued) or played in the last hour."""
+            return path not in avoid["paths"] and path not in recent1h and path not in held
+        ok.last_resort = last_resort
         def pick_jingle(c_, folder):
             sec = "ads" if folder == "ADS" else "jingles"
             rows = c_.execute(f"SELECT path FROM items WHERE section=? AND problem IS NULL AND (folder=? OR folder LIKE ? OR ?='ADS')",

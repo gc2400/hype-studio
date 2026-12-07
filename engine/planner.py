@@ -76,7 +76,11 @@ def take_smart(c, songs, ok, fit):
     H = history(c); at = CTX.get("at") or time.time(); y0 = at - 86400
     # no song fits every rule (e.g. the artist rule in a small folder full of "X x Y" songs): relax only what the caller allows
     # (ok.fallback: the theme channels keep "not the same song within N hours / not already planned"), never everything at once
-    cand = [p_ for p_ in songs if ok(p_)] or [p_ for p_ in songs if getattr(ok, "fallback", lambda _: True)(p_)] or songs[:]
+    cand = [p_ for p_ in songs if ok(p_)] or [p_ for p_ in songs if getattr(ok, "fallback", lambda _: True)(p_)] \
+        or [p_ for p_ in songs if getattr(ok, "last_resort", lambda _: True)(p_)] or songs[:]
+    # (7 Dec: the last step took ANY song of a small folder – Latina's LAT-POWER, 12 songs, ~4x an hour – and planned
+    #  TREMENDO DESASTRE at 09:52 while it was already planned for 10:03. ok.last_resort: never one already planned or played
+    #  in the last hour)
     # "a new song, then a familiar one" spaces out NEW UPLOADS on Hype Radio (months of history: never played = just uploaded).
     # A theme channel is new itself – almost everything has never played there – so this rule would replay songs every other
     # pick (21 Nov, Ambiente). There: no spacing, the folder is worked through, longest rested first.
@@ -262,6 +266,9 @@ def take_merged(c, pid, start, ok):
     if okk and fit and shuffle:
         L = song_lens(c, [ordl[i] for i in okk]); pick = min(okk, key=lambda i: fit_score(L.get(ordl[i], 180), fit))
     elif okk: pick = okk[0]
+    if pick is None and not strict:      # (7 Dec) none of the next 12 fits: at least not one already planned / played in the last hour
+        lr = getattr(ok, "last_resort", None)
+        if lr: pick = next((i for i in range(pos, len(ordl)) if lr(ordl[i])), None)
     if pick is None: pick = pos
     if pick != pos: ordl[pos], ordl[pick] = ordl[pick], ordl[pos]
     path = ordl[pos]; save_state(c, pid, ordl, pos + 1, rounds)
