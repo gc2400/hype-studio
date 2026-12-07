@@ -711,3 +711,4 @@
 2026-12-07T09:02:18 ok c1c5062a Guard: a still TV picture is only 'frozen' when OBS really stopped (no frames / the clip doesn't move) – no OBS restart for a still music video
 2026-12-07T14:19:24 ok 165b9d95 Stations: new uploads spaced like on Hype Radio (at most one never-played song per 12 min, per station)
 2026-12-07T14:30:29 ok 6c704c12 TV copies of uploads: 1.5 cores, 2 threads, only cores 4+5 (ID over Deed 2: 12 dropouts on the TV sound bus while a TV copy ran)
+2026-12-07T14:33:36 ok 2edb2c68 Planning: the Shows tab is called Hour plans (all stations)

@@ -1,18 +1,17 @@
 {
- "time": "2026-12-07T14:30:29",
+ "time": "2026-12-07T14:33:36",
  "result": "ok",
- "commit": "6c704c1205b35af16a7d9aa46bc6ad29bedc127e",
- "subject": "TV copies of uploads: 1.5 cores, 2 threads, only cores 4+5 (ID over Deed 2: 12 dropouts on the TV sound bus while a TV copy ran)",
+ "commit": "2edb2c68a04b71e0647610f1a5e304800be8b338",
+ "subject": "Planning: the Shows tab is called Hour plans (all stations)",
  "log": [
-  "14:29:44 update 165b9d95 \u2192 6c704c12 \u00b7 1 file(s): engine/indexer.py",
-  "14:29:44 restart hype-indexer",
-  "14:30:29 installed OK \u00b7 restarted: hype-indexer"
+  "14:33:36 update 6c704c12 \u2192 2edb2c68 \u00b7 1 file(s): web/panel/plan.html",
+  "14:33:36 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
-  "song": "KARYO x Blaiz Fayah x Beenie Mann x Jugglerz \u2013 Madd Ting (Remix)",
-  "listeners": 7,
+  "song": "Jonna Fraser \u2013 Tiki Taka",
+  "listeners": 4,
   "obs": true,
-  "seg_age": 1.6,
+  "seg_age": 1.9,
   "problems": [],
   "ok": true
  },
