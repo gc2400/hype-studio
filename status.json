@@ -1,15 +1,17 @@
 {
- "time": "2026-12-07T09:02:18",
+ "time": "2026-12-07T14:19:24",
  "result": "ok",
- "commit": "c1c5062aeff9b925bb3f2d5a7b1d90e09d0ade11",
- "subject": "Guard: a still TV picture is only 'frozen' when OBS really stopped (no frames / the clip doesn't move) \u2013 no OBS restart for a still music video",
+ "commit": "165b9d95528924129097212523a1c031920948bf",
+ "subject": "Stations: new uploads spaced like on Hype Radio (at most one never-played song per 12 min, per station)",
  "log": [
-  "09:01:33 update 5cd0fffc \u2192 c1c5062a \u00b7 1 file(s): engine/guard.py",
-  "09:01:33 restart hype-guard",
-  "09:02:18 installed OK \u00b7 restarted: hype-guard"
+  "14:18:38 update c1c5062a \u2192 165b9d95 \u00b7 3 file(s): engine/engine.py, engine/planner.py, web/panel/plan.html",
+  "14:18:38 restart hype-engine@*",
+  "14:18:38 restart hype-channels",
+  "14:18:38 restart hype-engine",
+  "14:19:23 installed OK \u00b7 restarted: hype-engine, hype-engine@*, hype-channels"
  ],
  "guard": {
-  "song": "Idaly x Adje x Cho \u2013 DOE HET",
+  "song": "Popcaan \u2013 Where Would I Be",
   "listeners": 6,
   "obs": true,
   "seg_age": 1.1,
