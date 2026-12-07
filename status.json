@@ -1,20 +1,18 @@
 {
- "time": "2026-12-07T14:19:24",
+ "time": "2026-12-07T14:30:29",
  "result": "ok",
- "commit": "165b9d95528924129097212523a1c031920948bf",
- "subject": "Stations: new uploads spaced like on Hype Radio (at most one never-played song per 12 min, per station)",
+ "commit": "6c704c1205b35af16a7d9aa46bc6ad29bedc127e",
+ "subject": "TV copies of uploads: 1.5 cores, 2 threads, only cores 4+5 (ID over Deed 2: 12 dropouts on the TV sound bus while a TV copy ran)",
  "log": [
-  "14:18:38 update c1c5062a \u2192 165b9d95 \u00b7 3 file(s): engine/engine.py, engine/planner.py, web/panel/plan.html",
-  "14:18:38 restart hype-engine@*",
-  "14:18:38 restart hype-channels",
-  "14:18:38 restart hype-engine",
-  "14:19:23 installed OK \u00b7 restarted: hype-engine, hype-engine@*, hype-channels"
+  "14:29:44 update 165b9d95 \u2192 6c704c12 \u00b7 1 file(s): engine/indexer.py",
+  "14:29:44 restart hype-indexer",
+  "14:30:29 installed OK \u00b7 restarted: hype-indexer"
  ],
  "guard": {
-  "song": "Popcaan \u2013 Where Would I Be",
-  "listeners": 6,
+  "song": "KARYO x Blaiz Fayah x Beenie Mann x Jugglerz \u2013 Madd Ting (Remix)",
+  "listeners": 7,
   "obs": true,
-  "seg_age": 1.1,
+  "seg_age": 1.6,
   "problems": [],
   "ok": true
  },
