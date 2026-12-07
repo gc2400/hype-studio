@@ -1,19 +1,18 @@
 {
- "time": "2026-12-07T08:25:40",
+ "time": "2026-12-07T09:02:18",
  "result": "ok",
- "commit": "5cd0fffce184ca6dfa5a9a9b6c1d0d870ef6752f",
- "subject": "TV logo: retried when OBS was not ready, and set again after an OBS restart (Ambiente's logo stayed on after a failed switch at 03:00)",
+ "commit": "c1c5062aeff9b925bb3f2d5a7b1d90e09d0ade11",
+ "subject": "Guard: a still TV picture is only 'frozen' when OBS really stopped (no frames / the clip doesn't move) \u2013 no OBS restart for a still music video",
  "log": [
-  "08:24:55 update b5960947 \u2192 5cd0fffc \u00b7 2 file(s): engine/engine.py, engine/synccorr.py",
-  "08:24:55 restart hype-engine@*",
-  "08:24:55 restart hype-engine",
-  "08:25:40 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "09:01:33 update 5cd0fffc \u2192 c1c5062a \u00b7 1 file(s): engine/guard.py",
+  "09:01:33 restart hype-guard",
+  "09:02:18 installed OK \u00b7 restarted: hype-guard"
  ],
  "guard": {
-  "song": "Lutsha x Reevsenn x Bryan Mg \u2013 LIT",
-  "listeners": 5,
+  "song": "Idaly x Adje x Cho \u2013 DOE HET",
+  "listeners": 6,
   "obs": true,
-  "seg_age": 0.7,
+  "seg_age": 1.1,
   "problems": [],
   "ok": true
  },
