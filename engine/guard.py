@@ -73,6 +73,27 @@ def obs_streaming():
             _OBS["cl"] = None
     return None, None
 
+def obs_running(cl):
+    """Is OBS really working (7 Dec)? It renders and sends frames (over 2 s: ≥ 80 % of the frames it should), and if a music video
+    is on screen, its clip plays on (its position moves). False = stuck (or not answering) -> the frozen-picture restart stays."""
+    if cl is None: return False
+    try:
+        s1 = cl.get_stats(); time.sleep(2.0); s2 = cl.get_stats()
+        fps = float(getattr(s1, "active_fps", 0) or 25) or 25
+        rend = s2.render_total_frames - s1.render_total_frames; outp = s2.output_total_frames - s1.output_total_frames
+        if rend < 0.8 * fps * 2 or outp < 0.8 * fps * 2: return False
+        scene = cl.get_current_program_scene().scene_name
+        if scene == "Music video":
+            on = [i["sourceName"] for i in cl.get_scene_item_list("Music video").scene_items
+                  if i["sceneItemEnabled"] and i["sourceName"] in ("Clip A", "Clip B")]
+            for n in on:
+                st = cl.get_media_input_status(n)
+                if st.media_state != "OBS_MEDIA_STATE_PLAYING": continue
+                c1 = st.media_cursor or 0; time.sleep(1.0); c2 = cl.get_media_input_status(n).media_cursor or 0
+                if c2 - c1 < 500: return False          # the clip does not move on: stuck
+        return True
+    except Exception: return False
+
 def seg_age():
     d = "/dev/shm/hls/v0"
     try:
@@ -235,7 +256,16 @@ class Guard:
         t = self.bad("tv_black", bool(obs_on) and st.get("tv_black", False))
         if t > 90 and not live: self.restart("obs", "hype-obs", "TV picture black for 90 s"); self.since["tv_black"] = time.time()
         t = self.bad("tv_frozen", bool(obs_on) and st.get("tv_frozen", False))
-        if t > 0 and not live: self.restart("obs", "hype-obs", "TV picture frozen for 2 min"); self.since["tv_frozen"] = time.time(); self._tvp = []; self._tv_frozen = False
+        if t > 0 and not live:
+            if obs_running(cl):
+                # 7 Dec: 03:00 OBS was restarted for nothing – a "music video" that is one still picture for 7:50 (MI KE BO AWE live
+                # cover): OBS was fine, the picture just did not move. OBS still makes frames and the video on screen still plays ->
+                # a still picture, not a stuck OBS: no restart (noted once per 10 min)
+                if time.time() - getattr(self, "_still_note", 0) > 600:
+                    self._still_note = time.time(); self.event("warn", "TV picture still for 2 min, but OBS is running normally (a still picture in the video?) – no restart")
+                self.since["tv_frozen"] = time.time(); self._tvp = []; self._tv_frozen = False
+            else:
+                self.restart("obs", "hype-obs", "TV picture frozen for 2 min"); self.since["tv_frozen"] = time.time(); self._tvp = []; self._tv_frozen = False
         # --- TV sound (every 30 s): the TV must sound like the radio – not while LIVE (then it is your studio mix)
         if time.time() - getattr(self, "_tvs_t", 0) >= 10:      # (was 30 s: a paired video without sound is now caught within ~10-20 s)
             self._tvs_t = time.time(); self._tvs = tv_sound_db()
