@@ -1,17 +1,17 @@
 {
- "time": "2026-12-06T13:29:23",
+ "time": "2026-12-07T08:25:40",
  "result": "ok",
- "commit": "b596094704992225b5753fa06500dde4b66c6037",
- "subject": "TV following a station: a paired video shorter than the song \u2013 radio sound + Hype Screen right at the video's end (Kurashi on Ambiente: black, silent, then sound on black)",
+ "commit": "5cd0fffce184ca6dfa5a9a9b6c1d0d870ef6752f",
+ "subject": "TV logo: retried when OBS was not ready, and set again after an OBS restart (Ambiente's logo stayed on after a failed switch at 03:00)",
  "log": [
-  "13:28:38 update 8ddb2c25 \u2192 b5960947 \u00b7 1 file(s): engine/engine.py",
-  "13:28:38 restart hype-engine@*",
-  "13:28:38 restart hype-engine",
-  "13:29:23 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "08:24:55 update b5960947 \u2192 5cd0fffc \u00b7 2 file(s): engine/engine.py, engine/synccorr.py",
+  "08:24:55 restart hype-engine@*",
+  "08:24:55 restart hype-engine",
+  "08:25:40 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
  ],
  "guard": {
-  "song": " \u2013 MINNY | BIRTHDAY LIVESET @ PLEASE DON'T TELL, JIMMY WOO AMSTERDAM | AFRO, SHATTA, DANCEHALL, URBAN",
-  "listeners": 4,
+  "song": "Lutsha x Reevsenn x Bryan Mg \u2013 LIT",
+  "listeners": 5,
   "obs": true,
   "seg_age": 0.7,
   "problems": [],

@@ -707,3 +707,4 @@
 2026-12-06T12:18:13 ok 02bce7a7 AGC intro lift waits until the previous item's tail is over, then glides up – it pushed a jingle's end tag (12:00 TOH 'Hype your life') +6 dB over a quiet song intro
 2026-12-06T13:27:34 ok 8ddb2c25 TV: an ID over the intro also dips a paired video's own sound (was 100 % on TV); a paired video shorter than the song: radio sound + Hype Screen right at the video's end (counted from its cue point and the song's real start – was late)
 2026-12-06T13:29:23 ok b5960947 TV following a station: a paired video shorter than the song – radio sound + Hype Screen right at the video's end (Kurashi on Ambiente: black, silent, then sound on black)
+2026-12-07T08:25:40 ok 5cd0fffc TV logo: retried when OBS was not ready, and set again after an OBS restart (Ambiente's logo stayed on after a failed switch at 03:00)
