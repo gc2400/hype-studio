@@ -65,6 +65,7 @@ def norm(s):
 
 def split_name(fn):
     base = os.path.splitext(fn)[0]
+    base = re.sub(r"\s+[–—]\s+", " - ", base)     # 8 Dec: a long dash between artist and title counts too (Night Nurse kept its old tag title)
     # track numbers like "01. ", "03 - ", "07_" or "01 " – but never a name that starts with digits (50 Cent, 2Pac, 539, 21 Savage)
     base = re.sub(r"^(?:\d{1,3}\s*[._-]\s*|0\d\s+)(?=.+ - )", "", base)
     if " - " in base:
