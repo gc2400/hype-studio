@@ -713,3 +713,4 @@
 2026-12-07T14:30:29 ok 6c704c12 TV copies of uploads: 1.5 cores, 2 threads, only cores 4+5 (ID over Deed 2: 12 dropouts on the TV sound bus while a TV copy ran)
 2026-12-07T14:33:36 ok 2edb2c68 Planning: the Shows tab is called Hour plans (all stations)
 2026-12-07T19:18:18 ok 3bc76b5f TV sync check: compare only the middle of the video's own area (overlays + bars of non-16:9 videos made 42 songs 'not measurable'); no engine restart needed for it
+2026-12-08T16:07:48 ok 3e30190d Artist / title from a file name: a long dash (–, —) between artist and title counts too

@@ -1,17 +1,18 @@
 {
- "time": "2026-12-07T19:18:18",
+ "time": "2026-12-08T16:07:48",
  "result": "ok",
- "commit": "3bc76b5fe218e83f65825a6ff7de1ed62f26e6e8",
- "subject": "TV sync check: compare only the middle of the video's own area (overlays + bars of non-16:9 videos made 42 songs 'not measurable'); no engine restart needed for it",
+ "commit": "3e30190d0a5f9362e83d16f4440f21ab71e64af0",
+ "subject": "Artist / title from a file name: a long dash (\u2013, \u2014) between artist and title counts too",
  "log": [
-  "19:18:18 update 2edb2c68 \u2192 3bc76b5f \u00b7 1 file(s): engine/synccorr.py",
-  "19:18:18 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "16:07:03 update 3bc76b5f \u2192 3e30190d \u00b7 1 file(s): engine/indexer.py",
+  "16:07:03 restart hype-indexer",
+  "16:07:48 installed OK \u00b7 restarted: hype-indexer"
  ],
  "guard": {
-  "song": "Kybba x Ryan Castro x Bad Gyal x TopBoy \u2013 SE LE VE",
-  "listeners": 4,
+  "song": "Kybba x J Balvin x Rytikal \u2013 I Love It",
+  "listeners": 5,
   "obs": true,
-  "seg_age": 0.5,
+  "seg_age": 0.1,
   "problems": [],
   "ok": true
  },
