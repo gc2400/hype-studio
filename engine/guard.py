@@ -297,9 +297,16 @@ class Guard:
                 for m_ in re.finditer(r"total audio buffering is now (\d+) milliseconds", out_): self._abuf = max(getattr(self, "_abuf", 0), int(m_.group(1)))
             except Exception: pass
         st["obs_abuf_ms"] = getattr(self, "_abuf", 0)
-        t = self.bad("av_buffer", bool(obs_on) and st["obs_abuf_ms"] > 300)
-        if t > 0 and not live and 4 <= time.localtime().tm_hour < 5:
-            self.restart("obs", "hype-obs", "OBS audio buffering %d ms (TV sound behind the picture) – reset in the night window" % st["obs_abuf_ms"]); self.since["av_buffer"] = time.time()
+        # 8 Dec (Gianno): no alarm any more – the engine starts every music video that much later (av lag), so picture and sound
+        # stay in step; only the TV stream runs ~1 s later. A note in the guard log, and the OBS reset in the night window stays.
+        ab_ = bool(obs_on) and st["obs_abuf_ms"] > 300
+        if ab_ and not getattr(self, "_ab_since", None):
+            self._ab_since = time.time(); log.info("note: OBS audio buffering %d ms (the TV stream runs ~1 s later; picture + sound stay in step) – reset in the night window", st["obs_abuf_ms"])
+        elif not ab_ and getattr(self, "_ab_since", None):
+            self._ab_since = None; log.info("note: OBS audio buffering normal again")
+        st["obs_abuf_since"] = getattr(self, "_ab_since", None)
+        if ab_ and not live and 4 <= time.localtime().tm_hour < 5:
+            self.restart("obs", "hype-obs", "OBS audio buffering %d ms – reset in the night window" % st["obs_abuf_ms"]); self._ab_since = None
         # --- daily sync check (hype-synccheck, every night): TV picture vs sound on a few music videos – alarm only
         try:
             sc = json.load(open("/var/lib/hype/synccheck.json"))
