@@ -1,18 +1,18 @@
 {
- "time": "2026-12-08T16:07:48",
+ "time": "2026-12-08T22:05:53",
  "result": "ok",
- "commit": "3e30190d0a5f9362e83d16f4440f21ab71e64af0",
- "subject": "Artist / title from a file name: a long dash (\u2013, \u2014) between artist and title counts too",
+ "commit": "716d8cee4037d52a2beaf15ffb25aa4eb5fd7217",
+ "subject": "Guard: OBS audio buffering is a note, no alarm (the engine keeps picture + sound in step); the night reset stays",
  "log": [
-  "16:07:03 update 3bc76b5f \u2192 3e30190d \u00b7 1 file(s): engine/indexer.py",
-  "16:07:03 restart hype-indexer",
-  "16:07:48 installed OK \u00b7 restarted: hype-indexer"
+  "22:05:08 update 3e30190d \u2192 716d8cee \u00b7 1 file(s): engine/guard.py",
+  "22:05:08 restart hype-guard",
+  "22:05:53 installed OK \u00b7 restarted: hype-guard"
  ],
  "guard": {
-  "song": "Kybba x J Balvin x Rytikal \u2013 I Love It",
+  "song": "B'JAY \u2013 VANILLA 28",
   "listeners": 5,
   "obs": true,
-  "seg_age": 0.1,
+  "seg_age": 0.4,
   "problems": [],
   "ok": true
  },
