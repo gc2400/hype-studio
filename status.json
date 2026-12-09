@@ -1,19 +1,17 @@
 {
- "time": "2026-12-09T14:06:28",
- "result": "ok",
- "commit": "bc56cf6dffd45b27bfd0145b218ce297b8cfee8e",
- "subject": "Song before the TOH (hour would start early): from the hour plan's 'fills the hour' slot, not the folder of the song on air (Lunchtime Party: 2x HIPHOP-CURRENT)",
+ "time": "2026-12-10T00:34:15",
+ "result": "error",
+ "commit": "",
+ "subject": "",
  "log": [
-  "14:05:43 update 716d8cee \u2192 bc56cf6d \u00b7 1 file(s): engine/engine.py",
-  "14:05:43 restart hype-engine@*",
-  "14:05:43 restart hype-engine",
-  "14:06:28 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "00:34:14 error: git fetch -q origin main: Connection to github.com closed by remote host.\nfatal: Could not read from remote repository.\n\nPlease make sure you have the correct access rights\nand the repository exists."
  ],
+ "error": "git fetch -q origin main: Connection to github.com closed by remote host.\nfatal: Could not read from remote repository.\n\nPlease make sure you have the correct access rights\nand the repository exists.",
  "guard": {
-  "song": "Daddy Yankee x Bizarrap \u2013 Pa\u2019 Qu\u00e9 Llorar",
-  "listeners": 4,
+  "song": "Davido x Mayorkun x FOLA \u2013 B4 B4",
+  "listeners": 3,
   "obs": true,
-  "seg_age": 0.5,
+  "seg_age": 1.2,
   "problems": [],
   "ok": true
  },
