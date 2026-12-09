@@ -1867,7 +1867,19 @@ class Engine:
         paths = {p for t, p, a in rec} | av["paths"]
         arts = {a for t, p, aa in rec if now - t < ARTIST_SEP for a in aa} | av["artists"] | set(artist_key(self.now.get("artist") or ""))
         theme = "COALESCE(station, '') = ''"      # never a theme channel's own songs (music-latina/…, music-ambiente/…)
-        for q, args in (("folder=?", (self.now.get("folder"),)), (theme, ())):
+        # 9 Dec: first from the hour plan's own "fills the hour" slot (Lunchtime Party: CURRENT = Dutch / Carib / Latin / Afro);
+        # it took the folder of the song on air, so a HIPHOP song last before :00 got a second HIPHOP-CURRENT
+        fills = []
+        try:
+            cid = planner.clock_for(c, now)
+            for k_, ref_ in c.execute("SELECT kind, ref FROM clock_slots WHERE clock_id=? AND amount=999 ORDER BY pos DESC", (cid,)).fetchall() if cid else []:
+                if k_ == "folder": fills.append(ref_)
+                elif k_ == "playlist":
+                    fills += [r_[0] for r_ in c.execute("SELECT ref FROM playlist_sources WHERE playlist_id=? AND kind='folder'", (int(ref_),))]
+                if fills: break
+        except Exception as e: log.warning("filler: %s", e)
+        tries = ([("folder IN (%s)" % ",".join("?" * len(fills)), tuple(fills))] if fills else []) + [("folder=?", (self.now.get("folder"),)), (theme, ())]
+        for q, args in tries:
             rows = c.execute(f"SELECT {COLS} FROM items WHERE section='music' AND problem IS NULL AND folder NOT LIKE 'MIXES%' AND folder NOT LIKE 'RECORDINGS%' AND {q}", args).fetchall()
             cand = [row_item(r, "clock") for r in rows if r[0] not in paths and not (set(artist_key(r[1])) & arts)]
             if cand: return min(cand, key=lambda i: planner.fit_score(plain_len(i), gap))   # cue length: no loudness maps for every song (runs under LOCK, just before :00)
