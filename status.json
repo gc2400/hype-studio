@@ -1,18 +1,19 @@
 {
- "time": "2026-12-08T22:05:53",
+ "time": "2026-12-09T14:06:28",
  "result": "ok",
- "commit": "716d8cee4037d52a2beaf15ffb25aa4eb5fd7217",
- "subject": "Guard: OBS audio buffering is a note, no alarm (the engine keeps picture + sound in step); the night reset stays",
+ "commit": "bc56cf6dffd45b27bfd0145b218ce297b8cfee8e",
+ "subject": "Song before the TOH (hour would start early): from the hour plan's 'fills the hour' slot, not the folder of the song on air (Lunchtime Party: 2x HIPHOP-CURRENT)",
  "log": [
-  "22:05:08 update 3e30190d \u2192 716d8cee \u00b7 1 file(s): engine/guard.py",
-  "22:05:08 restart hype-guard",
-  "22:05:53 installed OK \u00b7 restarted: hype-guard"
+  "14:05:43 update 716d8cee \u2192 bc56cf6d \u00b7 1 file(s): engine/engine.py",
+  "14:05:43 restart hype-engine@*",
+  "14:05:43 restart hype-engine",
+  "14:06:28 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
  ],
  "guard": {
-  "song": "B'JAY \u2013 VANILLA 28",
-  "listeners": 5,
+  "song": "Daddy Yankee x Bizarrap \u2013 Pa\u2019 Qu\u00e9 Llorar",
+  "listeners": 4,
   "obs": true,
-  "seg_age": 0.4,
+  "seg_age": 0.5,
   "problems": [],
   "ok": true
  },
