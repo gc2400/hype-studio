@@ -1,17 +1,19 @@
 {
- "time": "2026-12-10T16:48:11",
- "result": "error",
- "commit": "",
- "subject": "",
+ "time": "2026-12-10T21:20:34",
+ "result": "ok",
+ "commit": "5d3daa3d0125c262e15b1d6f06f8fb12d02402eb",
+ "subject": "Top of the hour: a sweeper in the last 30 s before :00 is skipped; old-hour songs after an 'after this song' TOH are dropped (Rewind Radio: sweeper -> TOH -> Dile)",
  "log": [
-  "16:48:11 error: git fetch -q origin main: git@github.com: Permission denied (publickey).\nfatal: Could not read from remote repository.\n\nPlease make sure you have the correct access rights\nand the repository exists."
+  "21:19:49 update bc56cf6d \u2192 5d3daa3d \u00b7 1 file(s): engine/engine.py",
+  "21:19:49 restart hype-engine@*",
+  "21:19:49 restart hype-engine",
+  "21:20:34 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
  ],
- "error": "git fetch -q origin main: git@github.com: Permission denied (publickey).\nfatal: Could not read from remote repository.\n\nPlease make sure you have the correct access rights\nand the repository exists.",
  "guard": {
-  "song": "Diquenza x JayKoppig x Hekje31 \u2013 Capabel",
-  "listeners": 2,
+  "song": "Mosta Man x AK Chaba x CLO \u2013 Night Nurse",
+  "listeners": 6,
   "obs": true,
-  "seg_age": 1.3,
+  "seg_age": 1.4,
   "problems": [],
   "ok": true
  },

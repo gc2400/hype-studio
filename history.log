@@ -718,3 +718,4 @@
 2026-12-09T14:06:28 ok bc56cf6d Song before the TOH (hour would start early): from the hour plan's 'fills the hour' slot, not the folder of the song on air (Lunchtime Party: 2x HIPHOP-CURRENT)
 2026-12-10T00:34:15 error  
 2026-12-10T16:48:11 error  
+2026-12-10T21:20:34 ok 5d3daa3d Top of the hour: a sweeper in the last 30 s before :00 is skipped; old-hour songs after an 'after this song' TOH are dropped (Rewind Radio: sweeper -> TOH -> Dile)
