@@ -5133,6 +5133,36 @@ def tv_info():
     return {"ch": TVF["ch"], "since": TVF["since"], "manual": b["manual"], "grid": b["grid"],
             "stations": [{"id": x["id"], "name": x["name"], "color": x.get("color"), "ok": tv_station_ok(x["id"])} for x in chancfg.load()]}
 
+def clip_still_right():
+    """10 Dec (Night Nurse 21:19): only the ENGINE restarted – OBS kept playing. Is the clip on screen this song's own clip?
+    Then it stays: restarting it on a keyframe is less exact (it undid a good sync correction: 80 -> 220 ms ahead)."""
+    try:
+        pid = getattr(E.tv, "obs_pid", None)
+        if not pid: return False
+        age = int(subprocess.run(["ps", "-o", "etimes=", "-p", str(pid)], capture_output=True, text=True, timeout=3).stdout.strip() or 0)
+        if age < 120: return False                   # OBS itself (re)started: put everything back
+        n = tv_now()
+        if not n or n.get("mode") not in ("clip", "pair") or pair_over(n): return False
+        if (E.stopped and not TVF["ch"]) or (TVF["ch"] and TVF.get("stopped")): return False
+        c = dbc()
+        if n["mode"] == "pair":
+            if not n.get("clip_path"): return False
+            f = pair_clip(c, n["clip_path"])[0]
+        else: f = tv_file(c, n["path"])
+        if not f: return False
+        with E.tv.olock:
+            cl = E.tv.client()
+            if cl.get_current_program_scene().current_program_scene_name != "Music video": return False
+            on = [i["sourceName"] for i in cl.get_scene_item_list("Music video").scene_items if i["sceneItemEnabled"] and i["sourceName"] in ("Clip A", "Clip B")]
+            if len(on) != 1: return False
+            shown = cl.get_input_settings(on[0]).input_settings.get("local_file")
+            st = cl.get_media_input_status(on[0]).media_state
+        if not shown or os.path.realpath(shown) != os.path.realpath(f) or "PLAYING" not in str(st): return False
+        E.tv.cur = on[0]; E.tv.scene = "Music video"
+        return True
+    except Exception as e:
+        log.warning("engine restart clip check: %s", e); return False
+
 def obs_restored():
     """30 Nov: after OBS (re)starts, once it is ready: the logo + Live Layer back to what they should be (the restart had left
     them at 75 % – stopped halfway through a jingle fade), the logo's Fade filter at full, and the music video put at the
@@ -5146,7 +5176,8 @@ def obs_restored():
             if "JHide" in fl: cl.set_source_filter_settings(src, "JHide", {"opacity": want}, True)
             if src == "Logo" and "Fade" in fl: cl.set_source_filter_settings("Logo", "Fade", {"opacity": 1.0}, True)
     tv_logo(TVF.get("ch"), fade=False)     # 7 Dec: the right station's logo (OBS keeps the file it had: a failed switch left Ambiente's on)
-    resync_tv(force=True)
+    if clip_still_right(): log.info("engine restart: OBS kept playing the right music video – left as it is (the sync check measures it)")
+    else: resync_tv(force=True)
     E.tv.fresh = 0
     log.info("after OBS restart: logo / graphics at %d %%, the music video put back in step", 0 if GFX["hide"] else 100)
 TV_SYNC = {"on": True, "min_ms": 80, "max_fix": 2}      # 6 Dec: the TV's music-video sync, checked on every song and put right
