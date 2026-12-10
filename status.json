@@ -1,19 +1,19 @@
 {
- "time": "2026-12-10T21:20:34",
+ "time": "2026-12-10T21:31:34",
  "result": "ok",
- "commit": "5d3daa3d0125c262e15b1d6f06f8fb12d02402eb",
- "subject": "Top of the hour: a sweeper in the last 30 s before :00 is skipped; old-hour songs after an 'after this song' TOH are dropped (Rewind Radio: sweeper -> TOH -> Dile)",
+ "commit": "dc75a939cdda9acca6db748f0d1e76001765377d",
+ "subject": "Engine restart: keep the music video OBS is still playing when it is the right clip (no keyframe restart)",
  "log": [
-  "21:19:49 update bc56cf6d \u2192 5d3daa3d \u00b7 1 file(s): engine/engine.py",
-  "21:19:49 restart hype-engine@*",
-  "21:19:49 restart hype-engine",
-  "21:20:34 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "21:30:49 update 5d3daa3d \u2192 dc75a939 \u00b7 1 file(s): engine/engine.py",
+  "21:30:49 restart hype-engine@*",
+  "21:30:49 restart hype-engine",
+  "21:31:34 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
  ],
  "guard": {
-  "song": "Mosta Man x AK Chaba x CLO \u2013 Night Nurse",
+  "song": "Velli Lirx \u2013 SENDE",
   "listeners": 6,
   "obs": true,
-  "seg_age": 1.4,
+  "seg_age": 0.8,
   "problems": [],
   "ok": true
  },
