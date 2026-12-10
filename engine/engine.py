@@ -1789,6 +1789,13 @@ class Engine:
                 f = self.filler(c, T - start)
                 if f: self.picker.note(f); self.plan.insert(0, f); log.info("top of the hour would start %d s early – %s – %s first", T - start, f["artist"], f["title"])
         it = self.plan[0]
+        if self.auto and it.get("src") == "clock" and it.get("section") == "jingles" and not it.get("event") and self.now.get("path"):
+            # 10 Dec: a sweeper of the old hour that would start in the last 30 s before :00 is followed by the TOH, not by its song
+            # (Rewind Radio: "Hype SWP Old School" -> TOH -> Don Omar – Dile at 21:00) – it goes; the song or the TOH comes instead
+            st_ = max(time.time(), (self.now.get("started") or 0) + self.length(self.now)); Tn = (int(st_ // 3600) + 1) * 3600
+            if Tn - st_ <= 30 and any(not e_["hard"] and str(e_["at"]).endswith(":00") for e_ in planner.due_events(c, Tn - 1, Tn + 1)):
+                self.plan.pop(0); log.info("sweeper %s skipped – it would start %d s before :00, right before the top of the hour", it.get("title"), Tn - st_)
+                return self.push_next(c, force)
         if BAD_NAME.search(it.get("path") or "") or not os.path.isfile(os.path.join(ROOT, it.get("path") or "")):
             # renamed / deleted since it was planned (or a name Liquidsoap can't take): Liquidsoap would drop it -> dead air
             self.plan.pop(0); self.missing[it.get("path")] = time.time()
@@ -2066,6 +2073,17 @@ class Engine:
             for i, it in enumerate(items): self.plan.insert(base + i, it)
             base += len(items)
             log.info("fixed time %s %s: %s", e["at"], "(hard)" if e["hard"] else "(after this song)", ", ".join(i["title"] for i in items))
+            if not e["hard"] and str(e["at"]).endswith(":00") and self.auto:
+                # 10 Dec: the top of the hour goes in after the song on air: songs still planned with the OLD hour's clock that
+                # haven't started go (Don Omar – Dile, the last Rewind Radio song, played after the 21:00 TOH); the new hour's
+                # clock starts right after it
+                nk = list(planner.runner_key(e["t"] + 1))
+                old = [p_ for p_ in self.plan[base:] if p_.get("src") == "clock" and p_.get("hour_k") is not None and list(p_.get("hour_k")) != nk]
+                if old:
+                    self.plan = self.plan[:base] + [p_ for p_ in self.plan[base:] if not any(p_ is o_ for o_ in old)]
+                    self.runner = planner.ClockRunner(); self.held = {}; self.hour_floor = e["t"]; self.refill(c)
+                    log.info("new hour: %d item(s) of the old hour's clock after the top of the hour dropped (%s), clock from slot 1",
+                             len(old), ", ".join(o_.get("title") or "" for o_ in old))
             if e["hard"] and str(e["at"]).endswith(":00") and self.auto:
                 # top of the hour: what was planned with the old hour's clock goes; the new hour's clock starts at slot 1 after it
                 keep = self.plan[:base]; rest = [p_ for p_ in self.plan[base:] if p_.get("src") != "clock"]
