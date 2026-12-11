@@ -1,17 +1,17 @@
 {
- "time": "2026-12-12T00:55:39",
+ "time": "2026-12-12T00:58:46",
  "result": "ok",
- "commit": "43f8c682b08f9f0f283669f80a2bf8f7f943135f",
- "subject": "Lower third: cache-busting on the pictures (OBS showed the old style A)",
+ "commit": "e02503ddff9fc05e143af4000a1a3c117c4f2ed8",
+ "subject": "Panel: cue editor laid out like the Library's (one row of cue buttons, options, keys below); media tab Live \u2192 Stream",
  "log": [
-  "00:55:39 update 97996303 \u2192 43f8c682 \u00b7 1 file(s): web/overlay/lower.html",
-  "00:55:39 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "00:58:46 update 43f8c682 \u2192 e02503dd \u00b7 1 file(s): web/panel/index.html",
+  "00:58:46 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
-  "song": "Aflexa no Beat x MC Gury x MC L da Vinte \u2013 Parado No Bailao (Limitless Remix)",
+  "song": "LIRICO EN LA CASA \u2013 EL MOTORCITO",
   "listeners": 4,
   "obs": true,
-  "seg_age": 0.0,
+  "seg_age": 0.1,
   "problems": [],
   "ok": true
  },
