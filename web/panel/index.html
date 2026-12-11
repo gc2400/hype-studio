@@ -55,6 +55,7 @@ html:is(.wide,.vview):not(.ch-eng) body:is(.onair,.live) #col2:has(#liveCard.idl
 html:is(.wide,.vview):not(.ch-eng) body:is(.onair,.live) #col2:has(#liveCard.idle)>#cInbox{grid-column:1/-1}
 html:is(.wide,.vview):not(.ch-eng) body:is(.onair,.live) #col2>#cGuests{display:none!important}
 #liveCard.idle #lvGl,#liveCard.idle #lvRest{display:none}
+#lvBc .chip{font-size:11px;letter-spacing:0;font-weight:700}#lvBc .chip.warn,#lvBc .chip.wait{color:var(--o)}
 #lvGl{display:flex;flex-direction:column;gap:4px;overflow-y:auto}
 .lvg{display:grid;grid-template-columns:10px minmax(0,1fr) 120px 42px auto auto;gap:8px;align-items:center;font-size:13px;padding:4px 2px;border-bottom:1px solid var(--line)}
 .lvg i{width:8px;height:8px;border-radius:50%;background:var(--mut)}.lvg i.on{background:var(--g)}.lvg .mono{font-size:11px;color:var(--mut)}
@@ -201,6 +202,7 @@ html.ch-eng #bPop,body:not(.onair):not(.live) #bPop{display:none!important}@medi
           <button class="btn sm" id="lvRec">● REC</button>
         </div>
         <div class="row" id="lvRest" style="gap:6px"></div>
+        <div class="row" id="lvBc" style="gap:6px;flex-wrap:wrap"></div>
         <div id="lvGl"></div>
       </div>
       <div class="card" id="cInbox">
@@ -1010,6 +1012,19 @@ function lvGuests() {
     el.querySelector('[data-x]').onclick = () => { if (confirm('Remove ' + g.name + '?')) api('live/guest_remove', {slot: s_}).then(d => { LV = d; box.dataset.sig = ''; lvRender(); }); }; });
 }
 var gBusy_ = {};
+// 11 Dec: what the Broadcast page on this computer sends (studio mix, cameras: picture, Mbps, problems) + the cameras the server receives
+let BC = null; try { const bch = new BroadcastChannel('hype-broadcast'); bch.onmessage = e => { BC = e.data; lvBc(); }; } catch (e) {}
+function lvBc() {
+  const box = $('#lvBc'); if (!box || !LV) return; const fresh = BC && Date.now() - BC.t < 6000, ch = [];
+  const add = (t, c) => ch.push(`<span class="chip ${c || ''}">${esc(t)}</span>`);
+  if (!fresh) add(LV.studio_online ? 'Broadcast page not open on this computer – details there' : 'Broadcast page not open', LV.studio_online ? '' : 'warn');
+  else { if (!BC.connected) add('Broadcast page: studio not connected', 'warn');
+    (BC.health || []).forEach(h => add(h.t, h.c === 'bad' ? 'bad' : h.c === 'warn' ? 'warn' : 'ok'));
+    [BC.drops, BC.gnet].forEach(x => x && add(x.t, /bad/.test(x.c) ? 'bad' : /wait|warn/.test(x.c) ? 'warn' : 'ok')); }
+  if (!fresh || !(BC.health || []).length) Object.entries(LV.sources || {}).forEach(([k, v]) => { if (!/^guest/.test(k) && (v.online || k === 'cam1')) add(v.name + (v.online ? ' ✓' : ' – no picture'), v.online ? 'ok' : 'warn'); });
+  const h = ch.join(''); if (box.dataset.h !== h) { box.dataset.h = h; box.innerHTML = h; }
+}
+setInterval(() => { if (!document.hidden) lvBc(); }, 2000);
 // 11 Dec: the INBOX – everything listeners send, newest first. Now: voices, photos and videos (from Hype Live, as on the LISTENERS pads);
 // messages / shoutouts, requests, 🔥 votes and new app users follow when Hype Live sends them. "Seen" is kept on this computer.
 let INSEEN = {}, INSND = false, INKNOWN = null;

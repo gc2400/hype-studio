@@ -602,6 +602,13 @@ function topHealth() {
   el.hidden = !h; if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; }
 }
 setInterval(topHealth, 2000);
+// 11 Dec: the same status for the Studio panel on this computer (its LIVE box on the wide screen / video window) – no server involved
+const BCH = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('hype-broadcast') : null;
+if (BCH) setInterval(() => {
+  const chip = id => { const e = $(id); return e && !e.hidden ? {t: e.textContent, c: e.className.replace('chip', '').trim()} : null; };
+  const th = $('#topHealth'), h = th && !th.hidden ? [...th.children].map(e => ({t: e.textContent, c: e.className})) : [];
+  BCH.postMessage({t: Date.now(), connected, studio: chip('#stStudio'), drops: chip('#airDrops'), gnet: chip('#stGNet'), health: h});
+}, 2000);
 // ---------- show report (30 Nov): while LIVE every 2 s what the connection did; after END LIVE a short report ----------
 let REP = null, wasLive = null;
 function repTick() {
