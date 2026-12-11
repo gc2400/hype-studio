@@ -1,17 +1,17 @@
 {
- "time": "2026-12-12T00:44:17",
+ "time": "2026-12-12T00:48:26",
  "result": "ok",
- "commit": "ed82a73930921c73f4262b47235290015b1c5a9b",
- "subject": "Inbox: ON TV (lower third) for messages back",
+ "commit": "97996303ab02a4266482b27de8b982043e73617c",
+ "subject": "Inbox: no ADD on \ud83d\udd25 votes (only on song requests)",
  "log": [
-  "00:44:17 update 0c816033 \u2192 ed82a739 \u00b7 1 file(s): web/panel/index.html",
-  "00:44:17 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "00:48:26 update ed82a739 \u2192 97996303 \u00b7 1 file(s): web/panel/index.html",
+  "00:48:26 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
   "song": "Jeon x Dindi Spray \u2013 Pege (Remix)",
-  "listeners": 6,
+  "listeners": 4,
   "obs": true,
-  "seg_age": 0.2,
+  "seg_age": 1.6,
   "problems": [],
   "ok": true
  },
