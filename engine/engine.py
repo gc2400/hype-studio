@@ -479,7 +479,7 @@ class Screen:
             now = time.time()
             # artist + title in the Now Playing box (Music video scene only): after the start, and again halfway on longer songs
             at = [now + 5.0] + ([now + length / 2] if length > 150 else [])
-            mix_no_artist = (it.get("folder") or "").upper().startswith(("MIXES", "RECORDINGS")) and not (it.get("artist") or "").strip()
+            mix_no_artist = ((it.get("folder") or "").upper().startswith(("MIXES", "RECORDINGS")) and not (it.get("artist") or "").strip()) or is_rec(it)   # 11 Dec: a recording never gets the box
             self.np = None if mix_no_artist else {"id": uuid.uuid4().hex[:8], "title": it.get("title") or "", "artist": it.get("artist") or "", "at": at, "start": now, "end": now + length}   # a mix without artist: no box
             h_ = CHART_HINT.get(it["path"])
             if not it.get("chart_pid") and h_ and now - h_[1] < 6 * 3600: it["chart_pid"] = h_[0]
@@ -5867,6 +5867,7 @@ def nowplaying_api():
     n = E.now or {}; t = time.time()
     def song(it, sid=""):
         it = it or {}; a, ti = it.get("artist") or "", it.get("title") or ""
+        if is_rec(it): a, ti = "", "Hype Radio TV"      # 11 Dec: a recording – no song info
         cv = cover_url(a, ti) if a and ti else None      # the cover (public link), else the Hype artwork
         art = ("https://stream.hyperadio.nl/cover/" + cv.split("/api/cover/", 1)[1].split("?")[0]) if cv else "https://stream.hyperadio.nl/no-cover.png"
         return {"id": sid or hashlib.md5((a + ti).encode()).hexdigest(), "text": (a + " - " + ti) if a else ti, "artist": a, "title": ti, "album": "", "genre": it.get("folder") or "", "art": art, "custom_fields": {}}
@@ -5883,7 +5884,7 @@ def nowplaying_api():
     el = max(0, t - (n.get("started") or t))
     nxt = next((x for x in ([E.liq_next] if E.liq_next else []) + list(E.plan) if x.get("section") == "music"), None)
     hist = [{"played_at": int(r[0]), "duration": 0, "playlist": r[3] or "", "is_request": False, "song": song({"artist": r[1], "title": r[2], "folder": r[3]})}
-            for r in rows if int(r[0]) != int(n.get("started") or 0)][:10]
+            for r in rows if int(r[0]) != int(n.get("started") or 0) and "/RECORDINGS/" not in "/" + (r[4] or "")][:10]
     return {"station": {"id": 1, "name": "Hype Radio TV", "shortcode": "hype_radio", "listen_url": "https://stream.hyperadio.nl/radio.mp3",
                         "hls_url": "https://stream.hyperadio.nl/radio.m3u8", "hls_enabled": True, "is_public": True,
                         "mounts": [{"name": "MP3 128", "url": "https://stream.hyperadio.nl/radio.mp3", "bitrate": 128, "format": "mp3", "is_default": True}]},
@@ -5935,6 +5936,9 @@ def rights_report(qs, as_csv):
             else: break
         if run == 4: probs.append({"t": o["t"], "what": "4 songs in a row with %s" % o["artist"], "song": o["title"]})
     return ({"songs": len(out), "hours": round(sum(o["secs"] for o in out) / 3600, 1), "problems": probs[:200], "n_problems": len(probs)},)
+def is_rec(it):
+    """A studio recording (Library → Recordings): no Now Playing box, no song info to Hype Live / the website (11 Dec)."""
+    return (it.get("folder") or "").upper().startswith("RECORDINGS") or "/RECORDINGS/" in "/" + (it.get("path") or "")
 def hl_send_np(c, it):
     """Song info + sponsor proof of play to Hype Live (?hype_np=KEY, JSON). Only when switched on (Settings → 🛡 Alarm & Hype Live),
     because until go-live the public radio is still CLOSE."""
@@ -5943,7 +5947,7 @@ def hl_send_np(c, it):
     except Exception: return
     if not hl_key(g) or not (g.get("np") or (g.get("np_spots") and it.get("section") == "ads")): return
     if not g.get("np") and it.get("section") != "ads": return
-    sec = it.get("section"); typ = "song" if sec == "music" else "spot" if sec == "ads" else "jingle"
+    sec = it.get("section"); typ = "song" if sec == "music" and not is_rec(it) else "spot" if sec == "ads" else "jingle"     # 11 Dec: a recording = no song card / song info
     body = {"artist": it.get("artist") or "", "title": it.get("title") or "", "type": typ, "length": round(E.length(it), 1), "start": round(time.time(), 1), "path": it.get("path")}
     if typ == "spot":
         r = c.execute("SELECT brand FROM ad_spots WHERE path=?", (it.get("path"),)).fetchone()
