@@ -722,3 +722,4 @@
 2026-12-10T21:31:34 ok dc75a939 Engine restart: keep the music video OBS is still playing when it is the right clip (no keyframe restart)
 2026-12-11T15:52:41 ok 3399b050 Studio panel: wide layout for ultrawide screens (audio half | video half) + POP OUT video window for a second screen
 2026-12-11T15:55:47 ok e1c6d892 Panel: POP OUT button lines up with the other scene buttons
+2026-12-11T15:59:56 ok acc6244f Panel wide / video window: smaller preview with the scene buttons beside it, compact scene and pad buttons

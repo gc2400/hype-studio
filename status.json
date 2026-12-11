@@ -1,17 +1,17 @@
 {
- "time": "2026-12-11T15:55:47",
+ "time": "2026-12-11T15:59:56",
  "result": "ok",
- "commit": "e1c6d8929a17d04b54cb9c2ab51b65f3e5456cf3",
- "subject": "Panel: POP OUT button lines up with the other scene buttons",
+ "commit": "acc6244f25ddecbbfd02f55382516295572a91d3",
+ "subject": "Panel wide / video window: smaller preview with the scene buttons beside it, compact scene and pad buttons",
  "log": [
-  "15:55:47 update 3399b050 \u2192 e1c6d892 \u00b7 1 file(s): web/panel/index.html",
-  "15:55:47 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "15:59:55 update e1c6d892 \u2192 acc6244f \u00b7 1 file(s): web/panel/index.html",
+  "15:59:56 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
-  "song": "El Alfa El Jefe x De La Ghetto x Zion x El Cherry x DJChuloNYC x Ronny GTA x Ezzy R \u2013 PANTI Y COLALE 2.0",
-  "listeners": 7,
+  "song": "Feid \u2013 Alakran",
+  "listeners": 6,
   "obs": true,
-  "seg_age": 0.2,
+  "seg_age": 0.6,
   "problems": [],
   "ok": true
  },
