@@ -1,15 +1,15 @@
 {
- "time": "2026-12-12T00:11:27",
+ "time": "2026-12-12T00:14:35",
  "result": "ok",
- "commit": "a89baea33e1284107d15b7055b320e34838aed8c",
- "subject": "Panel: wide LIVE columns equal (scenes a bit wider, media/pads narrower); scene tabs always show their scenes; camera tab k only k-camera scenes (no doubles)",
+ "commit": "a9cc9745845f30ac4c3595578fa7d582ccff8945",
+ "subject": "Panel: scene tabs back as they were (fold away, CAM k shows CAM 1..k too)",
  "log": [
-  "00:11:27 update fea8f35c \u2192 a89baea3 \u00b7 1 file(s): web/panel/index.html",
-  "00:11:27 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "00:14:35 update a89baea3 \u2192 a9cc9745 \u00b7 1 file(s): web/panel/index.html",
+  "00:14:35 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
-  "song": "Drake \u2013 2 Hard 4 The Radio",
-  "listeners": 5,
+  "song": "Wisin x Tito El Bambino \u2013 Pa' La Girl",
+  "listeners": 6,
   "obs": true,
   "seg_age": 1.5,
   "problems": [],
