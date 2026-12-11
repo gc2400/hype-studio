@@ -1,19 +1,17 @@
 {
- "time": "2026-12-12T00:31:52",
+ "time": "2026-12-12T00:41:09",
  "result": "ok",
- "commit": "53671c2ca30cab62227e2e11d0e5cca8633f2bbb",
- "subject": "Inbox: messages, \ud83d\udd25 votes, new listeners, requests and waiting media from Hype Live 2.70 (?hype_studio_inbox=, key in the header, every 20 s, 48 h); \u2713 / ALL SEEN also handled in Hype Live; ON TV for messages (lower third), ADD for songs",
+ "commit": "0c8160333c9453ea0ba52b81518b079b4f4f6262",
+ "subject": "Lower thirds v5: 'Navy' (was style A: S/M/L new, + XL to x 1320 and full width) and 'Blue bar' (was style C, unchanged); inbox: no ON TV for messages (the Live Layer shows them)",
  "log": [
-  "00:31:07 update 8b448247 \u2192 53671c2c \u00b7 2 file(s): engine/engine.py, web/panel/index.html",
-  "00:31:07 restart hype-engine@*",
-  "00:31:07 restart hype-engine",
-  "00:31:52 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "00:41:09 update 53671c2c \u2192 0c816033 \u00b7 2 file(s): web/overlay/lower.html, web/panel/index.html",
+  "00:41:09 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
-  "song": "Ronnie Flex x Emms \u2013 VONK",
+  "song": "Stefflon Don x French Montana \u2013 Tun Up",
   "listeners": 6,
   "obs": true,
-  "seg_age": 1.5,
+  "seg_age": 0.4,
   "problems": [],
   "ok": true
  },
