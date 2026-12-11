@@ -1,17 +1,17 @@
 {
- "time": "2026-12-11T19:59:06",
+ "time": "2026-12-11T20:01:12",
  "result": "ok",
- "commit": "e018739ca25e608e6856e5b38d17f3107edbd9ac",
- "subject": "Panel: POP OUT video window removed",
+ "commit": "7053dd4239eafbb4e50f57e5fc42d11839ee1fab",
+ "subject": "Panel: fix \u2013 the style block lost its closing tag when POP OUT was removed (blank page)",
  "log": [
-  "19:59:06 update c47cc4c5 \u2192 e018739c \u00b7 1 file(s): web/panel/index.html",
-  "19:59:06 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "20:01:12 update e018739c \u2192 7053dd42 \u00b7 1 file(s): web/panel/index.html",
+  "20:01:12 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
-  "song": "Ryan Castro \u2013 BRINCAITO",
-  "listeners": 7,
+  "song": "Davido x Mayorkun x FOLA \u2013 B4 B4",
+  "listeners": 6,
   "obs": true,
-  "seg_age": 0.4,
+  "seg_age": 1.2,
   "problems": [],
   "ok": true
  },
