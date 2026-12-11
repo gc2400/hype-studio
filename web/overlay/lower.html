@@ -29,7 +29,7 @@ function render(L) {
   if (style === 'C') {
     const xl = (L.size || '').toUpperCase() === 'XL';     // full width = always full width (your choice: it goes over the ad box / poll / chat area)
     const file = xl ? 'Lower_Third_C_XL.png' : 'Lower_Third_C.png', right = xl ? 1810 : 1290;
-    $('bg').src = '/lowerthirds/' + file;
+    $('bg').src = '/lowerthirds/' + file + '?v=5';
     name.style.cssText = 'left:110px;top:973px;font-weight:900'; role.style.cssText = 'left:110px;top:1013px;font-weight:500;color:#D6E8F5';
     $('handle').textContent = ''; hc.textContent = L.handle || ''; hc.style.cssText = `right:${1920 - right}px;top:988px`;
     const max = right - 110 - (L.handle ? hc.scrollWidth + 40 : 0);
@@ -42,7 +42,7 @@ function render(L) {
     const need = Math.max(name.scrollWidth, role.scrollWidth);
     let size = (L.size && L.size !== 'auto') ? L.size.toUpperCase() : (['S', 'M', 'L', 'XL'].find(k => A[k] >= need) || 'XL');    // auto: never FULL (it goes over the ad box / poll / chat)
     if (!A[size]) size = 'L';
-    $('bg').src = '/lowerthirds/' + AF[size];
+    $('bg').src = '/lowerthirds/' + AF[size] + '?v=5';      // (?v=5: OBS kept the old v4 picture of the same name in its cache)
     fit(name, A[size]); fit(role, A[size]);
   }
 }
