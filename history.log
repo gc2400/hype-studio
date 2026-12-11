@@ -728,3 +728,4 @@
 2026-12-11T16:16:25 ok 0b15235b Panel LIVE mode on the wide screen: cameras + guests (invite, slots, name, link) under the LIVE box, inbox beside them; smaller preview while LIVE
 2026-12-11T16:21:35 ok a51a356a Panel: the wide layout is only the LIVE panel (ON AIR / DJ as before); LIVE, cameras & guests and the inbox in a column on the right
 2026-12-11T19:38:36 ok d6d88739 Panel LIVE (wide): media and pads grow with their content, no scroll bar
+2026-12-11T19:42:45 ok 6966433a Panel cue editor: EXACT start (X), Play next on air, Tempo – the same as the Library's

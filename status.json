@@ -1,17 +1,17 @@
 {
- "time": "2026-12-11T19:38:36",
+ "time": "2026-12-11T19:42:45",
  "result": "ok",
- "commit": "d6d887399a0fbcc30a3a5f648704eb80d757ade3",
- "subject": "Panel LIVE (wide): media and pads grow with their content, no scroll bar",
+ "commit": "6966433ab607d6c72451e8d7ca1b7394f8f95f2e",
+ "subject": "Panel cue editor: EXACT start (X), Play next on air, Tempo \u2013 the same as the Library's",
  "log": [
-  "19:38:36 update a51a356a \u2192 d6d88739 \u00b7 1 file(s): web/panel/index.html",
-  "19:38:36 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "19:42:45 update d6d88739 \u2192 6966433a \u00b7 1 file(s): web/panel/index.html",
+  "19:42:45 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
-  "song": " \u2013 2026-12-04 1758 Traffic_Jamz",
+  "song": "Feid \u2013 TRANKAITO",
   "listeners": 6,
   "obs": true,
-  "seg_age": 1.6,
+  "seg_age": 1.0,
   "problems": [],
   "ok": true
  },
