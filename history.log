@@ -742,3 +742,4 @@
 2026-12-12T00:11:27 ok a89baea3 Panel: wide LIVE columns equal (scenes a bit wider, media/pads narrower); scene tabs always show their scenes; camera tab k only k-camera scenes (no doubles)
 2026-12-12T00:14:35 ok a9cc9745 Panel: scene tabs back as they were (fold away, CAM k shows CAM 1..k too)
 2026-12-12T00:19:45 ok c61bd969 Panel scenes: the tabs are switches – the scenes of every tab that is on show together, each scene once
+2026-12-12T00:22:52 ok 8b448247 Panel scenes: no hint text when every tab is off

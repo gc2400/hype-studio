@@ -1,17 +1,17 @@
 {
- "time": "2026-12-12T00:19:45",
+ "time": "2026-12-12T00:22:52",
  "result": "ok",
- "commit": "c61bd969b3dd42ae5e8a7905c385d136ae11aa90",
- "subject": "Panel scenes: the tabs are switches \u2013 the scenes of every tab that is on show together, each scene once",
+ "commit": "8b44824776cc7461780762b5bbc879b250c9f944",
+ "subject": "Panel scenes: no hint text when every tab is off",
  "log": [
-  "00:19:45 update a9cc9745 \u2192 c61bd969 \u00b7 1 file(s): web/panel/index.html",
-  "00:19:45 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "00:22:52 update c61bd969 \u2192 8b448247 \u00b7 1 file(s): web/panel/index.html",
+  "00:22:52 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
-  "song": "Daddy Yankee x Bizarrap \u2013 Pa\u2019 Qu\u00e9 Llorar",
+  "song": "DJ Tunez x Shoday \u2013 Na Money",
   "listeners": 6,
   "obs": true,
-  "seg_age": 0.8,
+  "seg_age": 0.2,
   "problems": [],
   "ok": true
  },
