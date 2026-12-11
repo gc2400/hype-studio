@@ -1,17 +1,17 @@
 {
- "time": "2026-12-11T16:12:17",
+ "time": "2026-12-11T16:16:25",
  "result": "ok",
- "commit": "fe96b4a67ee8b648498e4094422a230493112535",
- "subject": "LIVE box: the Broadcast page's own status (studio mix, cameras: picture, Mbps, problems, drop-outs) via the browser, cameras from the server as fallback",
+ "commit": "0b15235b76fde59e97dd030dd1300a49d2d5dcf0",
+ "subject": "Panel LIVE mode on the wide screen: cameras + guests (invite, slots, name, link) under the LIVE box, inbox beside them; smaller preview while LIVE",
  "log": [
-  "16:12:17 update e2f470eb \u2192 fe96b4a6 \u00b7 2 file(s): web/panel/index.html, web/panel/studio.html",
-  "16:12:17 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "16:16:25 update fe96b4a6 \u2192 0b15235b \u00b7 1 file(s): web/panel/index.html",
+  "16:16:25 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
-  "song": "Noano x KM \u2013 BADBAD",
+  "song": "Davido x Victony x Musa Keys \u2013 Holy Water",
   "listeners": 5,
   "obs": true,
-  "seg_age": 0.7,
+  "seg_age": 0.5,
   "problems": [],
   "ok": true
  },
