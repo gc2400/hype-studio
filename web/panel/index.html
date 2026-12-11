@@ -78,7 +78,6 @@ html.ch-eng #bPop,body:not(.live) #bPop,html:not(.wide):not(.vview) #bPop{displa
     <!-- LEFT: player + log -->
     <section class="col c1" id="col1">
       <div class="card hi" style="gap:8px;padding:12px" id="cPlayer">
-        <div class="row" style="flex-wrap:nowrap;gap:5px;overflow:hidden"><span class="chip" id="npOnair" style="background:var(--r);color:#1A0207;white-space:nowrap">● ON AIR</span><span class="chip" id="npFolder" style="background:#2B2500;color:var(--y);overflow:hidden;text-overflow:ellipsis">–</span><span class="chip" id="npMode">–</span><span class="chip" id="npFire" hidden title="🔥 votes for this song (Hype Live, updated about every minute)" style="background:#3A1A00;color:#FFB54D;white-space:nowrap"></span></div>
         <div class="np">
           <div class="art" id="npArt" aria-hidden="true">♪</div>
           <div style="min-width:0;flex:1;display:flex;flex-direction:column;gap:2px">
@@ -90,6 +89,7 @@ html.ch-eng #bPop,body:not(.live) #bPop,html:not(.wide):not(.vview) #bPop{displa
             <span class="mono" id="tMix" style="font-size:11px;color:var(--b)"></span>
           </div>
         </div>
+        <div class="row" style="flex-wrap:nowrap;gap:5px;overflow:hidden"><span class="chip" id="npOnair" style="background:var(--r);color:#1A0207;white-space:nowrap">● ON AIR</span><span class="chip" id="npFolder" style="background:#2B2500;color:var(--y);overflow:hidden;text-overflow:ellipsis">–</span><span class="chip" id="npMode">–</span><span class="chip" id="npFire" hidden title="🔥 votes for this song (Hype Live, updated about every minute)" style="background:#3A1A00;color:#FFB54D;white-space:nowrap"></span></div>
         <div class="wwrap" id="waveWrap"><canvas class="wave" id="wave" width="800" height="96" style="height:46px" aria-label="Waveform of the song on air"></canvas><button class="wlock" id="waveLock" title="Locked – click to unlock, then click in the waveform to jump (locks again by itself)" aria-label="Unlock jumping in the song"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div>
         <div class="tp">
           <button class="btn ib" id="bPlay" aria-label="Play" title="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7z" fill="currentColor"/></svg></button>
