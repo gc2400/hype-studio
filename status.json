@@ -1,17 +1,17 @@
 {
- "time": "2026-12-11T15:59:56",
+ "time": "2026-12-11T16:08:09",
  "result": "ok",
- "commit": "acc6244f25ddecbbfd02f55382516295572a91d3",
- "subject": "Panel wide / video window: smaller preview with the scene buttons beside it, compact scene and pad buttons",
+ "commit": "e2f470eb134641e10ddaf64dc6054d223d0f5455",
+ "subject": "Panel wide / video window: media + pads fixed height, LIVE box (status, GO LIVE, REC, restream, compact guests) and listeners' INBOX below them",
  "log": [
-  "15:59:55 update e1c6d892 \u2192 acc6244f \u00b7 1 file(s): web/panel/index.html",
-  "15:59:56 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "16:08:09 update acc6244f \u2192 e2f470eb \u00b7 1 file(s): web/panel/index.html",
+  "16:08:09 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
-  "song": "Feid \u2013 Alakran",
-  "listeners": 6,
+  "song": "Chip Charlez \u2013 Out Of The Blue",
+  "listeners": 7,
   "obs": true,
-  "seg_age": 0.6,
+  "seg_age": 1.4,
   "problems": [],
   "ok": true
  },

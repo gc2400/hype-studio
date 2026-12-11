@@ -723,3 +723,4 @@
 2026-12-11T15:52:41 ok 3399b050 Studio panel: wide layout for ultrawide screens (audio half | video half) + POP OUT video window for a second screen
 2026-12-11T15:55:47 ok e1c6d892 Panel: POP OUT button lines up with the other scene buttons
 2026-12-11T15:59:56 ok acc6244f Panel wide / video window: smaller preview with the scene buttons beside it, compact scene and pad buttons
+2026-12-11T16:08:09 ok e2f470eb Panel wide / video window: media + pads fixed height, LIVE box (status, GO LIVE, REC, restream, compact guests) and listeners' INBOX below them
