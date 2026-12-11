@@ -39,6 +39,11 @@ html:is(.wide,.vview):not(.ch-eng) body.live #col2>*{grid-column:1/-1}
 /* 11 Dec (try-out B): preview with the scenes under it on the left, media and pads on top of each other on the right */
 html:is(.wide,.vview):not(.ch-eng) body.live #col2>#cScenes{grid-column:1;grid-row:1/span 2}
 html:is(.wide,.vview):not(.ch-eng) body.live #col2{grid-template-rows:auto 1fr}
+/* 11 Dec: bigger buttons on the wide screen – media + pads 3 in a row, scenes and pads a bit taller */
+html:is(.wide,.vview):not(.ch-eng) body.live #col2 #tvPads,html:is(.wide,.vview):not(.ch-eng) body.live #col2 #pads{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+html:is(.wide,.vview):not(.ch-eng) body.live #col2 .pad,html:is(.wide,.vview):not(.ch-eng) body.live #col2 .padadd{height:76px;min-height:76px;font-size:14px}
+html:is(.wide,.vview):not(.ch-eng) body.live #col2 #scenes .scene{min-height:62px;font-size:14px}
+html:is(.wide,.vview):not(.ch-eng) body.live #col2 .camgrid .scene{min-height:50px;font-size:13px}
 html:is(.wide,.vview):not(.ch-eng) body.live #col2>#cTvm:not([hidden]){grid-column:2;grid-row:1;display:flex!important}
 html:is(.wide,.vview):not(.ch-eng) body.live #col2>#cPads:not([hidden]){grid-column:2;grid-row:2;display:flex!important}
 html:is(.wide,.vview):not(.ch-eng) body.live #col2 .pmtab{display:none}
