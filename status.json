@@ -1,17 +1,20 @@
 {
- "time": "2026-12-11T20:21:46",
+ "time": "2026-12-11T20:25:39",
  "result": "ok",
- "commit": "eec66713a788d55156a5c1b5ea326e19240b94b9",
- "subject": "Panel media pads: keep their order \u2013 a new file goes at the end, nothing else moves",
+ "commit": "cde9c63e7a26197a6d4ef16444a7510a264ce6c4",
+ "subject": "Media: BACK AFTER (a media video that ends goes back to the scene before), the media order on the server (new at the end, the same on every computer); pads keep their order (no equal positions, new at the end, a pad from another folder stays)",
  "log": [
-  "20:21:46 update 7053dd42 \u2192 eec66713 \u00b7 1 file(s): web/panel/index.html",
-  "20:21:46 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "20:24:54 update eec66713 \u2192 cde9c63e \u00b7 3 file(s): engine/engine.py, engine/planner.py, web/panel/index.html",
+  "20:24:54 restart hype-engine@*",
+  "20:24:54 restart hype-channels",
+  "20:24:54 restart hype-engine",
+  "20:25:39 installed OK \u00b7 restarted: hype-engine, hype-engine@*, hype-channels"
  ],
  "guard": {
-  "song": "Be\u00e9le \u2013 frente al mar",
+  "song": "Kilate Tesla \u2013 La Vida",
   "listeners": 9,
   "obs": true,
-  "seg_age": 0.3,
+  "seg_age": 0.8,
   "problems": [],
   "ok": true
  },
