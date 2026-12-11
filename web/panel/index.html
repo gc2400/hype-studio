@@ -39,13 +39,12 @@ html:is(.wide,.vview):not(.ch-eng) body:is(.onair,.live) #col2>#cTvm:not([hidden
 html:is(.wide,.vview):not(.ch-eng) body:is(.onair,.live) #col2>#cPads:not([hidden]){grid-column:2;display:flex!important}
 html:is(.wide,.vview):not(.ch-eng) body:is(.onair,.live) #col2 .pmtab{display:none}
 html:is(.wide,.vview):not(.ch-eng) body:is(.onair,.live) #col2 .pmlab{display:inline}
-html:is(.wide,.vview):not(.ch-eng) #cScenes:has(#slotsBox[open]){display:grid;grid-template-columns:minmax(0,1fr) 360px;align-items:start;column-gap:14px}
-html:is(.wide,.vview):not(.ch-eng) #cScenes>*{grid-column:1/-1}
-html:is(.wide,.vview):not(.ch-eng) #cScenes:has(#slotsBox[open])>#pvBox{grid-column:1;grid-row:1}
-html:is(.wide,.vview):not(.ch-eng) #cScenes:has(#slotsBox[open])>#pvDec{grid-column:1;grid-row:2}
-html:is(.wide,.vview):not(.ch-eng) #cScenes:has(#slotsBox[open])>#slotsBox{grid-column:2;grid-row:1/span 2}
-html:is(.wide,.vview):not(.ch-eng) #cScenes:has(#slotsBox[open]) #slotsGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
-html:is(.wide,.vview):not(.ch-eng) #pvBox{width:min(100%,calc(50vh*16/9));justify-self:center;margin-inline:auto}
+/* video half: the preview (smaller) on the left with the camera slots under it, the scene buttons on the right – compact buttons */
+#cScenes.split{display:grid;grid-template-columns:min(calc(40vh*16/9),52%) minmax(0,1fr);gap:16px;align-items:start}
+#cScenes.split>.scL,#cScenes.split>.scR{display:flex;flex-direction:column;gap:10px;min-width:0}
+#cScenes.split #slotsGrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+html:is(.wide,.vview):not(.ch-eng) #col2 .grid4:not(.pads),html:is(.wide,.vview):not(.ch-eng) #col2 .camgrid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}
+html:is(.wide,.vview):not(.ch-eng) #col2 .pads{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}
 #popBar{display:none}html.vpop:not(.ch-eng) body:is(.onair,.live) #popBar{display:flex}
 html.ch-eng #bPop,body:not(.onair):not(.live) #bPop{display:none!important}@media (max-width:1099px),(hover:none){#bPop{display:none!important}}</style>
 </head>
@@ -1529,7 +1528,17 @@ function wideCheck() {
   WIDE = w; document.documentElement.classList.toggle('wide', w); if (MODE === 'live') applyMode(MODE); fitLists();
 }
 if (VVIEW) { document.documentElement.classList.add('vview'); document.title = 'Hype Studio – Video'; $('#bPop').textContent = 'CLOSE'; $('#bPop').title = 'Close this window – the video half goes back to the main window'; }
-wideCheck(); addEventListener('resize', wideCheck);
+// the scenes card in two parts on a wide screen / in the video window: preview + slots left, scene buttons right (the same elements, moved)
+const SC_KIDS = [...$('#cScenes').children], SC_LEFT = ['pvBox', 'pvDec', 'slotsBox'];
+function scSplit() {
+  const c = $('#cScenes'), on = (WIDE || VVIEW) && !document.documentElement.classList.contains('ch-eng');
+  if (on === c.classList.contains('split')) return;
+  if (on) { const L = document.createElement('div'), R = document.createElement('div'); L.className = 'scL'; R.className = 'scR';
+    SC_KIDS.forEach(k => (SC_LEFT.includes(k.id) ? L : R).appendChild(k)); c.append(L, R); }
+  else { SC_KIDS.forEach(k => c.appendChild(k)); c.querySelectorAll(':scope>.scL,:scope>.scR').forEach(x => x.remove()); }
+  c.classList.toggle('split', on);
+}
+wideCheck(); scSplit(); addEventListener('resize', () => { wideCheck(); scSplit(); });
 applyMode(MODE);
 const VCH = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('hype-video') : null;
 let vSeen = 0;
