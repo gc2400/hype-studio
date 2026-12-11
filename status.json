@@ -1,17 +1,17 @@
 {
- "time": "2026-12-11T16:21:35",
+ "time": "2026-12-11T19:38:36",
  "result": "ok",
- "commit": "a51a356ad345b56394a7e910dbd1974f24d14ef1",
- "subject": "Panel: the wide layout is only the LIVE panel (ON AIR / DJ as before); LIVE, cameras & guests and the inbox in a column on the right",
+ "commit": "d6d887399a0fbcc30a3a5f648704eb80d757ade3",
+ "subject": "Panel LIVE (wide): media and pads grow with their content, no scroll bar",
  "log": [
-  "16:21:35 update 0b15235b \u2192 a51a356a \u00b7 1 file(s): web/panel/index.html",
-  "16:21:35 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "19:38:36 update a51a356a \u2192 d6d88739 \u00b7 1 file(s): web/panel/index.html",
+  "19:38:36 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
-  "song": "Myke Towers x Rauw Alejandro \u2013 TREMENDO DESASTRE",
+  "song": " \u2013 2026-12-04 1758 Traffic_Jamz",
   "listeners": 6,
   "obs": true,
-  "seg_age": 0.1,
+  "seg_age": 1.6,
   "problems": [],
   "ok": true
  },
