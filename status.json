@@ -1,19 +1,17 @@
 {
- "time": "2026-12-10T21:31:34",
+ "time": "2026-12-11T15:52:41",
  "result": "ok",
- "commit": "dc75a939cdda9acca6db748f0d1e76001765377d",
- "subject": "Engine restart: keep the music video OBS is still playing when it is the right clip (no keyframe restart)",
+ "commit": "3399b050c64520713deb92bf4433f47abf0ccb91",
+ "subject": "Studio panel: wide layout for ultrawide screens (audio half | video half) + POP OUT video window for a second screen",
  "log": [
-  "21:30:49 update 5d3daa3d \u2192 dc75a939 \u00b7 1 file(s): engine/engine.py",
-  "21:30:49 restart hype-engine@*",
-  "21:30:49 restart hype-engine",
-  "21:31:34 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "15:52:41 update dc75a939 \u2192 3399b050 \u00b7 1 file(s): web/panel/index.html",
+  "15:52:41 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
-  "song": "Velli Lirx \u2013 SENDE",
-  "listeners": 6,
+  "song": "Frenna x Tsean x Jeon x Kevv. \u2013 Hopi Amor (Remix)",
+  "listeners": 7,
   "obs": true,
-  "seg_age": 0.8,
+  "seg_age": 1.2,
   "problems": [],
   "ok": true
  },
