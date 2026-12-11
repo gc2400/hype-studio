@@ -45,6 +45,25 @@ html:is(.wide,.vview):not(.ch-eng) body:is(.onair,.live) #col2 .pmlab{display:in
 #cScenes.split #slotsGrid{grid-template-columns:repeat(4,minmax(0,1fr))}
 html:is(.wide,.vview):not(.ch-eng) #col2 .grid4:not(.pads),html:is(.wide,.vview):not(.ch-eng) #col2 .camgrid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}
 html:is(.wide,.vview):not(.ch-eng) #col2 .pads{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}
+/* 11 Dec: below media + pads (fixed height): LIVE (status, GO LIVE, REC, restream, guests) and the listeners' INBOX – only on a wide screen / in the video window */
+#cInbox{display:none}
+html:is(.wide,.vview):not(.ch-eng) body:is(.onair,.live) #col2>#cScenes{order:1}
+html:is(.wide,.vview):not(.ch-eng) body:is(.onair,.live) #col2>#cTvm,html:is(.wide,.vview):not(.ch-eng) body:is(.onair,.live) #col2>#cPads{order:2;height:300px;overflow-y:auto}
+html:is(.wide,.vview):not(.ch-eng) body:is(.onair,.live) #col2>#liveCard{order:3;grid-column:1;display:flex!important}
+html:is(.wide,.vview):not(.ch-eng) body:is(.onair,.live) #col2>#cInbox{order:3;grid-column:2;display:flex}
+html:is(.wide,.vview):not(.ch-eng) body:is(.onair,.live) #col2:has(#liveCard.idle)>#liveCard{grid-column:1/-1}
+html:is(.wide,.vview):not(.ch-eng) body:is(.onair,.live) #col2:has(#liveCard.idle)>#cInbox{grid-column:1/-1}
+html:is(.wide,.vview):not(.ch-eng) body:is(.onair,.live) #col2>#cGuests{display:none!important}
+#liveCard.idle #lvGl,#liveCard.idle #lvRest{display:none}
+#lvGl{display:flex;flex-direction:column;gap:4px;overflow-y:auto}
+.lvg{display:grid;grid-template-columns:10px minmax(0,1fr) 120px 42px auto auto;gap:8px;align-items:center;font-size:13px;padding:4px 2px;border-bottom:1px solid var(--line)}
+.lvg i{width:8px;height:8px;border-radius:50%;background:var(--mut)}.lvg i.on{background:var(--g)}.lvg .mono{font-size:11px;color:var(--mut)}
+#inList{display:flex;flex-direction:column;overflow-y:auto}
+.inb{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 2px;border-bottom:1px solid var(--line)}
+.inb .th{width:44px;height:44px;border-radius:8px;background:#0B3550 center/cover;display:flex;align-items:center;justify-content:center;font-size:18px}
+.inb b{font-size:13px}.inb small{display:block;color:var(--mut);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.inb .acts{display:flex;gap:4px}.inb.seen{opacity:.55}.inb .nw{color:var(--y);font-weight:800;font-size:10px;letter-spacing:.06em;margin-left:6px}
+@keyframes inFlash{0%,100%{background:transparent}50%{background:rgba(255,224,0,.14)}}.inb.flash{animation:inFlash 1s ease 3}
 #popBar{display:none}html.vpop:not(.ch-eng) body:is(.onair,.live) #popBar{display:flex}
 html.ch-eng #bPop,body:not(.onair):not(.live) #bPop{display:none!important}@media (max-width:1099px),(hover:none){#bPop{display:none!important}}</style>
 </head>
@@ -182,6 +201,12 @@ html.ch-eng #bPop,body:not(.onair):not(.live) #bPop{display:none!important}@medi
           <button class="btn sm" id="lvRec">● REC</button>
         </div>
         <div class="row" id="lvRest" style="gap:6px"></div>
+        <div id="lvGl"></div>
+      </div>
+      <div class="card" id="cInbox">
+        <div class="row between"><span class="lab">Inbox <span class="muted" id="inSum" style="letter-spacing:0;text-transform:none;font-weight:600"></span></span>
+          <span class="row" style="gap:6px"><button class="btn sm" id="inAll" title="Mark everything as seen">ALL SEEN</button><button class="btn sm" id="inSnd" title="A short sound when something new comes in">SOUND OFF</button></span></div>
+        <div id="inList"></div>
       </div>
       <div class="card" id="cPads">
         <div class="row between"><span class="lab pmlab">Pads</span><span class="bjoin pmtab" role="tablist" aria-label="Pads or media"><button class="btn sm" data-pm="pads" role="tab">PADS</button><button class="btn sm" data-pm="media" role="tab">MEDIA</button></span><span class="row" style="gap:6px"><span class="muted" id="padSum" style="font-size:11px"></span><button class="btn sm ic" id="padGear" aria-expanded="false" aria-label="Pad settings" title="Duck, video, loop, edit pads">⚙︎</button><button class="btn sm red ic" id="bPadStop" aria-label="Stop pads" title="Stop pads (and media)"><svg viewBox="0 0 24 24" aria-hidden="true" width="14" height="14"><rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor"/></svg></button></span></div>
@@ -664,6 +689,8 @@ function lvRender() {
   const go = Object.values(LV.guests || {}).filter(x => x.online).length; $('#lvGuests').textContent = 'guests ' + go + '/' + Object.keys(LV.guests || {}).length;
   const r = $('#lvRec'); r.textContent = LV.rec ? '■ STOP REC ' + fmt(Date.now() / 1000 - skew - LV.rec.since) : '● REC'; r.classList.toggle('redon', !!LV.rec);
   const rsh = Object.entries(LV.restream || {}).map(([k, d]) => `<button class="btn sm ${d.on ? 'on' : ''}" data-rs="${k}" title="${d.on ? (d.ok ? 'streaming' : 'connecting / retrying') : 'off'}">${d.on ? (d.ok ? '● ' : '◌ ') : ''}${esc(d.name)}</button>`).join('') || '<span class="muted" style="font-size:12px">Restream: add YouTube / Facebook / … in Settings</span>';
+  $('#liveCard').classList.toggle('idle', !LV.live && !LV.studio_online);
+  lvGuests();
   if (MODE === 'live') renderGuests();
   if ($('#lvRest').dataset.h === rsh) return; $('#lvRest').dataset.h = rsh; $('#lvRest').innerHTML = rsh;      // redrawn only when it changed (lvRender runs every second)
   $$('#lvRest [data-rs]').forEach(b => b.onclick = () => api('live/restream', {key: b.dataset.rs, on: !LV.restream[b.dataset.rs].on}).then(d => { LV = d; lvRender(); }));
@@ -967,6 +994,59 @@ $('#lpvBox').onclick = e => { if (e.target.id === 'lpvBox') lPreviewClose(); };
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#lpvBox').hidden) lPreviewClose(); });
 function lPreviewClose() { const box = $('#lpvBox'); box.hidden = true; box.querySelector('.lpvBody').innerHTML = ''; }
 setInterval(() => { if (!document.hidden && !TEDIT) loadListeners(); }, 20000); loadListeners();
+// 11 Dec: the LIVE box's guests (compact: online, line, volume, mute, remove) – on the wide screen instead of the big guest cards
+function lvGuests() {
+  const box = $('#lvGl'); if (!box || !LV) return; const G = LV.guests || {}, N = LV.guest_net || {};
+  const sig = JSON.stringify([G, N]); if (box.dataset.sig === sig) return; if (Object.keys(gBusy_).some(k => Date.now() - gBusy_[k] < 1500)) return; box.dataset.sig = sig;
+  const line = n => { if (!n) return ''; const l = n.loss != null ? n.loss : n.lost; return l == null ? '' : (l > 5 ? 'line weak' : 'line good'); };
+  box.innerHTML = Object.entries(G).map(([s_, g]) => `<div class="lvg" data-g="${s_}"><i class="${g.online ? 'on' : ''}" title="${g.online ? 'connected' : 'not connected'}"></i>
+    <b style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(g.name)} <span class="mono">${line(N[s_])}</span></b>
+    <input type="range" min="0" max="1.6" step="0.01" value="${g.vol}" aria-label="Volume ${esc(g.name)}"><span class="mono">${Math.round(g.vol * 100)}%</span>
+    <button class="btn sm ${g.muted ? 'red redon' : ''}" data-m>${g.muted ? 'MUTED' : 'MUTE'}</button><button class="btn sm" data-x title="Remove ${esc(g.name)}">×</button></div>`).join('')
+    || '<span class="muted" style="font-size:12px">No guests. Add them on Broadcast.</span>';
+  box.querySelectorAll('[data-g]').forEach(el => { const s_ = el.dataset.g, g = G[s_], r = el.querySelector('input'), out = el.querySelector('.mono:last-of-type'); let t;
+    r.oninput = () => { gBusy_[s_] = Date.now(); el.querySelectorAll('.mono')[1].textContent = Math.round(r.value * 100) + '%'; clearTimeout(t); t = setTimeout(() => api('live/guest_vol', {slot: s_, vol: +r.value}), 120); };
+    el.querySelector('[data-m]').onclick = () => api('live/guest_mute', {slot: s_, on: !g.muted}).then(d => { LV = d; box.dataset.sig = ''; lvRender(); toast(g.name + (g.muted ? ' unmuted' : ' muted')); });
+    el.querySelector('[data-x]').onclick = () => { if (confirm('Remove ' + g.name + '?')) api('live/guest_remove', {slot: s_}).then(d => { LV = d; box.dataset.sig = ''; lvRender(); }); }; });
+}
+var gBusy_ = {};
+// 11 Dec: the INBOX – everything listeners send, newest first. Now: voices, photos and videos (from Hype Live, as on the LISTENERS pads);
+// messages / shoutouts, requests, 🔥 votes and new app users follow when Hype Live sends them. "Seen" is kept on this computer.
+let INSEEN = {}, INSND = false, INKNOWN = null;
+try { INSEEN = JSON.parse(localStorage.getItem('hypeInSeen') || '{}'); INSND = localStorage.getItem('hypeInSnd') === '1'; } catch (e) {}
+function inSave() { try { const k = Object.keys(INSEEN); if (k.length > 400) k.slice(0, k.length - 400).forEach(x => delete INSEEN[x]); localStorage.setItem('hypeInSeen', JSON.stringify(INSEEN)); } catch (e) {} }
+function inBeep() { try { const a = new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(), g = a.createGain(); o.frequency.value = 880; g.gain.value = 0.06; o.connect(g); g.connect(a.destination); o.start(); g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + 0.35); o.stop(a.currentTime + 0.4); setTimeout(() => a.close(), 600); } catch (e) {} }
+function inItems() {
+  return (LSN.items || []).map(x => ({key: x.kind + ':' + x.id, kind: x.kind, t: x.received, who: x.name + (x.city ? ' · ' + x.city : ''), text: x.caption || '', thumb: x.thumb, x}));
+}
+function renderInbox() {
+  const box = $('#inList'); if (!box || getComputedStyle($('#cInbox')).display === 'none') return;
+  const L = inItems().sort((a, b) => (b.t || 0) - (a.t || 0)).slice(0, 80);
+  const fresh = INKNOWN ? L.filter(i => !INKNOWN.has(i.key)) : []; INKNOWN = new Set(L.map(i => i.key));
+  if (fresh.length && INSND) inBeep();
+  const nNew = L.filter(i => !INSEEN[i.key]).length; $('#inSum').textContent = nNew ? '· ' + nNew + ' new' : '';
+  const ic = {voice: '🎤', photo: '📷', video: '🎬', message: '💬', request: '🎵', vote: '🔥', user: '👤'}, what = {voice: 'Voice', photo: 'Photo', video: 'Video', message: 'Message', request: 'Request', vote: '🔥 vote', user: 'New app user'};
+  const sig = JSON.stringify([L.map(i => [i.key, !!INSEEN[i.key], i.x && i.x.played]), Math.floor(Date.now() / 60000)]);
+  if (box.dataset.sig !== sig) { box.dataset.sig = sig;
+    box.innerHTML = L.map((i, n) => `<div class="inb ${INSEEN[i.key] ? 'seen' : ''} ${fresh.some(f => f.key === i.key) ? 'flash' : ''}" data-in="${n}">
+      <span class="th" style="${i.thumb ? `background-image:url('${i.thumb}')` : ''}">${i.thumb ? '' : ic[i.kind] || '•'}</span>
+      <div style="min-width:0"><b>${esc(what[i.kind] || i.kind)} · ${esc(i.who)}</b>${INSEEN[i.key] ? '' : '<span class="nw">NEW</span>'}
+        <small>${i.text ? esc(i.text) + ' · ' : ''}${i.x && i.x.duration && i.kind !== 'photo' ? fmt(i.x.duration) + ' · ' : ''}${ago_(i.t)} ago${i.x && i.x.played ? ' · ✓ on air ' + hm_(i.x.played) : ''}</small></div>
+      <span class="acts"><button class="btn sm" data-a="pv" title="Look / listen here (not on air)">👁</button><button class="btn sm yellow" data-a="air" title="${i.kind === 'voice' ? 'Play it on air' : 'Show it on TV'}">${i.kind === 'voice' ? 'PLAY' : 'ON TV'}</button><button class="btn sm" data-a="ok" title="Seen">✓</button></span></div>`).join('')
+      || '<span class="muted" style="font-size:12px;padding:6px 2px">Nothing from listeners in the last ' + (LSN.keep_days || 7) + ' days. Voices, photos and videos you approve in Hype Live come in here.</span>';
+    box.querySelectorAll('[data-in]').forEach(el => { const i = L[+el.dataset.in];
+      el.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { const a = b.dataset.a, x = i.x;
+        if (a === 'pv') return lPreview(x);
+        if (a === 'ok') { INSEEN[i.key] = 1; inSave(); return renderInbox(); }
+        INSEEN[i.key] = 1; inSave();
+        if (i.kind === 'voice') return cmd('pad', {path: x.id, duck: true, loop: false, video: false}).then(() => { x.played = Date.now() / 1000; renderInbox(); toast('Voice from ' + x.name + ' on air'); });
+        cmd('media_play', {file: x.id, scene: MSCENE, sound: MSOUND, loop: MLOOP && x.kind === 'video'}).then(r => { if (r && r.ok === false) return toast(r.error, 1); x.played = Date.now() / 1000; renderInbox(); toast(x.name + (MSCENE === 'manual' ? ' loaded – pick an M scene yourself' : ' on ' + MSCENE)); }); }); });
+  }
+}
+function inSndPaint() { const b = $('#inSnd'); b.textContent = INSND ? 'SOUND ON' : 'SOUND OFF'; b.classList.toggle('on', INSND); }
+$('#inSnd').onclick = () => { INSND = !INSND; try { localStorage.setItem('hypeInSnd', INSND ? '1' : '0'); } catch (e) {} inSndPaint(); if (INSND) inBeep(); };
+$('#inAll').onclick = () => { inItems().forEach(i => INSEEN[i.key] = 1); inSave(); renderInbox(); };
+inSndPaint(); setInterval(() => { if (!document.hidden) renderInbox(); }, 3000); setTimeout(renderInbox, 800);
 $('#mScene').onchange = () => { MSCENE = $('#mScene').value; try { localStorage.setItem('hypeMScene', MSCENE); } catch (e) {} };
 $$('#mSound [data-ms]').forEach(b => b.onclick = () => { MSOUND = b.dataset.ms; try { localStorage.setItem('hypeMSound', MSOUND); } catch (e) {} renderMediaPads(); });
 setInterval(() => { if (tvb === -1 && !document.hidden && !MUP) { loadMedia(); } }, 20000);
@@ -1383,7 +1463,7 @@ $('#tvGear').onclick = () => gearToggle('#tvGear', '#tvOpts');
 // page itself fits the screen height (on a wide screen, On Air / Live layout)
 function fitLists() {
   const on = innerWidth >= 1100 && (MODE === 'onair' || MODE === 'live' || MODE === 'dj'); document.body.classList.toggle('fitl', on);      // (DJ too: its library – 5 Dec)
-  ['#log', '#aux', '#fixedList', '#res'].forEach(sel => { const el = $(sel); if (!el) return;
+  ['#log', '#aux', '#fixedList', '#res', '#inList', '#lvGl'].forEach(sel => { const el = $(sel); if (!el) return;
     if (!on || !el.offsetParent) { el.style.maxHeight = ''; return; }
     const top = el.getBoundingClientRect().top + scrollY, card = el.closest('.card'), pad = card ? (card.getBoundingClientRect().bottom - el.getBoundingClientRect().bottom) : 0;
     const want = Math.max(200, Math.floor(innerHeight - top - Math.max(0, pad) - 30)), now = parseInt(el.style.maxHeight) || 0;
