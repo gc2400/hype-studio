@@ -1,17 +1,19 @@
 {
- "time": "2026-12-12T00:22:52",
+ "time": "2026-12-12T00:31:52",
  "result": "ok",
- "commit": "8b44824776cc7461780762b5bbc879b250c9f944",
- "subject": "Panel scenes: no hint text when every tab is off",
+ "commit": "53671c2ca30cab62227e2e11d0e5cca8633f2bbb",
+ "subject": "Inbox: messages, \ud83d\udd25 votes, new listeners, requests and waiting media from Hype Live 2.70 (?hype_studio_inbox=, key in the header, every 20 s, 48 h); \u2713 / ALL SEEN also handled in Hype Live; ON TV for messages (lower third), ADD for songs",
  "log": [
-  "00:22:52 update c61bd969 \u2192 8b448247 \u00b7 1 file(s): web/panel/index.html",
-  "00:22:52 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "00:31:07 update 8b448247 \u2192 53671c2c \u00b7 2 file(s): engine/engine.py, web/panel/index.html",
+  "00:31:07 restart hype-engine@*",
+  "00:31:07 restart hype-engine",
+  "00:31:52 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
  ],
  "guard": {
-  "song": "DJ Tunez x Shoday \u2013 Na Money",
+  "song": "Ronnie Flex x Emms \u2013 VONK",
   "listeners": 6,
   "obs": true,
-  "seg_age": 0.2,
+  "seg_age": 1.5,
   "problems": [],
   "ok": true
  },
