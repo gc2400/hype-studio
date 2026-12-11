@@ -1,17 +1,17 @@
 {
- "time": "2026-12-11T16:16:25",
+ "time": "2026-12-11T16:21:35",
  "result": "ok",
- "commit": "0b15235b76fde59e97dd030dd1300a49d2d5dcf0",
- "subject": "Panel LIVE mode on the wide screen: cameras + guests (invite, slots, name, link) under the LIVE box, inbox beside them; smaller preview while LIVE",
+ "commit": "a51a356ad345b56394a7e910dbd1974f24d14ef1",
+ "subject": "Panel: the wide layout is only the LIVE panel (ON AIR / DJ as before); LIVE, cameras & guests and the inbox in a column on the right",
  "log": [
-  "16:16:25 update fe96b4a6 \u2192 0b15235b \u00b7 1 file(s): web/panel/index.html",
-  "16:16:25 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "16:21:35 update 0b15235b \u2192 a51a356a \u00b7 1 file(s): web/panel/index.html",
+  "16:21:35 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
-  "song": "Davido x Victony x Musa Keys \u2013 Holy Water",
-  "listeners": 5,
+  "song": "Myke Towers x Rauw Alejandro \u2013 TREMENDO DESASTRE",
+  "listeners": 6,
   "obs": true,
-  "seg_age": 0.5,
+  "seg_age": 0.1,
   "problems": [],
   "ok": true
  },
