@@ -1214,6 +1214,7 @@ function lib() {
         <button class="btn" data-act="next" aria-label="Play next" title="Play next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l9 7-9 7zM16 5h3v14h-3z" fill="currentColor"/></svg></button>
         <button class="btn" data-act="end" aria-label="Add to the end" title="Add to the end (Up next / AUX)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h11M4 11h11M4 16h7M18 13v8M14 17h8" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>
         ${auxBtns('act')}
+        ${SEC === 'recordings' ? '<button class="btn" data-act="ren" aria-label="Rename" title="Rename this recording">✎</button>' : ''}
         ${SEC === 'jingles' ? '<button class="btn overb" data-act="over" title="Play it NOW over the music (the music dips under it) – an ID over an intro">OVER</button>' : ''}
         <button class="btn cueb" data-act="pfl" data-cueurl="${esc(HypeCue.url(it.path))}" title="Listen on your cue output (not on air)">CUE</button>
         <button class="btn" data-act="cue" aria-label="Cue points and settings" title="Cue points, video preview, sweeper"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="7" r="2.5" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="10" cy="17" r="2.5" stroke="currentColor" stroke-width="2" fill="none"/></svg></button></div>`}</div>`; }).join('') || '<span class="muted" style="padding:8px">Nothing found.</span>';
@@ -1227,6 +1228,9 @@ function lib() {
         if (a === 'end') (man ? auxCmd('aux_add', {aux: AUX, path: it.path}) : cmd('insert', {path: it.path, pos: S.upcoming.length})).then(() => toast(man ? 'Added to the end of AUX ' + AUX : 'Added to the end of Up next'));
         if (a === 'aux') auxCmd('aux_add', {aux: b.dataset.aux, path: it.path}).then(() => toast('Added to AUX ' + b.dataset.aux + (MODE === 'dj' ? (b.dataset.aux === '1' ? ' (deck A)' : ' (deck B)') : '')));
         if (a === 'cue') openCueDlg(it);
+        if (a === 'ren') { const fn = it.path.split('/').pop(), ext = fn.includes('.') ? fn.slice(fn.lastIndexOf('.')) : '';      // 11 Dec: rename a recording (cues, history, playlists keep it)
+          const name = prompt('New name for this recording', fn.slice(0, fn.length - ext.length)); if (name == null || !name.trim()) return;
+          api('cmd/rename_item', {path: it.path, name: name.trim()}).then(r => { if (!r || r.ok === false) return toast((r && r.error) || 'Not renamed', 1); if (SEL && SEL.path === it.path) SEL.path = r.path; toast('Renamed'); lib(); }); }
         if (a === 'over') cmd('pad', {path: it.path, duck: true, loop: false, video: false}).then(() => toast('Over the music: ' + (it.title || it.path.split('/').pop())));
         if (a === 'pfl') HypeCue.play(b.dataset.cueurl, (it.artist ? it.artist + ' – ' : '') + (it.title || ''), it.cue_start || 0, it.cue_end || 0);
       };
