@@ -735,3 +735,4 @@
 2026-12-11T19:57:01 ok c47cc4c5 Panel player: the hour plan / folder / type / fire chips under the song, cover and time
 2026-12-11T19:59:06 ok e018739c Panel: POP OUT video window removed
 2026-12-11T20:01:12 ok 7053dd42 Panel: fix – the style block lost its closing tag when POP OUT was removed (blank page)
+2026-12-11T20:21:46 ok eec66713 Panel media pads: keep their order – a new file goes at the end, nothing else moves
