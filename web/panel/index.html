@@ -1054,28 +1054,63 @@ let INSEEN = {}, INSND = false, INKNOWN = null;
 try { INSEEN = JSON.parse(localStorage.getItem('hypeInSeen') || '{}'); INSND = localStorage.getItem('hypeInSnd') === '1'; } catch (e) {}
 function inSave() { try { const k = Object.keys(INSEEN); if (k.length > 400) k.slice(0, k.length - 400).forEach(x => delete INSEEN[x]); localStorage.setItem('hypeInSeen', JSON.stringify(INSEEN)); } catch (e) {} }
 function inBeep() { try { const a = new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(), g = a.createGain(); o.frequency.value = 880; g.gain.value = 0.06; o.connect(g); g.connect(a.destination); o.start(); g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + 0.35); o.stop(a.currentTime + 0.4); setTimeout(() => a.close(), 600); } catch (e) {} }
+let IBX = {items: [], done: []};
+function loadInbox() { return api('inbox').then(d => { if (d && d.items) IBX = d; renderInbox(); }).catch(() => {}); }
 function inItems() {
-  return (LSN.items || []).map(x => ({key: x.kind + ':' + x.id, kind: x.kind, t: x.received, who: x.name + (x.city ? ' · ' + x.city : ''), text: x.caption || '', thumb: x.thumb, x}));
+  // 1) voices, photos and videos that are in Studio (the LISTENERS pads): play them from here
+  const loc = (LSN.items || []).map(x => ({key: x.kind + ':' + x.id, kind: x.kind, t: x.received, who: x.name + (x.city ? ' · ' + x.city : ''), text: x.caption || '', thumb: x.thumb, x}));
+  // 2) everything else listeners send, from Hype Live (12 Dec): messages, 🔥 votes, new app users, requests – and media still waiting there
+  const done = new Set(IBX.done || []), st = {latina: 'Latina', ambiente: 'Ambiente'};
+  const hl = (IBX.items || []).filter(h => !(['photo', 'video', 'voice'].includes(h.type) && (h.studio || h.status === 'approved'))).map(h => {
+    const song = h.song ? (h.song.artist ? h.song.artist + ' – ' : '') + (h.song.title || '') : '';
+    const who = h.type === 'vote' ? '×' + (h.count || 1) + ' · ' + song : h.type === 'user' ? (h.via === 'app' ? 'Android app, new phone' : 'Hype MVPs: ' + (h.name || '') + (h.city ? ' · ' + h.city : ''))
+      : (h.name || 'someone') + (h.city ? ' · ' + h.city : '');
+    const text = (h.type === 'request' ? song + (h.text ? ' – ' + h.text : '') : h.text || '') + (['photo', 'video', 'voice'].includes(h.type) ? (h.text ? ' · ' : '') + 'waiting for approval in Hype Live' : '');
+    return {key: 'hl:' + h.id, kind: h.type, t: h.received, who, text, h, bday: h.bday, st: st[h.station] || '', seen: done.has(h.id)};
+  });
+  return loc.concat(hl);
+}
+const inSeen = i => i.seen || !!INSEEN[i.key];
+function inDone(L) {      // ✓: handled here – and in Hype Live for its items (a message leaves Needs you, a voice = ✓ Done)
+  L.forEach(i => INSEEN[i.key] = 1); inSave();
+  const ids = L.filter(i => i.h && !i.seen).map(i => i.h.id);
+  if (ids.length) { IBX.done = (IBX.done || []).concat(ids); cmd('inbox_done', {ids}).catch(() => {}); }
+  renderInbox();
+}
+async function inAdd(h) {       // a request / 🔥 song → plays next, if it is in the library
+  const s_ = h.song || {}; if (!s_.title) return;
+  const d = await api('library?q=' + encodeURIComponent(s_.title) + '&section=music').catch(() => null);
+  const norm = v => String(v || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(), T = norm(s_.title), A = norm(s_.artist).split(' ')[0] || '';
+  const m = ((d && d.items) || []).find(x => norm(x.title) === T && (!A || norm(x.artist).includes(A))) || ((d && d.items) || []).find(x => norm(x.title) === T);
+  if (!m) return toast(s_.title + ' is not in the library', 1);
+  api('cmd/insert', {path: m.path, pos: 0}).then(r => r && r.ok === false ? toast(r.error || 'Not added', 1) : toast(m.artist + ' – ' + m.title + ' plays next'));
 }
 function renderInbox() {
   const box = $('#inList'); if (!box || getComputedStyle($('#cInbox')).display === 'none') return;
-  const L = inItems().sort((a, b) => (b.t || 0) - (a.t || 0)).slice(0, 80);
-  const fresh = INKNOWN ? L.filter(i => !INKNOWN.has(i.key)) : []; INKNOWN = new Set(L.map(i => i.key));
+  const L = inItems().sort((a, b) => (b.t || 0) - (a.t || 0)).slice(0, 100);
+  const fresh = INKNOWN ? L.filter(i => !INKNOWN.has(i.key) && !inSeen(i)) : []; INKNOWN = new Set(L.map(i => i.key));
   if (fresh.length && INSND) inBeep();
-  const nNew = L.filter(i => !INSEEN[i.key]).length; $('#inSum').textContent = nNew ? '· ' + nNew + ' new' : '';
-  const ic = {voice: '🎤', photo: '📷', video: '🎬', message: '💬', request: '🎵', vote: '🔥', user: '👤'}, what = {voice: 'Voice', photo: 'Photo', video: 'Video', message: 'Message', request: 'Request', vote: '🔥 vote', user: 'New app user'};
-  const sig = JSON.stringify([L.map(i => [i.key, !!INSEEN[i.key], i.x && i.x.played]), Math.floor(Date.now() / 60000)]);
+  const nNew = L.filter(i => !inSeen(i)).length; $('#inSum').textContent = nNew ? '· ' + nNew + ' new' : '';
+  const ic = {voice: '🎤', photo: '📷', video: '🎬', message: '💬', request: '🎵', vote: '🔥', user: '👤'}, what = {voice: 'Voice', photo: 'Photo', video: 'Video', message: 'Message', request: 'Request', vote: '🔥 votes', user: 'New listener'};
+  const sig = JSON.stringify([L.map(i => [i.key, inSeen(i), i.x && i.x.played, i.text]), Math.floor(Date.now() / 60000)]);
   if (box.dataset.sig !== sig) { box.dataset.sig = sig;
-    box.innerHTML = L.map((i, n) => `<div class="inb ${INSEEN[i.key] ? 'seen' : ''} ${fresh.some(f => f.key === i.key) ? 'flash' : ''}" data-in="${n}">
-      <span class="th" style="${i.thumb ? `background-image:url('${i.thumb}')` : ''}">${i.thumb ? '' : ic[i.kind] || '•'}</span>
-      <div style="min-width:0"><b>${esc(what[i.kind] || i.kind)} · ${esc(i.who)}</b>${INSEEN[i.key] ? '' : '<span class="nw">NEW</span>'}
-        <small>${i.text ? esc(i.text) + ' · ' : ''}${i.x && i.x.duration && i.kind !== 'photo' ? fmt(i.x.duration) + ' · ' : ''}${ago_(i.t)} ago${i.x && i.x.played ? ' · ✓ on air ' + hm_(i.x.played) : ''}</small></div>
-      <span class="acts"><button class="btn sm" data-a="pv" title="Look / listen here (not on air)">👁</button><button class="btn sm yellow" data-a="air" title="${i.kind === 'voice' ? 'Play it on air' : 'Show it on TV'}">${i.kind === 'voice' ? 'PLAY' : 'ON TV'}</button><button class="btn sm" data-a="ok" title="Seen">✓</button></span></div>`).join('')
-      || '<span class="muted" style="font-size:12px;padding:6px 2px">Nothing from listeners in the last ' + (LSN.keep_days || 7) + ' days. Voices, photos and videos you approve in Hype Live come in here.</span>';
+    box.innerHTML = L.map((i, n) => { const acts = i.x
+        ? `<button class="btn sm" data-a="pv" title="Look / listen here – not on air (on your cue headphones while LIVE)">👁</button><button class="btn sm yellow" data-a="air" title="${i.kind === 'voice' ? 'Play it on air' : 'Show it on TV'}">${i.kind === 'voice' ? 'PLAY' : 'ON TV'}</button>`
+        : i.kind === 'message' ? '<button class="btn sm yellow" data-a="lt" title="Show it on TV as a lower third: the name + the message">ON TV</button>'
+        : (i.kind === 'request' || i.kind === 'vote') && i.h.song ? '<button class="btn sm yellow" data-a="add" title="Play this song next (if it is in the library)">ADD</button>' : '';
+      return `<div class="inb ${inSeen(i) ? 'seen' : ''} ${fresh.some(f => f.key === i.key) ? 'flash' : ''}" data-in="${n}">
+      <span class="th" style="${i.thumb ? `background-image:url('${i.thumb}')` : ''}">${i.thumb ? '' : (i.bday ? '🎂' : ic[i.kind] || '•')}</span>
+      <div style="min-width:0"><b>${esc(i.bday ? 'Birthday' : what[i.kind] || i.kind)} · ${esc(i.who)}</b>${i.st ? `<span class="nw" style="color:var(--c)">${esc(i.st)}</span>` : ''}${inSeen(i) ? '' : '<span class="nw">NEW</span>'}
+        <small ${i.kind === 'message' ? 'style="white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical"' : ''} title="${esc(i.text)}">${i.text ? esc(i.text) + ' · ' : ''}${i.x && i.x.duration && i.kind !== 'photo' ? fmt(i.x.duration) + ' · ' : ''}${ago_(i.t)} ago${i.x && i.x.played ? ' · ✓ on air ' + hm_(i.x.played) : ''}</small></div>
+      <span class="acts">${acts}<button class="btn sm" data-a="ok" title="Handled${i.h ? ' – also in Hype Live' : ''}">✓</button></span></div>`; }).join('')
+      || '<span class="muted" style="font-size:12px;padding:6px 2px">Nothing new from listeners in the last 48 hours.</span>';
     box.querySelectorAll('[data-in]').forEach(el => { const i = L[+el.dataset.in];
       el.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { const a = b.dataset.a, x = i.x;
         if (a === 'pv') return lPreview(x);
-        if (a === 'ok') { INSEEN[i.key] = 1; inSave(); return renderInbox(); }
+        if (a === 'ok') return inDone([i]);
+        if (a === 'add') return inAdd(i.h).then(() => inDone([i]));
+        if (a === 'lt') { const h = i.h; $('#ltName').value = (h.name || 'Hype listener') + (h.city ? ' · ' + h.city : ''); $('#ltRole').value = (h.text || '').slice(0, 120);
+          return ltSend('show').then(() => { toast('Message from ' + (h.name || 'a listener') + ' on screen – + TEXT hides it'); inDone([i]); }); }
         INSEEN[i.key] = 1; inSave();
         if (i.kind === 'voice') return cmd('pad', {path: x.id, duck: true, loop: false, video: false}).then(() => { x.played = Date.now() / 1000; renderInbox(); toast('Voice from ' + x.name + ' on air'); });
         cmd('media_play', {file: x.id, scene: MSCENE, sound: MSOUND, loop: MLOOP && x.kind === 'video', back: MBACK}).then(r => { if (r && r.ok === false) return toast(r.error, 1); x.played = Date.now() / 1000; renderInbox(); toast(x.name + (MSCENE === 'manual' ? ' loaded – pick an M scene yourself' : ' on ' + MSCENE)); }); }); });
@@ -1083,8 +1118,9 @@ function renderInbox() {
 }
 function inSndPaint() { const b = $('#inSnd'); b.textContent = INSND ? 'SOUND ON' : 'SOUND OFF'; b.classList.toggle('on', INSND); }
 $('#inSnd').onclick = () => { INSND = !INSND; try { localStorage.setItem('hypeInSnd', INSND ? '1' : '0'); } catch (e) {} inSndPaint(); if (INSND) inBeep(); };
-$('#inAll').onclick = () => { inItems().forEach(i => INSEEN[i.key] = 1); inSave(); renderInbox(); };
+$('#inAll').onclick = () => inDone(inItems().filter(i => !inSeen(i)));
 inSndPaint(); setInterval(() => { if (!document.hidden) renderInbox(); }, 3000); setTimeout(renderInbox, 800);
+setInterval(() => { if (!document.hidden && getComputedStyle($('#cInbox')).display !== 'none') loadInbox(); }, 20000); setTimeout(loadInbox, 1200);
 $('#mScene').onchange = () => { MSCENE = $('#mScene').value; try { localStorage.setItem('hypeMScene', MSCENE); } catch (e) {} };
 $$('#mSound [data-ms]').forEach(b => b.onclick = () => { MSOUND = b.dataset.ms; try { localStorage.setItem('hypeMSound', MSOUND); } catch (e) {} renderMediaPads(); });
 setInterval(() => { if (tvb === -1 && !document.hidden && !MUP) { loadMedia(); } }, 20000);

@@ -2482,6 +2482,11 @@ class Engine:
                 self.tv.auto = True; self.tv.hold_song = False; self.tv.scene = None
                 if self.now: self.tv.set_scene(tv_scene())
                 return {"ok": True, "auto": True}
+            elif action == "inbox_done":       # ✓ on an inbox item: handled, also in Hype Live
+                ids = [x for x in (d.get("ids") or [d.get("id")]) if x][:50]
+                with INBOX_LOCK: INBOX["done"].extend(str(x) for x in ids if str(x) not in INBOX["done"])
+                threading.Thread(target=lambda: [inbox_done(x) for x in ids], daemon=True).start()     # (never hold up the engine for the website)
+                return {"ok": True}
             elif action == "media_order_add":      # the panel: files you just dropped, in the order you dropped them (they go at the end)
                 media_order([], add=[os.path.basename(str(x)) for x in (d.get("files") or [])][:50]); return {"ok": True}
             elif action == "media_play":
@@ -4389,6 +4394,7 @@ class H(BaseHTTPRequestHandler):
             if p == "/hl_needs":     # the "Needs you" count for the header badge (from the last sync answer)
                 try: s_ = json.load(open(HL_SYNC)); return self.send(200, {"needs": s_.get("needs") or {}, "t": s_.get("_t", 0)})
                 except Exception: return self.send(200, {"needs": {}, "t": 0})
+            if p == "/inbox": return self.send(200, inbox_state())
             if p == "/media":
                 lst = {v.get("file"): v for v in media_in_state().values()}; fl = media_files()
                 for m in fl:
@@ -6715,6 +6721,52 @@ def voice_loop():
             voice_apply(d, lambda vid, it: hl_open(it["url"], 60) if "hype_file=" in (it.get("url") or "") else hl_get(base + "&file=" + urllib.parse.quote(vid), timeout=60, key=kr), ack)
         except Exception as e: log.warning("voice: %s", e)
 
+# ---------------- 12 Dec: the listeners' INBOX (Hype Live 2.70 ?hype_studio_inbox=): messages, votes, new users, photos, videos, voices ----------------
+INBOX_F = SP("/var/lib/hype/inbox.json"); INBOX_LOCK = threading.Lock()
+INBOX = {"items": {}, "done": [], "since": 0, "t": 0, "ok": None, "error": ""}
+try: INBOX.update({k: v for k, v in json.load(open(INBOX_F)).items() if k in ("items", "done", "since")})
+except Exception: pass
+def inbox_fetch():
+    """Every 20 s: what changed since last time (items replaced by id), the ids handled in Hype Live (done); kept 48 h."""
+    with INBOX_LOCK: since = INBOX["since"]
+    try:
+        d = json.loads(hl_call("hype_studio_inbox", ("&since=%d" % max(0, since - 60)) if since else "", timeout=20))
+    except urllib.error.HTTPError as e:
+        INBOX.update(t=time.time(), ok=False, error="Hype Live %s" % e.code)
+        if e.code != 404: log.warning("inbox: Hype Live %s", e.code)
+        return
+    except Exception as e:
+        INBOX.update(t=time.time(), ok=False, error=str(e)[:120]); return
+    cut = time.time() - 48 * 3600
+    with INBOX_LOCK:
+        for it in d.get("items") or []:
+            if isinstance(it, dict) and it.get("id"): INBOX["items"][str(it["id"])] = it
+        done = list(dict.fromkeys((INBOX["done"] or []) + [str(x) for x in (d.get("done") or [])]))
+        INBOX["items"] = {k: v for k, v in INBOX["items"].items() if (v.get("received") or 0) >= cut}
+        INBOX["done"] = [x for x in done if x in INBOX["items"]][-600:]
+        INBOX["since"] = int(d.get("now") or time.time()); INBOX.update(t=time.time(), ok=True, error="")
+        try: jdump({k: INBOX[k] for k in ("items", "done", "since")}, INBOX_F)
+        except Exception as e: log.warning("inbox save: %s", e)
+def inbox_loop():
+    time.sleep(15)
+    while True:
+        try: inbox_fetch()
+        except Exception as e: log.warning("inbox: %s", e)
+        time.sleep(20)
+def inbox_done(iid):
+    """✓ in the panel: handled – also in Hype Live (a message leaves Needs you, a voice = ✓ Done)."""
+    iid = str(iid)[:80]
+    with INBOX_LOCK:
+        if iid not in INBOX["done"]: INBOX["done"].append(iid)
+    try: r = hl_call("hype_studio_inbox", "&done=" + urllib.parse.quote(iid), data=b"", timeout=15)
+    except urllib.error.HTTPError as e: r = str(e.code)
+    except Exception as e: r = str(e)[:80]
+    return r
+def inbox_state():
+    with INBOX_LOCK:
+        return {"items": sorted(INBOX["items"].values(), key=lambda v: -(v.get("received") or 0))[:300], "done": list(INBOX["done"]),
+                "ok": INBOX["ok"], "error": INBOX["error"], "t": INBOX["t"]}
+
 def guard_status(full=False):
     try: g = json.load(open("/var/lib/hype/guard.json"))
     except Exception: g = {"t": 0}
@@ -6867,6 +6919,7 @@ if __name__ == "__main__":
     threading.Thread(target=meter_loop, daemon=True).start()
     threading.Thread(target=agc_loop, daemon=True).start()
     threading.Thread(target=voice_loop, daemon=True).start()
+    threading.Thread(target=inbox_loop, daemon=True).start()
     threading.Thread(target=autorec_loop, daemon=True).start()
     threading.Thread(target=db_lock_watch, daemon=True).start()
     audstats.load_live(); threading.Thread(target=aud_sampler, daemon=True).start()
