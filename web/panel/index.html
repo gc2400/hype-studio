@@ -47,7 +47,7 @@ html:is(.wide,.vview):not(.ch-eng) #cScenes:has(#slotsBox[open])>#slotsBox{grid-
 html:is(.wide,.vview):not(.ch-eng) #cScenes:has(#slotsBox[open]) #slotsGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
 html:is(.wide,.vview):not(.ch-eng) #pvBox{width:min(100%,calc(50vh*16/9));justify-self:center;margin-inline:auto}
 #popBar{display:none}html.vpop:not(.ch-eng) body:is(.onair,.live) #popBar{display:flex}
-#bPop{display:none}@media (min-width:1100px) and (hover:hover){html:not(.ch-eng) body:is(.onair,.live) #bPop{display:inline-flex}}</style>
+html.ch-eng #bPop,body:not(.onair):not(.live) #bPop{display:none!important}@media (max-width:1099px),(hover:none){#bPop{display:none!important}}</style>
 </head>
 <body>
 <div class="wrap">
