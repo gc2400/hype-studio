@@ -1,17 +1,17 @@
 {
- "time": "2026-12-11T23:29:20",
+ "time": "2026-12-11T23:34:30",
  "result": "ok",
- "commit": "a4259ddef35e462d0d30c422664cf5a5a8d403f6",
- "subject": "Panel LIVE (wide) try-out: scenes under the preview, media and pads stacked on the right (SC_SIDE=false; true = the old layout)",
+ "commit": "fea8f35cfdd9fbb8272347618578818c244f80d0",
+ "subject": "Panel LIVE (wide): media + pads 3 in a row, taller pad and scene buttons",
  "log": [
-  "23:29:20 update cde9c63e \u2192 a4259dde \u00b7 1 file(s): web/panel/index.html",
-  "23:29:20 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "23:34:30 update a4259dde \u2192 fea8f35c \u00b7 1 file(s): web/panel/index.html",
+  "23:34:30 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
-  "song": "Burna Boy x 21 Savage \u2013 Sittin\u2019 On Top Of The World",
+  "song": "Chavant\u00e9 x Kleine John \u2013 Money Machine",
   "listeners": 4,
   "obs": true,
-  "seg_age": 1.1,
+  "seg_age": 1.0,
   "problems": [],
   "ok": true
  },
