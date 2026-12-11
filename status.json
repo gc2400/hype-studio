@@ -1,17 +1,17 @@
 {
- "time": "2026-12-11T19:57:01",
+ "time": "2026-12-11T19:59:06",
  "result": "ok",
- "commit": "c47cc4c541c2dfb73570b8795e91df916f767cf0",
- "subject": "Panel player: the hour plan / folder / type / fire chips under the song, cover and time",
+ "commit": "e018739ca25e608e6856e5b38d17f3107edbd9ac",
+ "subject": "Panel: POP OUT video window removed",
  "log": [
-  "19:57:01 update 47f6851c \u2192 c47cc4c5 \u00b7 1 file(s): web/panel/index.html",
-  "19:57:01 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "19:59:06 update c47cc4c5 \u2192 e018739c \u00b7 1 file(s): web/panel/index.html",
+  "19:59:06 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
-  "song": "Jeon \u2013 Curason",
-  "listeners": 6,
+  "song": "Ryan Castro \u2013 BRINCAITO",
+  "listeners": 7,
   "obs": true,
-  "seg_age": 0.1,
+  "seg_age": 0.4,
   "problems": [],
   "ok": true
  },
