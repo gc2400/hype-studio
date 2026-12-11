@@ -885,15 +885,19 @@ def sync_folder_banks(c):
     for bid, name0 in c.execute("SELECT id, name FROM pad_banks").fetchall():
         name = (low.get((sid.upper() + "/" + name0).lower()) if sid else None) or (name0 if name0 in tops else None)
         if not name: continue
-        have = [r[0] for r in c.execute("SELECT path FROM pad_items WHERE bank_id=? ORDER BY pos", (bid,))]
+        have = [r[0] for r in c.execute("SELECT path FROM pad_items WHERE bank_id=? ORDER BY pos, rowid", (bid,))]
         files = [r[0] for r in c.execute("""SELECT path FROM items WHERE section='jingles' AND problem IS NULL AND (folder=? OR folder LIKE ?)
                                             ORDER BY folder, title COLLATE NOCASE""", (name, name + "/%"))]
-        gone = [p_ for p_ in have if p_ not in set(files)]; new = [p_ for p_ in files if p_ not in set(have)]
-        if gone:
-            c.executemany("DELETE FROM pad_items WHERE bank_id=? AND path=?", [(bid, p_) for p_ in gone]); changed = True
-        n = len(have) - len(gone)
-        for p_ in new[:max(0, 64 - n)]:
-            c.execute("INSERT INTO pad_items VALUES(?,?,?,?,?)", (bid, n, p_, None, None)); n += 1; changed = True
+        # 11 Dec: gone = the file left the library (deleted / broken) – a pad you dropped in from ANOTHER folder stays;
+        # new files go at the END; the pads you have keep their order (positions numbered 0, 1, 2 … again – equal positions
+        # made the order jump when a pad was added)
+        lib_ok = lambda p_: c.execute("SELECT 1 FROM items WHERE path=? AND problem IS NULL", (p_,)).fetchone() is not None
+        gone = [p_ for p_ in have if p_ not in set(files) and not lib_ok(p_)]; new = [p_ for p_ in files if p_ not in set(have)]
+        if not gone and not new: continue
+        rows = [r for r in c.execute("SELECT path, label, color FROM pad_items WHERE bank_id=? ORDER BY pos, rowid", (bid,)).fetchall() if r[0] not in set(gone)]
+        rows += [(p_, None, None) for p_ in new][:max(0, 64 - len(rows))]
+        c.execute("DELETE FROM pad_items WHERE bank_id=?", (bid,))
+        c.executemany("INSERT INTO pad_items VALUES(?,?,?,?,?)", [(bid, j, r[0], r[1], r[2]) for j, r in enumerate(rows)]); changed = True
     if changed: c.commit()
 
 def api_padbanks(c):
@@ -902,7 +906,7 @@ def api_padbanks(c):
     out = []
     for bid, name in c.execute("SELECT id, name FROM pad_banks ORDER BY pos, id").fetchall():
         items = []
-        for p_, label, color in c.execute("SELECT path, label, color FROM pad_items WHERE bank_id=? ORDER BY pos", (bid,)).fetchall():
+        for p_, label, color in c.execute("SELECT path, label, color FROM pad_items WHERE bank_id=? ORDER BY pos, rowid", (bid,)).fetchall():
             r = c.execute("SELECT title, artist, duration, has_video, section, problem FROM items WHERE path=?", (p_,)).fetchone()
             items.append(dict(path=p_, label=label or (r[0] if r else p_.split('/')[-1]), color=color, duration=r[2] if r else None,
                               has_video=r[3] if r else 0, section=r[4] if r else None, missing=not r or bool(r[5])))

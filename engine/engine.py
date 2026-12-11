@@ -2482,6 +2482,8 @@ class Engine:
                 self.tv.auto = True; self.tv.hold_song = False; self.tv.scene = None
                 if self.now: self.tv.set_scene(tv_scene())
                 return {"ok": True, "auto": True}
+            elif action == "media_order_add":      # the panel: files you just dropped, in the order you dropped them (they go at the end)
+                media_order([], add=[os.path.basename(str(x)) for x in (d.get("files") or [])][:50]); return {"ok": True}
             elif action == "media_play":
                 res = self.media.play(self, d)
                 try:
@@ -4392,7 +4394,8 @@ class H(BaseHTTPRequestHandler):
                 for m in fl:
                     v = lst.get(m["file"])
                     if v: m["listener"] = {k: v.get(k) for k in ("name", "city", "source", "caption", "added")}
-                fl.sort(key=lambda m: (0, -(m["listener"].get("added") or 0)) if m.get("listener") else (1, 0))
+                mo = media_order([m["file"] for m in fl if not m.get("listener")])      # 11 Dec: your own media keep their order, a new one at the end
+                fl.sort(key=lambda m: (0, -(m["listener"].get("added") or 0)) if m.get("listener") else (1, mo.get(m["file"], 1e9)))
                 return self.send(200, {"files": fl, "scenes": MEDIA_SCENES})
             if p == "/streams":
                 chs = []
@@ -5329,6 +5332,24 @@ MEDIA_DIR = "/srv/hype/branding/media"
 MEDIA_SCENES = ["MEDIA FULL", "CAM 1 M", "CAM 1 2 M", "CAM 1 2 3 M", "CAM 1 M G", "CAM 1 2 3 M G", "M 1", "M 1 2", "M 1 2 3", "M 1 2 3 4", "CAM 1 M PIP", "M 1 LIVE MIX", "V M PIP", "M 1 V"]   # (2 Dec: M 1 V = media full + the small CAM 1 box)   # M = the media window in place of the video; V M PIP = the music video big + media small
 MEDIA_CACHE = SP("/var/lib/hype/media_cache.json")
 _MC = {}
+MEDIA_ORDER = SP("/var/lib/hype/media_order.json")
+def media_order(files, add=()):
+    """11 Dec: the order of the media pads (one for every computer): the order they had, new files at the end – never A–Z again.
+    Returns {file: position}."""
+    with MEDIA_ORDER_LOCK:
+        try: O = json.load(open(MEDIA_ORDER))
+        except Exception: O = None
+        first = O is None; O = O or []
+        if first: O = list(files)
+        n0 = len(O)
+        for f in list(add) + list(files):
+            if f and f not in O: O.append(f)
+        if len(O) > 400 and files: O = [f for f in O if f in set(files)]
+        if first or len(O) != n0:
+            try: jdump(O, MEDIA_ORDER)
+            except Exception as e: log.warning("media order: %s", e)
+        return {f: i for i, f in enumerate(O)}
+MEDIA_ORDER_LOCK = threading.Lock()
 def media_files():
     """Pictures and videos in branding/media, with length / sound / loudness (measured once per file)."""
     global _MC
@@ -5382,6 +5403,8 @@ class Media:
         if not info or not os.path.exists(full): raise ValueError("file not found in branding/media")
         sound = d.get("sound") if d.get("sound") in ("mute", "duck", "off") else "duck"
         loop = bool(d.get("loop")) and info["kind"] == "video"
+        prev_sc, prev_auto = eng.tv.scene, eng.tv.auto      # 11 Dec: BACK – the scene before the media, to go back to when the video ends
+        old_prev = (self.cur or {}).get("prev")              # media after media: back to where it all started
         self.stop(eng, keep_scene=True)
         tv = eng.tv; token = uuid.uuid4().hex; self.token = token
         with tv.olock:
@@ -5404,7 +5427,23 @@ class Media:
         sc = (tv.scene or "") if manual else d.get("scene") or (tv.scene if tv.scene in MEDIA_SCENES else "MEDIA FULL")
         if not manual and sc in MEDIA_SCENES:
             with LOCK: tv.auto = False; tv.set_scene(sc)
-        self.cur = {"file": f, "kind": info["kind"], "sound": sound, "loop": loop, "started": time.time(), "duration": info["duration"], "scene": "manual" if manual else sc, "manual": manual}
+        back = bool(d.get("back")) and info["kind"] == "video" and not loop and not manual
+        self.cur = {"file": f, "kind": info["kind"], "sound": sound, "loop": loop, "started": time.time(), "duration": info["duration"], "scene": "manual" if manual else sc, "manual": manual,
+                    "back": back, "prev": (prev_sc, prev_auto) if prev_sc not in MEDIA_SCENES else (old_prev or (None, True))}
+        if back:
+            wait_ = max(1.0, info["duration"]) + (tv_lag() if info["audio"] and sound != "mute" else 0.0) + 0.3
+            def go_back():
+                t_end = time.time() + wait_
+                while time.time() < t_end:
+                    if self.token != token: return
+                    time.sleep(0.1)
+                if self.token != token: return
+                ps, pa = (self.cur or {}).get("prev") or (None, True)
+                self.stop(eng, keep_scene=not pa)
+                if not pa and ps:
+                    with LOCK: tv.set_scene(ps)
+                log.info("media ended: back to %s", "the automatic scenes" if pa else ps)
+            threading.Thread(target=go_back, daemon=True).start()
         if info["kind"] == "video" and info["audio"] and sound != "mute":
             ln = max(1.0, info["duration"]); gain = 0.0 if info["lufs"] is None else max(-12.0, min(12.0, -14.0 - info["lufs"]))
             gain += 20 * math.log10(max(0.01, MEDIA_VOL["v"]))      # the TV Media card's VOL

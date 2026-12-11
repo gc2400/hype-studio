@@ -183,7 +183,7 @@ html:is(.wide,.vview):not(.ch-eng) body.live #cGuests>.row.between{flex-wrap:wra
         <div class="subbox" id="tvOpts" hidden>
           <div class="row" style="gap:6px;flex-wrap:wrap"><span class="muted" style="font-size:12px;width:62px">Repeat</span><button class="btn sm" id="bMLoop" aria-pressed="false" title="Loop: a media video plays again and again until you stop it (■)">Loop</button></div>
           <div class="row" style="gap:6px;flex-wrap:wrap"><span class="muted" style="font-size:12px;width:62px">Sound</span><span class="row" style="gap:6px" id="mSound"><button class="btn sm" data-ms="mute" title="The video plays without sound">MUTE</button><button class="btn sm" data-ms="duck" title="The video's sound plays, the music goes down">DUCK</button><button class="btn sm" data-ms="off" title="The video's sound plays, the music is off (live streams / the browser: the music waits)">MUSIC OFF</button></span></div>
-          <div class="row" style="gap:6px;flex-wrap:wrap"><span class="muted" style="font-size:12px;width:62px">Plays on</span><select id="mScene" aria-label="Media scene" title="The scene a media item / stream / the browser goes on air in" style="background:var(--deep);border:1px solid var(--line2);border-radius:8px;color:var(--txt);min-height:32px;padding:0 8px;max-width:190px"></select><span style="flex:1"></span><button class="btn sm" id="tvEdit" title="Add live links, delete media, pin / hide listener items">Edit media</button></div>
+          <div class="row" style="gap:6px;flex-wrap:wrap"><span class="muted" style="font-size:12px;width:62px">Plays on</span><select id="mScene" aria-label="Media scene" title="The scene a media item / stream / the browser goes on air in" style="background:var(--deep);border:1px solid var(--line2);border-radius:8px;color:var(--txt);min-height:32px;padding:0 8px;max-width:190px"></select><button class="btn sm" id="bMBack" aria-pressed="false" title="When a media video ends, the TV goes back to the scene it was on before (or to the automatic scenes)">BACK AFTER</button><span style="flex:1"></span><button class="btn sm" id="tvEdit" title="Add live links, delete media, pin / hide listener items">Edit media</button></div>
         </div>
         <div class="banks" id="tvTabs"></div>
         <div class="grid4 pads" id="tvPads"></div>
@@ -908,16 +908,7 @@ $('#mediaVol').ondblclick = () => { $('#mediaVol').value = 1; $('#mediaVol').oni
 let MEDIA = {files: [], scenes: MSC}, MSOUND = 'duck', MSCENE = 'MEDIA FULL';
 try { MSOUND = localStorage.getItem('hypeMSound') || 'duck'; MSCENE = localStorage.getItem('hypeMScene') || 'MEDIA FULL'; if (MSCENE === 'MEDIA') MSCENE = 'MEDIA FULL'; } catch (e) {}
 // 11 Dec: media pads keep the order they had – a new picture / video goes at the end (where you dropped it), nothing else moves.
-// The order is kept on this computer (the server lists A–Z).
-function mediaOrder(d) {
-  let O = []; try { O = JSON.parse(localStorage.getItem('hypeMediaOrder') || '[]'); } catch (e) {}
-  const own = (d.files || []).filter(m => !m.listener), lis = (d.files || []).filter(m => m.listener), names = new Set(own.map(m => m.file));
-  if (!O.length) O = own.map(m => m.file);                                   // the first time: as it was (A–Z)
-  own.forEach(m => { if (!O.includes(m.file)) O.push(m.file); }); if (O.length > 400) O = O.filter(f => names.has(f));     // new: at the end (a file still uploading keeps its place)
-  try { localStorage.setItem('hypeMediaOrder', JSON.stringify(O)); } catch (e) {}
-  const at = new Map(O.map((f, i) => [f, i]));
-  d.files = lis.concat(own.sort((a, b) => at.get(a.file) - at.get(b.file))); return d;
-}
+function mediaOrder(d) { return d; }      // (the order comes from the server: the same on every computer)
 function loadMedia() { return api('media').then(d => { MEDIA = mediaOrder(d); if (tvb === -1) renderTv(); }).catch(() => {}); }
 function renderMediaPads() {
   $('#mScene').innerHTML = `<option value="manual" ${MSCENE === 'manual' ? 'selected' : ''}>Manual – I pick the scene</option>` + MEDIA.scenes.map(n => `<option ${n === MSCENE ? 'selected' : ''}>${esc(n)}</option>`).join('');
@@ -964,7 +955,7 @@ function renderMediaPads() {
     if (TEDIT) { if (e.target.dataset.rmmedia !== undefined && confirm('Delete "' + m.file + '" from branding/media?')) cmd('media_delete', {file: m.file}).then(r => { if (r && r.ok === false) return toast(r.error, 1); toast(m.file + ' deleted'); loadMedia(); }); return; }
     if (cur_ && cur_.file === m.file) return cmd('media_stop', {}).then(() => toast('Media off – back to the automatic scene'));
     b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit');
-    cmd('media_play', {file: m.file, scene: MSCENE, sound: MSOUND, loop: MLOOP}).then(r => r && r.ok === false ? toast(r.error, 1) : toast(m.file + (MSCENE === 'manual' ? ' loaded – pick an M scene yourself' : ' on ' + MSCENE) + (m.kind === 'video' ? (PLOOP ? ' · loops' : ' · stays on the last frame') : ''))); });
+    cmd('media_play', {file: m.file, scene: MSCENE, sound: MSOUND, loop: MLOOP, back: MBACK}).then(r => r && r.ok === false ? toast(r.error, 1) : toast(m.file + (MSCENE === 'manual' ? ' loaded – pick an M scene yourself' : ' on ' + MSCENE) + (m.kind === 'video' ? (PLOOP ? ' · loops' : ' · stays on the last frame') : ''))); });
 }
 // ---------- LISTENERS pads: voices, photos and videos from listeners ----------
 let LSN = {items: [], keep_days: 7};
@@ -993,7 +984,7 @@ function renderListenerPads() {
     b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit');
     if (x.kind === 'voice') return cmd('pad', {path: x.id, duck: true, loop: false, video: false}).then(() => { PLAYING[x.id] = Date.now() + (x.duration || 5) * 1000; x.played = Date.now() / 1000; renderTv(); });
     if (cur && cur.file === x.id) return cmd('media_stop', {}).then(() => toast('Media off – back to the automatic scene'));
-    cmd('media_play', {file: x.id, scene: MSCENE, sound: MSOUND, loop: MLOOP && x.kind === 'video'}).then(r => { if (r && r.ok === false) return toast(r.error, 1); x.played = Date.now() / 1000; renderTv(); toast(x.name + (MSCENE === 'manual' ? ' loaded – pick an M scene yourself' : ' on ' + MSCENE)); });
+    cmd('media_play', {file: x.id, scene: MSCENE, sound: MSOUND, loop: MLOOP && x.kind === 'video', back: MBACK}).then(r => { if (r && r.ok === false) return toast(r.error, 1); x.played = Date.now() / 1000; renderTv(); toast(x.name + (MSCENE === 'manual' ? ' loaded – pick an M scene yourself' : ' on ' + MSCENE)); });
   });
 }
 function lPreview(x) {
@@ -1065,7 +1056,7 @@ function renderInbox() {
         if (a === 'ok') { INSEEN[i.key] = 1; inSave(); return renderInbox(); }
         INSEEN[i.key] = 1; inSave();
         if (i.kind === 'voice') return cmd('pad', {path: x.id, duck: true, loop: false, video: false}).then(() => { x.played = Date.now() / 1000; renderInbox(); toast('Voice from ' + x.name + ' on air'); });
-        cmd('media_play', {file: x.id, scene: MSCENE, sound: MSOUND, loop: MLOOP && x.kind === 'video'}).then(r => { if (r && r.ok === false) return toast(r.error, 1); x.played = Date.now() / 1000; renderInbox(); toast(x.name + (MSCENE === 'manual' ? ' loaded – pick an M scene yourself' : ' on ' + MSCENE)); }); }); });
+        cmd('media_play', {file: x.id, scene: MSCENE, sound: MSOUND, loop: MLOOP && x.kind === 'video', back: MBACK}).then(r => { if (r && r.ok === false) return toast(r.error, 1); x.played = Date.now() / 1000; renderInbox(); toast(x.name + (MSCENE === 'manual' ? ' loaded – pick an M scene yourself' : ' on ' + MSCENE)); }); }); });
   }
 }
 function inSndPaint() { const b = $('#inSnd'); b.textContent = INSND ? 'SOUND ON' : 'SOUND OFF'; b.classList.toggle('on', INSND); }
@@ -1097,7 +1088,7 @@ $('#mFile').onchange = () => { mediaUpload([...$('#mFile').files]); $('#mFile').
 async function mediaUpload(files) {
   files = files.filter(f => /\.(png|jpe?g|webp|mp4|mov|webm|mkv|m4v)$/i.test(f.name));
   if (!files.length) return toast('Only pictures (png, jpg, webp) or videos (mp4, mov, webm)', 1);
-  try { const O = JSON.parse(localStorage.getItem('hypeMediaOrder') || '[]'); files.forEach(f => { if (!O.includes(f.name)) O.push(f.name); }); localStorage.setItem('hypeMediaOrder', JSON.stringify(O)); } catch (e) {}     // in the order you dropped them, at the end
+  cmd('media_order_add', {files: files.map(f => f.name)}).catch(() => {});     // in the order you dropped them, at the end
   for (const f of files) {
     MUP++; const md = () => $('#mDrop'), show = t => { const d = md(); if (d) d.textContent = t; };
     const id = [...new Uint8Array(await crypto.subtle.digest('SHA-1', new TextEncoder().encode([f.name, f.size, f.lastModified, 'branding/media'].join('|'))))].map(x => x.toString(16).padStart(2, '0')).join('');
@@ -1140,6 +1131,10 @@ function padWrap(box) { box.querySelectorAll('.pad').forEach(b => { if (b.queryS
   const txt = t.map(n => n.textContent).join('').trim(); if (!txt) return; const sp = document.createElement('span'); sp.className = 'pl'; t.forEach(n => sp.appendChild(n)); b.insertBefore(sp, b.firstChild); if (!b.title || b.title.startsWith('Click')) b.title = txt + (b.title ? ' – ' + b.title : ''); }); }
 ['#pads', '#tvPads'].forEach(sel => { const box = $(sel); if (box) { new MutationObserver(() => padWrap(box)).observe(box, {childList: true}); padWrap(box); } });
 let MLOOP = false; try { MLOOP = localStorage.getItem('hypeMLoop') === '1'; } catch (e) {}
+let MBACK = false; try { MBACK = localStorage.getItem('hypeMBack') === '1'; } catch (e) {}      // 11 Dec: BACK AFTER – a media video that ends: back to the scene before
+function showMBack() { $('#bMBack').classList.toggle('on', MBACK); $('#bMBack').setAttribute('aria-pressed', MBACK); }
+$('#bMBack').onclick = () => { MBACK = !MBACK; try { localStorage.setItem('hypeMBack', MBACK ? '1' : '0'); } catch (e) {} showMBack(); toast(MBACK ? 'BACK AFTER on: when a video ends, the TV goes back to the scene before' : 'BACK AFTER off: a video stays on its last frame'); };
+showMBack();
 function showMLoop() { $('#bMLoop').classList.toggle('on', MLOOP); $('#bMLoop').setAttribute('aria-pressed', MLOOP); }
 $('#bMLoop').onclick = () => { MLOOP = !MLOOP; try { localStorage.setItem('hypeMLoop', MLOOP ? '1' : '0'); } catch (e) {} showMLoop(); toast(MLOOP ? 'Media loop on: the next media video you start plays again and again' : 'Media loop off'); }; showMLoop();
 function showPLoop() { $('#bPLoop').textContent = 'Loop'; $('#bPLoop').classList.toggle('on', PLOOP); $('#bPLoop').setAttribute('aria-pressed', PLOOP); }
