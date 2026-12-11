@@ -55,6 +55,10 @@ html:is(.wide,.vview):not(.ch-eng) body.live #col2 .pmlab{display:inline}
 html:is(.wide,.vview):not(.ch-eng) #col2 .grid4:not(.pads),html:is(.wide,.vview):not(.ch-eng) #col2 .camgrid{grid-template-columns:repeat(auto-fill,minmax(122px,1fr))}
 html:is(.wide,.vview):not(.ch-eng) #col2 .pads{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}
 /* the right column: LIVE (status, GO LIVE, REC, restream), cameras & guests (invite, slots), the listeners' INBOX */
+/* 12 Dec: the cue editor laid out like the Library's: START · EXACT · MIX · AUTO · END on one row, the options on the next, the keys below */
+#cueDlg .cues{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr)}#cueDlg .cues #sExact,#cueDlg .cues .auto{padding:0 16px}
+#cueDlg .cdf{flex-wrap:wrap;row-gap:8px}#cueDlg .cdf .cdkeys{flex-basis:100%;order:10}#cueDlg .cdf #tpBox .lab{white-space:nowrap}#cueDlg .cdf #tpSel{min-width:110px}
+#cueDlg .cdf .btn.sm{white-space:nowrap}
 #cInbox{display:none}
 html:is(.wide,.vview):not(.ch-eng) body.live #col4>#liveCard{display:flex!important}
 html:is(.wide,.vview):not(.ch-eng) body.live #col4>#cGuests{display:flex!important}
@@ -284,7 +288,7 @@ html:is(.wide,.vview):not(.ch-eng) body.live #cGuests>.row.between{flex-wrap:wra
           <button class="cueset" data-set="e" style="color:#FF8A97" title="Set END at the play line (key E) – nothing after it is heard">SET END</button>
         </div>
         <div class="cdf"><button class="btn sm" id="cueReset" title="Back to the automatic cue points">Automatic cues</button><button class="btn sm" id="cueNextUp" title="Play this song next on air">⏭ Play next on air</button><div id="ovBox" class="ovb"><span class="lab">Intro sweeper</span>
-            <select id="ovSel" class="sel" aria-label="Intro sweeper"></select></div><div id="tpBox" class="ovb"><span class="lab">Tempo</span><select class="sel" id="tpSel" aria-label="Tempo of this song" title="Play this song faster – the pitch stays the same. Studio makes a faster copy (sound and video together, lip sync stays); START / MIX / END move with it. Original brings the original back."><option value="1">Original</option><option value="1.01">1.01×</option><option value="1.02">1.02×</option><option value="1.03">1.03×</option><option value="1.04">1.04×</option><option value="1.05">1.05×</option><option value="1.06">1.06×</option><option value="1.07">1.07×</option></select><span class="muted" id="tpMsg" style="font-size:11px"></span></div><span class="muted" style="font-size:11px">Space play · ← → 1 s (Shift 0.1 s) · S M E set · X exact START · + − zoom</span><span style="flex:1"></span><button class="btn yellow" id="cueSave">Save</button></div>
+            <select id="ovSel" class="sel" aria-label="Intro sweeper"></select></div><div id="tpBox" class="ovb"><span class="lab">Tempo</span><select class="sel" id="tpSel" aria-label="Tempo of this song" title="Play this song faster – the pitch stays the same. Studio makes a faster copy (sound and video together, lip sync stays); START / MIX / END move with it. Original brings the original back."><option value="1">Original</option><option value="1.01">1.01×</option><option value="1.02">1.02×</option><option value="1.03">1.03×</option><option value="1.04">1.04×</option><option value="1.05">1.05×</option><option value="1.06">1.06×</option><option value="1.07">1.07×</option></select><span class="muted" id="tpMsg" style="font-size:11px"></span></div><span style="flex:1"></span><button class="btn yellow" id="cueSave">Save</button><span class="muted cdkeys" style="font-size:11px">Space play · ← → 1 s (Shift 0.1 s) · S M E set · X exact START · + − zoom</span></div>
       </dialog>
     </section>
     <section class="col cB" id="deckB" hidden></section>
@@ -906,7 +910,7 @@ function padDrop(d, pos) {
 function renderTv() {
   const nl = LSN.items.filter(x => !x.played).length, nlive = ((S && S.streams) || []).length;
   $('#tvTabs').innerHTML = [[-1, 'Library', 'Your own pictures and videos from branding/media'], [-2, 'Listeners' + (nl ? ` <b style="background:#FFE000;color:#061423;border-radius:8px;padding:0 5px;font-size:10px">${nl}</b>` : ''), 'Voices, photos and videos from listeners (Hype Live), newest first'],
-    [-3, 'Live', 'Your live stream links (HLS / RTMP / SRT)'], [-4, 'Browser', 'Browse any page and put it on air']].map(([k, t, ti]) => `<button class="btn sm ${tvb === k ? 'on' : ''}" data-tvb="${k}" title="${ti}">${t}</button>`).join('');
+    [-3, 'Stream', 'Your live stream links (HLS / RTMP / SRT)'], [-4, 'Browser', 'Browse any page and put it on air']].map(([k, t, ti]) => `<button class="btn sm ${tvb === k ? 'on' : ''}" data-tvb="${k}" title="${ti}">${t}</button>`).join('');
   $$('#tvTabs [data-tvb]').forEach(b => b.onclick = () => { tvb = +b.dataset.tvb; if (tvb === -1) loadMedia(); if (tvb === -2) loadListeners(); renderTv(); });
   $('#mediaDone').hidden = !TEDIT; $('#tvEdit').classList.toggle('on', TEDIT);
   return tvb === -2 ? renderListenerPads() : renderMediaPads();
