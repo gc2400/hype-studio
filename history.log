@@ -729,3 +729,4 @@
 2026-12-11T16:21:35 ok a51a356a Panel: the wide layout is only the LIVE panel (ON AIR / DJ as before); LIVE, cameras & guests and the inbox in a column on the right
 2026-12-11T19:38:36 ok d6d88739 Panel LIVE (wide): media and pads grow with their content, no scroll bar
 2026-12-11T19:42:45 ok 6966433a Panel cue editor: EXACT start (X), Play next on air, Tempo – the same as the Library's
+2026-12-11T19:43:49 ok 2f6c5977 Panel Library → Recordings: ✎ rename a recording

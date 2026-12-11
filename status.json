@@ -1,17 +1,17 @@
 {
- "time": "2026-12-11T19:42:45",
+ "time": "2026-12-11T19:43:49",
  "result": "ok",
- "commit": "6966433ab607d6c72451e8d7ca1b7394f8f95f2e",
- "subject": "Panel cue editor: EXACT start (X), Play next on air, Tempo \u2013 the same as the Library's",
+ "commit": "2f6c5977b65c0fae022fedcb97cd4c72271a9449",
+ "subject": "Panel Library \u2192 Recordings: \u270e rename a recording",
  "log": [
-  "19:42:45 update d6d88739 \u2192 6966433a \u00b7 1 file(s): web/panel/index.html",
-  "19:42:45 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "19:43:49 update 6966433a \u2192 2f6c5977 \u00b7 1 file(s): web/panel/index.html",
+  "19:43:49 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
-  "song": "Feid \u2013 TRANKAITO",
+  "song": "Davido x Focalistic \u2013 Champion Sound",
   "listeners": 6,
   "obs": true,
-  "seg_age": 1.0,
+  "seg_age": 0.5,
   "problems": [],
   "ok": true
  },
