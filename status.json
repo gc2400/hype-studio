@@ -1,17 +1,19 @@
 {
- "time": "2026-12-11T19:43:49",
+ "time": "2026-12-11T19:45:38",
  "result": "ok",
- "commit": "2f6c5977b65c0fae022fedcb97cd4c72271a9449",
- "subject": "Panel Library \u2192 Recordings: \u270e rename a recording",
+ "commit": "4112aaed010f97392e13a9176dddf3ad2cec797f",
+ "subject": "Recordings: no Now Playing box, no song info to Hype Live, website/apps show the station (not the recording)",
  "log": [
-  "19:43:49 update 6966433a \u2192 2f6c5977 \u00b7 1 file(s): web/panel/index.html",
-  "19:43:49 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "19:44:53 update 2f6c5977 \u2192 4112aaed \u00b7 2 file(s): engine/engine.py, web/panel/index.html",
+  "19:44:53 restart hype-engine@*",
+  "19:44:53 restart hype-engine",
+  "19:45:38 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
  ],
  "guard": {
   "song": "Davido x Focalistic \u2013 Champion Sound",
   "listeners": 6,
   "obs": true,
-  "seg_age": 0.5,
+  "seg_age": 0.9,
   "problems": [],
   "ok": true
  },
