@@ -274,12 +274,13 @@ html.ch-eng #bPop,body:not(.live) #bPop,html:not(.wide):not(.vview) #bPop{displa
         <canvas class="wave" id="cueWave" width="1600" height="140" style="height:72px;cursor:pointer;margin-top:10px" aria-label="Waveform: click to jump, drag the markers; zoomed in: drag sideways to move"></canvas>
         <div class="cues" role="group" aria-label="Set cue points at the play line">
           <button class="cueset" data-set="s" style="color:var(--g)" title="Set START at the play line (key S)">SET START</button>
+          <button class="cueset exact" id="sExact" style="color:var(--g);padding:0 12px" title="Make START exact (key X): moves it to the precise moment the sound starts, within 0.4 s of your START – the first sound after silence, or the beat / voice right there. Press ▶ START to listen.">EXACT</button>
           <button class="cueset" data-set="m" style="color:var(--y)" title="Set MIX at the play line (key M) – the next song starts here">SET MIX</button>
           <button class="cueset auto" id="mixAuto" title="MIX back to AUTO: smart mix picks it from the song's loudness (your START and END stay)">AUTO</button>
           <button class="cueset" data-set="e" style="color:#FF8A97" title="Set END at the play line (key E) – nothing after it is heard">SET END</button>
         </div>
-        <div class="cdf"><button class="btn sm" id="cueReset" title="Back to the automatic cue points">Automatic cues</button><div id="ovBox" class="ovb"><span class="lab">Intro sweeper</span>
-            <select id="ovSel" class="sel" aria-label="Intro sweeper"></select></div><span class="muted" style="font-size:11px">Space play · ← → 1 s (Shift 0.1 s) · S M E set · + − zoom</span><span style="flex:1"></span><button class="btn yellow" id="cueSave">Save</button></div>
+        <div class="cdf"><button class="btn sm" id="cueReset" title="Back to the automatic cue points">Automatic cues</button><button class="btn sm" id="cueNextUp" title="Play this song next on air">⏭ Play next on air</button><div id="ovBox" class="ovb"><span class="lab">Intro sweeper</span>
+            <select id="ovSel" class="sel" aria-label="Intro sweeper"></select></div><div id="tpBox" class="ovb"><span class="lab">Tempo</span><select class="sel" id="tpSel" aria-label="Tempo of this song" title="Play this song faster – the pitch stays the same. Studio makes a faster copy (sound and video together, lip sync stays); START / MIX / END move with it. Original brings the original back."><option value="1">Original</option><option value="1.01">1.01×</option><option value="1.02">1.02×</option><option value="1.03">1.03×</option><option value="1.04">1.04×</option><option value="1.05">1.05×</option><option value="1.06">1.06×</option><option value="1.07">1.07×</option></select><span class="muted" id="tpMsg" style="font-size:11px"></span></div><span class="muted" style="font-size:11px">Space play · ← → 1 s (Shift 0.1 s) · S M E set · X exact START · + − zoom</span><span style="flex:1"></span><button class="btn yellow" id="cueSave">Save</button></div>
       </dialog>
     </section>
     <section class="col cB" id="deckB" hidden></section>
@@ -1288,10 +1289,10 @@ function openCueDlg(it) {
   CUE = {s: it.cue_start || 0, m: it.cue_mix || it.duration || 0, e: it.cue_end || it.duration || 0, d: it.duration || 1, auto: !it.mix_set};
   cuePeaks = []; cw.reset(); fillCue(); drawCue(); smartFetch();
   api('wave?path=' + encodeURIComponent(it.path)).then(p => { if (SEL === it) { cuePeaks = p; cw.setPeaks(p); } });
-  const m = M(); m.pause(); m.src = '../media/' + it.path.split('/').map(encodeURIComponent).join('/');
+  const m = M(); m.pause(); m.src = '../media/' + it.path.split('/').map(encodeURIComponent).join('/') + (it.tempo && it.tempo !== 1 ? '?tempo=' + it.tempo : '');
   if (it.has_video && IOS) pvPhone(it);      // iPhone / iPad: VP9 / AV1 videos get a phone copy (else only the sound plays)
   m.style.display = it.has_video ? 'block' : 'none'; $('#cdg').classList.toggle('novid', !it.has_video); m.currentTime = CUE.s;
-  openOverlay(it); if (!D.open) D.showModal();
+  openOverlay(it); openTempo(it); if (!D.open) D.showModal();
 }
 $('#dClose').onclick = () => { M().pause(); $('#cueDlg').close(); };
 $('#cueDlg').addEventListener('close', () => M().pause());
@@ -1336,7 +1337,7 @@ $('#pvFwd').onclick = () => { cw.follow(); M().currentTime = Math.min(CUE.d, M()
 $('#pvStart').onclick = () => playFrom(CUE.s); $('#pvMix').onclick = () => playFrom(CUE.m - 8, CUE.e);
 setInterval(() => { if (!CUE || !$('#cueDlg').open) return; const t = M().currentTime || 0; $('#pvPos').textContent = fmtC(t); drawCue(); }, 100);
 document.addEventListener('keydown', e => { if (!$('#cueDlg').open || e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT') return; if (e.key === ' ') { e.preventDefault(); $('#pvPlay').click(); } if (e.key === 'ArrowLeft') { cw.follow(); M().currentTime -= e.shiftKey ? 0.1 : 1; } if (e.key === 'ArrowRight') { cw.follow(); M().currentTime += e.shiftKey ? 0.1 : 1; } if (e.key === '+' || e.key === '=') cw.zoom(1); if (e.key === '-' || e.key === '_') cw.zoom(-1);
-  const k = {s: 's', m: 'm', e: 'e'}[e.key.toLowerCase()]; if (k && !e.ctrlKey && !e.metaKey) { e.preventDefault(); document.querySelector('#cueDlg [data-set="' + k + '"]').click(); } });
+  if ((e.key === 'x' || e.key === 'X') && !e.ctrlKey && !e.metaKey) { e.preventDefault(); exactStart(); return; } const k = {s: 's', m: 'm', e: 'e'}[e.key.toLowerCase()]; if (k && !e.ctrlKey && !e.metaKey) { e.preventDefault(); document.querySelector('#cueDlg [data-set="' + k + '"]').click(); } });
 $('#cueSave').onclick = () => cueSaveNow();
 $('#cueReset').onclick = () => { clearTimeout(cueSaveT); cuePend = null; cmd('reset_cues', {path: SEL.path}).then(() => toast('Automatic cue points – measured again in a minute')); };
 // ---------- intro sweeper per song ----------
@@ -1347,6 +1348,38 @@ function openOverlay(it) {
   sel.value = cur;
 }
 $('#ovSel').onchange = () => { const v = $('#ovSel').value; cmd('set_overlay', v === 'rule' || v === 'none' ? {path: SEL.path, mode: v} : {path: SEL.path, mode: 'song', jingle: v}).then(() => { SEL.overlay_mode = v === 'rule' || v === 'none' ? v : 'song'; SEL.overlay_path = v; toast('Saved'); }); };
+// 11 Dec: the same extras as the Library's cue editor – EXACT start, play next on air, tempo
+function exactStart() { if (!SEL || !CUE) return; const it = SEL, was = CUE.s, b = $('#sExact'); b.disabled = true;
+  api('startexact?path=' + encodeURIComponent(it.path) + '&t=' + was).then(r => { b.disabled = false; if (SEL !== it) return;
+    if (!r || r.ok === false || r.t == null) { toast((r && r.error) || 'Not found', 1); return; }
+    if (Math.abs(r.t - was) < 0.005) { toast('START is already exact'); return; }
+    setCueAt('s', r.t); M().pause(); M().currentTime = r.t; drawCue(); toast('START ' + fmtF(was) + ' → ' + fmtF(r.t) + ' · ▶ START = listen'); }).catch(() => { b.disabled = false; }); }
+$('#sExact').onclick = exactStart;
+$('#cueNextUp').onclick = () => { if (!SEL) return; const ch = window.HYPE_CH ? window.HYPE_CH() : 'main';
+  (ch === 'main' ? api('cmd/insert', {path: SEL.path, pos: 0}) : api('channels/cmd', {ch, action: 'insert', path: SEL.path, where: 'next'})).then(r => r && r.ok === false ? toast(r.error || 'Not done', 1) : toast('Plays next on air')); };
+const tfmt = v => { v = +v; return (Math.round(v * 1000) % 10 ? v.toFixed(3) : v.toFixed(2)) + '×'; };
+let TPT = null;
+function openTempo(it) {
+  $('#tpBox').hidden = SEC !== 'music' || it.mode === 'pair'; if ($('#tpBox').hidden) return;
+  const tv = String(+(it.tempo || 1)), sel = $('#tpSel'); sel.querySelectorAll('option.old').forEach(o => o.remove());
+  if (![...sel.options].some(o => o.value === tv)) sel.insertAdjacentHTML('beforeend', `<option class="old" value="${tv}" disabled>${tfmt(tv)} (now)</option>`);
+  sel.value = tv; $('#tpMsg').textContent = ''; sel.disabled = false; tempoWatch(it, true);
+}
+function tempoWatch(it, quiet) {     // "making the faster version…" until it is ready, then the song is opened again
+  clearTimeout(TPT);
+  api('tempo_status?path=' + encodeURIComponent(it.path)).then(r => { if (SEL !== it || !r || !$('#cueDlg').open) return;
+    const busy = r.state === 'busy' || r.measuring;
+    $('#tpSel').disabled = busy; $('#tpMsg').textContent = r.state === 'busy' ? '⏳ ' + r.msg : r.measuring ? '⏳ measuring the new version…' : r.state === 'error' ? '⚠ ' + r.msg : '';
+    if (busy) { TPT = setTimeout(() => tempoWatch(it, false), 3000); return; }
+    if (!quiet && r.state === 'done') { it.tempo = r.tempo; const p = it.path;
+      api('library?q=' + encodeURIComponent(it.title || '') + '&section=music').then(d => { const n = ((d && d.items) || []).find(x => x.path === p);
+        if (n && SEL === it && $('#cueDlg').open) { Object.assign(it, n); openCueDlg(it); } }).catch(() => {});
+      toast('Tempo ' + (r.tempo === 1 ? 'original' : tfmt(r.tempo)) + ' ready ✓'); }
+  }).catch(() => {}); }
+$('#tpSel').onchange = () => { if (!SEL) return; const it = SEL, v = +$('#tpSel').value;
+  const go = () => api('cmd/set_tempo', {path: it.path, tempo: v}).then(r => { if (!r || r.ok === false) { toast((r && r.error) || 'Not possible', 1); $('#tpSel').value = String(+(it.tempo || 1)); return; }
+    if (r.same) return; toast(v === 1 ? 'Putting the original back…' : 'Making the ' + tfmt(v) + ' version… (2–4 min)'); setTimeout(() => tempoWatch(it, false), 1500); });
+  if (cuePend) Promise.resolve(cueSaveNow()).then(go); else go(); };
 // ---------- modes: ON AIR · DJ MODE · LIVE · GUESTS ----------
 let MODE = 'onair'; try { MODE = localStorage.getItem('hypeMode') || 'onair'; } catch (e) {}
 const LAYOUT = {
