@@ -28,13 +28,13 @@ body.fitl #log.scr,body.fitl #aux.scr,body.fitl #fixedList.scr{scrollbar-color:#
    VVIEW: the video half alone in its own window ("POP OUT", for a second screen). VPOP: this window while the video half is popped out. */
 html.wide .wrap,html.vview .wrap{max-width:none}
 /* LIVE mode only (ON AIR and DJ stay as they were): player + Up next | library | video (preview, scenes, media + pads) | LIVE, cameras & guests, inbox */
-html.wide:not(.ch-eng) .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr) minmax(0,.9fr) minmax(0,1.75fr);align-items:start}
+html.wide:not(.ch-eng) .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,2fr);align-items:start}
 html.wide:not(.ch-eng) #col4{order:1}html.wide:not(.ch-eng) #col3{order:2}html.wide:not(.ch-eng) #col1{order:3}html.wide:not(.ch-eng) #col2{order:4}
 html.wide.vpop:not(.ch-eng) .cols{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}
 html.vpop:not(.ch-eng) body.live #col2,html.vpop:not(.ch-eng) body.live #col4{display:none!important}
 html.vview:not(.ch-eng) body.live #col1,html.vview:not(.ch-eng) body.live #col3{display:none!important}
 html.vview:not(.ch-eng) body.live .cols{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);align-items:start}
-html:is(.wide,.vview):not(.ch-eng) body.live #col2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+html:is(.wide,.vview):not(.ch-eng) body.live #col2{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,.78fr);align-items:start}      /* preview + scenes a bit wider, media + pads a bit narrower */
 html:is(.wide,.vview):not(.ch-eng) body.live #col2>*{grid-column:1/-1}
 /* 11 Dec (try-out B): preview with the scenes under it on the left, media and pads on top of each other on the right */
 html:is(.wide,.vview):not(.ch-eng) body.live #col2>#cScenes{grid-column:1;grid-row:1/span 2}
@@ -579,7 +579,7 @@ function renderScenes() {
     (SGOPT && !SGEDIT && !CAMEDIT ? '<span class="sgopts">' + '<button class="btn sm" data-sgnew title="Make a group of scenes, e.g. for a show">+ Group</button>' + (SG >= 0 ? '<button class="btn sm" data-sgedit title="Edit this group">Edit group</button>' : '') + (SG < 0 && SG !== -4 ? '<button class="btn sm" data-camedit title="Arrange these scenes: move, remove, add back">Arrange scenes</button>' : '') + (SG === -4 && !SSEDIT ? '<button class="btn sm" data-ssedit title="New slideshow / delete slideshows">Edit slideshows</button>' : '') + '</span>' : '');
   if ($('#sgTabs').dataset.h !== tabs) { $('#sgTabs').innerHTML = tabs; $('#sgTabs').dataset.h = tabs;
     $$('#sgTabs [data-sg]').forEach(b => b.onclick = () => { const n = +b.dataset.sg;
-      if (n === SG && !SGEDIT) SGHIDE = !SGHIDE; else { SG = n; SGHIDE = false; }      // click the open group again = fold it away
+      SG = n; SGHIDE = false;      // 12 Dec: a tab always shows its scenes (clicking it again no longer folds them away)
       try { localStorage.setItem('hypeSG', SG); localStorage.setItem('hypeSGhide', SGHIDE ? '1' : '0'); } catch (e) {} if (SGEDIT) SGEDIT.i = SG; $('#sgTabs').dataset.h = ''; renderScenes(); });
     $$('#sgTabs [data-camn]').forEach(b => b.onclick = () => { CAMN = +b.dataset.camn; SG = -1; SGHIDE = false; CAMEDIT = null; try { localStorage.setItem('hypeCamN', CAMN); localStorage.setItem('hypeSG', -1); localStorage.setItem('hypeSGhide', '0'); } catch (e) {} $('#sgTabs').dataset.h = ''; renderScenes(); });
     const go = $('#sgTabs [data-sgopt]'); if (go) go.onclick = () => { SGOPT = !SGOPT; $('#sgTabs').dataset.h = ''; renderScenes(); };
@@ -599,7 +599,7 @@ function renderScenes() {
   const CL = mx ? camLayout() : null;
   const html = mx && CAMEDIT ? CL.cells.map((n, i) => n ? `<div class="camc ${CAMPICK === i ? 'pick' : ''}" draggable="true" data-ci="${i}"><span class="btn scene">${esc(scName(n))}</span><button class="camx" data-cx="${i}" aria-label="Remove ${esc(scName(n))}" title="Take it off the grid">×</button></div>`
         : `<div class="camc empty ${CAMPICK === i ? 'pick' : ''}" data-ci="${i}"></div>`).join('')
-    : mx && LTAB() === 'cam' ? CL.cells.filter(n => n && (/^CAM [1-4]$/.test(n) ? camMax(n) <= CAMN : camCount(n) === CAMN)).map(btn).join('')
+    : mx && LTAB() === 'cam' ? CL.cells.filter(n => n && camCount(n) === CAMN).map(btn).join('')      // 12 Dec: no doubles – CAM 1–4 full screen only in tab 1
     : mx ? CL.cells.map(n => n ? btn(n) : '<span></span>').join('')
     : list.map(btn).join('') + (SG === -4 && !SGEDIT && SSEDIT ? '<button class="btn scene" data-ssnew title="A new slideshow = a new folder; drop photos or videos on its button">+ NEW<small>slideshow</small></button>' : '')
       || '<span class="muted" style="grid-column:1/-1">Empty group – press ✎ and click scenes to add them.</span>';
