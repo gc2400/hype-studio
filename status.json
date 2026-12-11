@@ -1,17 +1,17 @@
 {
- "time": "2026-12-12T00:48:26",
+ "time": "2026-12-12T00:55:39",
  "result": "ok",
- "commit": "97996303ab02a4266482b27de8b982043e73617c",
- "subject": "Inbox: no ADD on \ud83d\udd25 votes (only on song requests)",
+ "commit": "43f8c682b08f9f0f283669f80a2bf8f7f943135f",
+ "subject": "Lower third: cache-busting on the pictures (OBS showed the old style A)",
  "log": [
-  "00:48:26 update ed82a739 \u2192 97996303 \u00b7 1 file(s): web/panel/index.html",
-  "00:48:26 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "00:55:39 update 97996303 \u2192 43f8c682 \u00b7 1 file(s): web/overlay/lower.html",
+  "00:55:39 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
-  "song": "Jeon x Dindi Spray \u2013 Pege (Remix)",
+  "song": "Aflexa no Beat x MC Gury x MC L da Vinte \u2013 Parado No Bailao (Limitless Remix)",
   "listeners": 4,
   "obs": true,
-  "seg_age": 1.6,
+  "seg_age": 0.0,
   "problems": [],
   "ok": true
  },
