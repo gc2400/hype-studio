@@ -23,12 +23,37 @@ html:not(.pm-media) #cTvm,html.pm-media #cPads{display:none!important}
 body.fitl #log,body.fitl #aux,body.fitl #fixedList,body.fitl #res{overflow-y:auto;overflow-x:hidden;transition:max-height .25s ease}
 /* the playlist's scrollbar only shows while you scroll it */
 body.fitl #log,body.fitl #aux,body.fitl #fixedList{scrollbar-width:thin;scrollbar-color:transparent transparent}
-body.fitl #log.scr,body.fitl #aux.scr,body.fitl #fixedList.scr{scrollbar-color:#2F5A80 transparent}</style>
+body.fitl #log.scr,body.fitl #aux.scr,body.fitl #fixedList.scr{scrollbar-color:#2F5A80 transparent}
+/* 11 Dec: WIDE (ultrawide screen, window >= 2400 px): audio half (player + Up next | library) and video half (preview, scenes, media + pads side by side).
+   VVIEW: the video half alone in its own window ("POP OUT", for a second screen). VPOP: this window while the video half is popped out. */
+html.wide .wrap,html.vview .wrap{max-width:none}
+html.wide:not(.ch-eng) body:is(.onair,.live) .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,2.05fr);align-items:start}
+html.wide:not(.ch-eng) body:is(.onair,.live) #col1{order:1}html.wide:not(.ch-eng) body:is(.onair,.live) #col3{order:2}html.wide:not(.ch-eng) body:is(.onair,.live) #col2{order:3}
+html.wide.vpop:not(.ch-eng) body:is(.onair,.live) .cols{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
+html.vpop:not(.ch-eng) body:is(.onair,.live) #col2{display:none!important}
+html.vview:not(.ch-eng) body:is(.onair,.live) #col1,html.vview:not(.ch-eng) body:is(.onair,.live) #col3{display:none!important}
+html.vview:not(.ch-eng) body:is(.onair,.live) .cols{display:block}
+html:is(.wide,.vview):not(.ch-eng) body:is(.onair,.live) #col2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+html:is(.wide,.vview):not(.ch-eng) body:is(.onair,.live) #col2>*{grid-column:1/-1}
+html:is(.wide,.vview):not(.ch-eng) body:is(.onair,.live) #col2>#cTvm:not([hidden]){grid-column:1;display:flex!important}
+html:is(.wide,.vview):not(.ch-eng) body:is(.onair,.live) #col2>#cPads:not([hidden]){grid-column:2;display:flex!important}
+html:is(.wide,.vview):not(.ch-eng) body:is(.onair,.live) #col2 .pmtab{display:none}
+html:is(.wide,.vview):not(.ch-eng) body:is(.onair,.live) #col2 .pmlab{display:inline}
+html:is(.wide,.vview):not(.ch-eng) #cScenes:has(#slotsBox[open]){display:grid;grid-template-columns:minmax(0,1fr) 360px;align-items:start;column-gap:14px}
+html:is(.wide,.vview):not(.ch-eng) #cScenes>*{grid-column:1/-1}
+html:is(.wide,.vview):not(.ch-eng) #cScenes:has(#slotsBox[open])>#pvBox{grid-column:1;grid-row:1}
+html:is(.wide,.vview):not(.ch-eng) #cScenes:has(#slotsBox[open])>#pvDec{grid-column:1;grid-row:2}
+html:is(.wide,.vview):not(.ch-eng) #cScenes:has(#slotsBox[open])>#slotsBox{grid-column:2;grid-row:1/span 2}
+html:is(.wide,.vview):not(.ch-eng) #cScenes:has(#slotsBox[open]) #slotsGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+html:is(.wide,.vview):not(.ch-eng) #pvBox{width:min(100%,calc(50vh*16/9));justify-self:center;margin-inline:auto}
+#popBar{display:none}html.vpop:not(.ch-eng) body:is(.onair,.live) #popBar{display:flex}
+#bPop{display:none}@media (min-width:1100px) and (hover:hover){html:not(.ch-eng) body:is(.onair,.live) #bPop{display:inline-flex}}</style>
 </head>
 <body>
 <div class="wrap">
   <header id="hhead"></header><script src="/panel/header.js?v=1793567541"></script>
 
+  <div class="card" id="popBar" style="flex-direction:row;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px"><span class="muted">The video half is open in its own window.</span><button class="btn sm" id="bPopBack">BRING BACK</button></div>
   <div class="cols">
     <!-- LEFT: player + log -->
     <section class="col c1" id="col1">
@@ -107,6 +132,7 @@ body.fitl #log.scr,body.fitl #aux.scr,body.fitl #fixedList.scr{scrollbar-color:#
           <div class="slotg" id="slotsGrid"></div></details>
         <div class="row between" style="flex-wrap:wrap;gap:6px"><span class="lab">Scenes</span>
           <div class="row" style="gap:5px;flex-wrap:wrap">
+            <button class="btn sm" id="bPop" title="The video half in its own window – drag it to your second screen">POP OUT</button>
             <button class="btn sm" id="bSlots" aria-expanded="false" title="Camera slots: which camera / guest is in CAM 1–4">SLOTS</button>
             <span class="bjoin"><button class="btn sm" id="bLT" title="Show / hide the lower third (a name / text on screen)">+ TEXT</button><button class="btn sm" id="bLTset" aria-label="Lower third text" title="Lower third text">⚙︎</button></span>
             <button class="btn sm" id="bEl" title="Put a graphic on screen">+ GRAPHIC</button>
@@ -137,7 +163,7 @@ body.fitl #log.scr,body.fitl #aux.scr,body.fitl #fixedList.scr{scrollbar-color:#
       </div>
       <div id="volHold" hidden><label class="gvol" style="gap:10px"><span class="lab" style="color:var(--mut)">VOL</span><input type="range" min="0" max="1.6" step="0.01" id="padVol" aria-label="Pads volume"><span class="mono" id="padVolV" style="width:62px">0 dB</span></label><label class="gvol" style="gap:10px"><span class="lab" style="color:var(--mut)">VOL</span><input type="range" min="0" max="1.6" step="0.01" id="mediaVol" aria-label="TV Media volume"><span class="mono" id="mediaVolV" style="width:62px">0 dB</span></label></div>
       <div class="card" id="cTvm">
-        <div class="row between"><span class="bjoin pmtab" role="tablist" aria-label="Pads or media"><button class="btn sm" data-pm="pads" role="tab">PADS</button><button class="btn sm" data-pm="media" role="tab">MEDIA</button></span><span class="row" style="gap:6px"><span class="muted" id="tvSum" style="font-size:11px"></span><button class="btn sm ic" id="tvGear" aria-expanded="false" aria-label="Media settings" title="Sound, scene, edit">⚙︎</button><button class="btn sm red ic" id="bMediaStop" aria-label="Stop media" title="Media off – back to the automatic scene"><svg viewBox="0 0 24 24" aria-hidden="true" width="14" height="14"><rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor"/></svg></button></span></div>
+        <div class="row between"><span class="lab pmlab">Media</span><span class="bjoin pmtab" role="tablist" aria-label="Pads or media"><button class="btn sm" data-pm="pads" role="tab">PADS</button><button class="btn sm" data-pm="media" role="tab">MEDIA</button></span><span class="row" style="gap:6px"><span class="muted" id="tvSum" style="font-size:11px"></span><button class="btn sm ic" id="tvGear" aria-expanded="false" aria-label="Media settings" title="Sound, scene, edit">⚙︎</button><button class="btn sm red ic" id="bMediaStop" aria-label="Stop media" title="Media off – back to the automatic scene"><svg viewBox="0 0 24 24" aria-hidden="true" width="14" height="14"><rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor"/></svg></button></span></div>
         <div class="subbox" id="tvOpts" hidden>
           <div class="row" style="gap:6px;flex-wrap:wrap"><span class="muted" style="font-size:12px;width:62px">Repeat</span><button class="btn sm" id="bMLoop" aria-pressed="false" title="Loop: a media video plays again and again until you stop it (■)">Loop</button></div>
           <div class="row" style="gap:6px;flex-wrap:wrap"><span class="muted" style="font-size:12px;width:62px">Sound</span><span class="row" style="gap:6px" id="mSound"><button class="btn sm" data-ms="mute" title="The video plays without sound">MUTE</button><button class="btn sm" data-ms="duck" title="The video's sound plays, the music goes down">DUCK</button><button class="btn sm" data-ms="off" title="The video's sound plays, the music is off (live streams / the browser: the music waits)">MUSIC OFF</button></span></div>
@@ -670,7 +696,7 @@ ltLoad(); setInterval(() => { if (!document.hidden && POLL !== true) ltLoad(); }
 // live video preview of the TV (WebRTC from our own server, ~0.5 s delay); falls back to pictures if it can't connect
 let PVC = null, pvFails = 0, pvWait = null;
 function pvLive() {      // never two at once: one connection, one waiting retry
-  clearTimeout(pvWait); pvWait = null; if (PVC || PVSTOP) return;
+  clearTimeout(pvWait); pvWait = null; if (PVC || PVSTOP || VPOP) return;   // (popped out: the other window shows the preview)
   if (!(typeof HypeRTC !== 'undefined') || !LV || !LV.studio_key) { pvWait = setTimeout(pvLive, 1500); return; }
   // always the light picture (360p, ~0.6 Mbps + 128k sound): it hardly uses your internet while you broadcast. Muted plays the same
   // stream (19 Nov: the picture-only one stuttered in the browser - without sound it gets almost no buffer); muting is only local
@@ -1231,6 +1257,10 @@ const LAYOUT = {
   onair: {col1: ['cPlayer', 'cTabs', 'cFixed', 'cLog', 'auxCard'], col2: ['cScenes', 'cTvm', 'cPads'], col3: ['cLib'], deckA: [], deckB: [], bottom: []},
   dj:    {deckA: ['dkA', 'cScenes'], col2: ['cXfade', 'cLib'], deckB: ['dkB', 'cTvm', 'cPads'], col1: [], col3: [], bottom: []},
   live:  {col1: ['cPlayer', 'cTabs', 'cFixed', 'cLog', 'auxCard'], col2: ['cScenes', 'cGuests'], col3: ['cTvm', 'cPads', 'cLib'], deckA: [], deckB: [], bottom: []}};
+// 11 Dec: wide screen / video window – LIVE keeps media + pads in the video half and the library in the audio half
+const LAYOUT_WLIVE = {col1: ['cPlayer', 'cTabs', 'cFixed', 'cLog', 'auxCard'], col2: ['cScenes', 'cGuests', 'cTvm', 'cPads'], col3: ['cLib'], deckA: [], deckB: [], bottom: []};
+const VVIEW = new URLSearchParams(location.search).get('view') === 'video';
+var WIDE = false, VPOP = false;     // (var: pvLive can run before this line)
 const HIDE = {onair: ['cXfade', 'cGuests', 'dkA', 'dkB', 'liveCard'], dj: ['cGuests', 'cLog', 'auxCard', 'cPlayer', 'liveCard', 'cTabs', 'cFixed'], live: ['cXfade', 'dkA', 'dkB', 'liveCard']};
 const DECKS = {};
 function deckEl(k) {
@@ -1378,7 +1408,7 @@ function applyMode(m) {
   MODE = m; try { localStorage.setItem('hypeMode', m); } catch (e) {}
   document.body.className = m; $('#deckA').appendChild(deckEl('1')); $('#deckB').appendChild(deckEl('2'));
   $$('.modes [data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
-  Object.entries(LAYOUT[m]).forEach(([slot, ids]) => { const host = document.getElementById(slot); ids.forEach(id => { const el = document.getElementById(id); if (el) { host.appendChild(el); el.hidden = false; } }); });
+  Object.entries(m === 'live' && (WIDE || VVIEW) ? LAYOUT_WLIVE : LAYOUT[m]).forEach(([slot, ids]) => { const host = document.getElementById(slot); ids.forEach(id => { const el = document.getElementById(id); if (el) { host.appendChild(el); el.hidden = false; } }); });
   HIDE[m].forEach(id => { const el = document.getElementById(id); if (el) el.hidden = true; });
   if (m !== 'live') { Object.keys(GV).forEach(s => { GV[s].close(); delete GV[s]; }); $('#gList').dataset.sig = ''; }      // guest pictures only in LIVE mode
   ['col1', 'col3', 'deckA', 'deckB'].forEach(c => { const el = document.getElementById(c); const cards = [...el.children].filter(x => x.classList.contains('card')); el.hidden = !cards.length || cards.every(x => x.hidden); });
@@ -1493,7 +1523,37 @@ function renderGuests() {
   });
 }
 $('#gnAdd').onclick = () => api('live/guest_add', {name: $('#gnName').value, mode: $('#gnMode').value}).then(d => { if (d.error) return toast(d.error, 1); $('#gnName').value = ''; navigator.clipboard && navigator.clipboard.writeText(location.origin + '/guest/?t=' + encodeURIComponent(d.token)).catch(() => {}); toast('Guest invited – link copied, send it by WhatsApp'); lvLoad(); });
+// 11 Dec: WIDE layout on an ultrawide screen, and the video half in its own window (POP OUT) – both windows are one Studio
+function wideCheck() {
+  const w = !VVIEW && innerWidth >= 2400; if (w === WIDE) return;
+  WIDE = w; document.documentElement.classList.toggle('wide', w); if (MODE === 'live') applyMode(MODE); fitLists();
+}
+if (VVIEW) { document.documentElement.classList.add('vview'); document.title = 'Hype Studio – Video'; $('#bPop').textContent = 'CLOSE'; $('#bPop').title = 'Close this window – the video half goes back to the main window'; }
+wideCheck(); addEventListener('resize', wideCheck);
 applyMode(MODE);
+const VCH = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('hype-video') : null;
+let vSeen = 0;
+$('#bPop').onclick = () => { if (VVIEW) { window.close(); return; }
+  const w = window.open(location.pathname + '?view=video', 'hypeVideo', 'popup,width=1720,height=1300');
+  if (!w) toast('Chrome blocked the window: allow pop-ups for this page', 1); };
+$('#bPopBack').onclick = () => { if (VCH) VCH.postMessage({t: 'close'}); vSeen = 0; vpopCheck(); };
+function vpopCheck() {
+  const p = !VVIEW && !!vSeen && Date.now() - vSeen < 5000; if (p === VPOP) return;
+  VPOP = p; document.documentElement.classList.toggle('vpop', p);
+  if (p) { clearTimeout(pvWait); pvWait = null; if (PVC) { PVC.close(); PVC = null; } $('#pvv').pause(); }      // the preview plays in the video window only
+  else if (!PVSTOP) { pvFails = 0; pvLive(); }
+  fitLists();
+}
+if (VCH) {
+  VCH.onmessage = e => { const d = e.data || {};
+    if (!VVIEW && d.t === 'on') { vSeen = Date.now(); vpopCheck(); }
+    if (!VVIEW && d.t === 'off') { vSeen = 0; vpopCheck(); }
+    if (VVIEW && d.t === 'close') window.close(); };
+  if (VVIEW) { const hb = () => VCH.postMessage({t: 'on'}); hb(); setInterval(hb, 2000); addEventListener('pagehide', () => VCH.postMessage({t: 'off'})); }
+  else setInterval(vpopCheck, 1000);
+}
+// the mode (ON AIR / DJ / LIVE) chosen in one window follows in the other
+addEventListener('storage', e => { if (e.key === 'hypeMode' && e.newValue && e.newValue !== MODE && LAYOUT[e.newValue]) applyMode(e.newValue); });
 // ---------- camera slots under the preview: what CAM 1-4 show right now (open / hide; only plays while open) ----------
 const SLV = {};      // CAM n -> {src, rtc}
 const slotsBox = $('#slotsBox');
