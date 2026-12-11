@@ -36,8 +36,11 @@ html.vview:not(.ch-eng) body.live #col1,html.vview:not(.ch-eng) body.live #col3{
 html.vview:not(.ch-eng) body.live .cols{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);align-items:start}
 html:is(.wide,.vview):not(.ch-eng) body.live #col2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
 html:is(.wide,.vview):not(.ch-eng) body.live #col2>*{grid-column:1/-1}
-html:is(.wide,.vview):not(.ch-eng) body.live #col2>#cTvm:not([hidden]){grid-column:1;display:flex!important}
-html:is(.wide,.vview):not(.ch-eng) body.live #col2>#cPads:not([hidden]){grid-column:2;display:flex!important}
+/* 11 Dec (try-out B): preview with the scenes under it on the left, media and pads on top of each other on the right */
+html:is(.wide,.vview):not(.ch-eng) body.live #col2>#cScenes{grid-column:1;grid-row:1/span 2}
+html:is(.wide,.vview):not(.ch-eng) body.live #col2{grid-template-rows:auto 1fr}
+html:is(.wide,.vview):not(.ch-eng) body.live #col2>#cTvm:not([hidden]){grid-column:2;grid-row:1;display:flex!important}
+html:is(.wide,.vview):not(.ch-eng) body.live #col2>#cPads:not([hidden]){grid-column:2;grid-row:2;display:flex!important}
 html:is(.wide,.vview):not(.ch-eng) body.live #col2 .pmtab{display:none}
 html:is(.wide,.vview):not(.ch-eng) body.live #col2 .pmlab{display:inline}
 /* the preview on the left with the camera slots under it, the scene buttons on the right – compact buttons */
@@ -1672,9 +1675,10 @@ function wideSet() {      // the wide layout is the LIVE panel on a wide screen 
 }
 function wideCheck() { const was = WIDE; wideSet(); if (was !== WIDE && MODE === 'live') applyMode(MODE); fitLists(); }
 // the scenes card in two parts on a wide screen / in the video window: preview + slots left, scene buttons right (the same elements, moved)
+const SC_SIDE = false;      // 11 Dec try-out: false = the scenes UNDER the preview (true = beside it, as before)
 var SC_KIDS = [...$('#cScenes').children], SC_LEFT = ['pvBox', 'pvDec', 'slotsBox'];
 function scSplit() {
-  const c = $('#cScenes'), on = (WIDE || (VVIEW && MODE === 'live')) && !document.documentElement.classList.contains('ch-eng');
+  const c = $('#cScenes'), on = SC_SIDE && (WIDE || (VVIEW && MODE === 'live')) && !document.documentElement.classList.contains('ch-eng');
   if (on === c.classList.contains('split')) return;
   if (on) { const L = document.createElement('div'), R = document.createElement('div'); L.className = 'scL'; R.className = 'scR';
     SC_KIDS.forEach(k => (SC_LEFT.includes(k.id) ? L : R).appendChild(k)); c.append(L, R); }
