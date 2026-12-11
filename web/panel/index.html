@@ -51,9 +51,18 @@ html:is(.wide,.vview):not(.ch-eng) body:is(.onair,.live) #col2>#cScenes{order:1}
 html:is(.wide,.vview):not(.ch-eng) body:is(.onair,.live) #col2>#cTvm,html:is(.wide,.vview):not(.ch-eng) body:is(.onair,.live) #col2>#cPads{order:2;height:300px;overflow-y:auto}
 html:is(.wide,.vview):not(.ch-eng) body:is(.onair,.live) #col2>#liveCard{order:3;grid-column:1;display:flex!important}
 html:is(.wide,.vview):not(.ch-eng) body:is(.onair,.live) #col2>#cInbox{order:3;grid-column:2;display:flex}
-html:is(.wide,.vview):not(.ch-eng) body:is(.onair,.live) #col2:has(#liveCard.idle)>#liveCard{grid-column:1/-1}
-html:is(.wide,.vview):not(.ch-eng) body:is(.onair,.live) #col2:has(#liveCard.idle)>#cInbox{grid-column:1/-1}
-html:is(.wide,.vview):not(.ch-eng) body:is(.onair,.live) #col2>#cGuests{display:none!important}
+html:is(.wide,.vview):not(.ch-eng) body.onair #col2:has(#liveCard.idle)>#liveCard{grid-column:1/-1}
+html:is(.wide,.vview):not(.ch-eng) body.onair #col2:has(#liveCard.idle)>#cInbox{grid-column:1/-1}
+html:is(.wide,.vview):not(.ch-eng) body.onair #col2>#cGuests{display:none!important}
+/* LIVE mode on the wide screen: cameras + guests (invite, slots, name on screen, link) under the LIVE box, the inbox beside both */
+html:is(.wide,.vview):not(.ch-eng) body.live #col2>#cScenes{grid-row:1}
+html:is(.wide,.vview):not(.ch-eng) body.live #col2>#cTvm,html:is(.wide,.vview):not(.ch-eng) body.live #col2>#cPads{grid-row:2;height:240px}
+html:is(.wide,.vview):not(.ch-eng) body.live #col2>#liveCard{grid-row:3;grid-column:1}
+html:is(.wide,.vview):not(.ch-eng) body.live #col2>#cGuests{grid-row:4;grid-column:1;display:flex!important}
+html:is(.wide,.vview):not(.ch-eng) body.live #col2>#cInbox{grid-row:3/span 2;grid-column:2;align-self:stretch}
+html:is(.wide,.vview):not(.ch-eng) body.live #lvGl{display:none}
+body.live #cScenes.split{grid-template-columns:min(calc(31vh*16/9),48%) minmax(0,1fr)}
+html:is(.wide,.vview):not(.ch-eng) body.live #gList{overflow-y:auto}
 #liveCard.idle #lvGl,#liveCard.idle #lvRest{display:none}
 #lvBc .chip{font-size:11px;letter-spacing:0;font-weight:700}#lvBc .chip.warn,#lvBc .chip.wait{color:var(--o)}
 #lvGl{display:flex;flex-direction:column;gap:4px;overflow-y:auto}
@@ -1478,9 +1487,9 @@ $('#tvGear').onclick = () => gearToggle('#tvGear', '#tvOpts');
 // page itself fits the screen height (on a wide screen, On Air / Live layout)
 function fitLists() {
   const on = innerWidth >= 1100 && (MODE === 'onair' || MODE === 'live' || MODE === 'dj'); document.body.classList.toggle('fitl', on);      // (DJ too: its library – 5 Dec)
-  ['#log', '#aux', '#fixedList', '#res', '#inList', '#lvGl'].forEach(sel => { const el = $(sel); if (!el) return;
+  ['#log', '#aux', '#fixedList', '#res', '#inList', '#lvGl', '#gList'].forEach(sel => { const el = $(sel); if (!el) return;
     if (!on || !el.offsetParent) { el.style.maxHeight = ''; return; }
-    const top = el.getBoundingClientRect().top + scrollY, card = el.closest('.card'), pad = card ? (card.getBoundingClientRect().bottom - el.getBoundingClientRect().bottom) : 0;
+    const top = el.getBoundingClientRect().top + scrollY, card = el.closest('.card'), pad = card && sel !== '#inList' ? (card.getBoundingClientRect().bottom - el.getBoundingClientRect().bottom) : 0;   // (the inbox: its card stretches with the grid row – the list itself goes to the bottom)
     const want = Math.max(200, Math.floor(innerHeight - top - Math.max(0, pad) - 30)), now = parseInt(el.style.maxHeight) || 0;
     if (Math.abs(want - now) > 6) el.style.maxHeight = want + 'px'; });      // (only a real change: no small up-and-down every second)
 }
