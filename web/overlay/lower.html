@@ -3,7 +3,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
-/* Hype lower thirds (Gianno's READ_ME v4): style A = dark panel + yellow line (S/M/L), style C = Hype Blue bar (C, or C_XL full width only without the Live Layer) – two lines of text */
+/* Hype lower thirds: 'Navy' (style A, v5 12 Dec: navy panel + curved yellow line, S/M/L/XL/FULL), 'Blue bar' (style C, v4) (C, or C_XL full width only without the Live Layer) – two lines of text */
 html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:transparent;font-family:Inter,"Inter Display",sans-serif}
 #lt{position:absolute;inset:0;opacity:0;transform:translateX(-40px);transition:opacity .35s ease,transform .35s ease}
 #lt.on{opacity:1;transform:none}
@@ -16,7 +16,8 @@ html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:transpa
 </style></head>
 <body><div id="lt"><img id="bg" alt=""><div class="t" id="name"></div><div class="t" id="role"><span id="roletx"></span><span id="handle"></span></div><div id="hc"></div></div>
 <script>
-const A = {S: 450, M: 700, L: 1080};
+const A = {S: 465, M: 725, L: 1105, XL: 1185, FULL: 1705};      // 12 Dec: v5 'Navy' (S / M / L / XL to x 1320 / FULL = full width) – text max widths from Gianno's READ_ME v5
+const AF = {S: 'Lower_Third_A_S.png', M: 'Lower_Third_A_M.png', L: 'Lower_Third_A_L.png', XL: 'Lower_Third_N_XL.png', FULL: 'Lower_Third_N_FULL.png'};
 const $ = id => document.getElementById(id);
 let rev = -1, shown = false;
 function isG(scene) { return / G$/.test(scene || '') || / V G$/.test(scene || ''); }
@@ -35,13 +36,13 @@ function render(L) {
     fit(name, max); fit(role, max);
   } else {
     hc.textContent = '';
-    name.style.cssText = 'left:130px;top:973px;font-weight:800'; role.style.cssText = 'left:130px;top:1013px;font-weight:400;color:rgba(255,255,255,.75)';
+    name.style.cssText = 'left:110px;top:972px;font-weight:900'; role.style.cssText = 'left:110px;top:1013px;font-weight:600;font-size:22px;color:#C9D3DF';
     $('handle').textContent = L.handle ? '   ' + L.handle : ''; $('handle').style.cssText = 'font-weight:600;white-space:pre';
     name.style.transform = role.style.transform = 'translateY(-50%)';
     const need = Math.max(name.scrollWidth, role.scrollWidth);
-    let size = (L.size && L.size !== 'auto') ? L.size.toUpperCase() : (['S', 'M', 'L'].find(k => A[k] >= need) || 'L');
-    if (!A[size]) size = 'L';                           // old XL → L (v4: style A ends at x 1240, clear of the ad box)
-    $('bg').src = '/lowerthirds/Lower_Third_A_' + size + '.png';
+    let size = (L.size && L.size !== 'auto') ? L.size.toUpperCase() : (['S', 'M', 'L', 'XL'].find(k => A[k] >= need) || 'XL');    // auto: never FULL (it goes over the ad box / poll / chat)
+    if (!A[size]) size = 'L';
+    $('bg').src = '/lowerthirds/' + AF[size];
     fit(name, A[size]); fit(role, A[size]);
   }
 }

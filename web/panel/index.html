@@ -165,7 +165,7 @@ html:is(.wide,.vview):not(.ch-eng) body.live #cGuests>.row.between{flex-wrap:wra
           <div class="lt-form">
             <input id="ltName" type="text" placeholder="Line 1 – name, e.g. DJ Kim" maxlength="80" aria-label="Lower third line 1">
             <input id="ltRole" type="text" placeholder="Line 2 – e.g. Host · Weekend Vibes" maxlength="120" aria-label="Lower third line 2">
-            <select id="ltStyle" aria-label="Lower third style"><option value="A|auto">Style A · auto</option><option value="A|S">Style A · S</option><option value="A|M">Style A · M</option><option value="A|L">Style A · L</option><option value="C|auto">Style C · blue bar</option><option value="C|XL">Style C · full width (over the ad box area)</option></select>
+            <select id="ltStyle" aria-label="Lower third style"><option value="A|auto">Navy · auto size</option><option value="A|S">Navy · S</option><option value="A|M">Navy · M</option><option value="A|L">Navy · L</option><option value="A|XL">Navy · XL</option><option value="A|FULL">Navy · full width (over the ad box area)</option><option value="C|auto">Blue bar</option><option value="C|XL">Blue bar · full width (over the ad box area)</option></select>
           </div>
           <div class="row"><button class="btn sm yellow" id="ltShow">SHOW</button><button class="btn sm" id="ltHide">HIDE</button><div class="lt-recent" id="ltRecent" style="flex:1"></div></div>
         </div>
@@ -1096,7 +1096,6 @@ function renderInbox() {
   if (box.dataset.sig !== sig) { box.dataset.sig = sig;
     box.innerHTML = L.map((i, n) => { const acts = i.x
         ? `<button class="btn sm" data-a="pv" title="Look / listen here – not on air (on your cue headphones while LIVE)">👁</button><button class="btn sm yellow" data-a="air" title="${i.kind === 'voice' ? 'Play it on air' : 'Show it on TV'}">${i.kind === 'voice' ? 'PLAY' : 'ON TV'}</button>`
-        : i.kind === 'message' ? '<button class="btn sm yellow" data-a="lt" title="Show it on TV as a lower third: the name + the message">ON TV</button>'
         : (i.kind === 'request' || i.kind === 'vote') && i.h.song ? '<button class="btn sm yellow" data-a="add" title="Play this song next (if it is in the library)">ADD</button>' : '';
       return `<div class="inb ${inSeen(i) ? 'seen' : ''} ${fresh.some(f => f.key === i.key) ? 'flash' : ''}" data-in="${n}">
       <span class="th" style="${i.thumb ? `background-image:url('${i.thumb}')` : ''}">${i.thumb ? '' : (i.bday ? '🎂' : ic[i.kind] || '•')}</span>
