@@ -1097,7 +1097,7 @@ function renderInbox() {
     box.innerHTML = L.map((i, n) => { const acts = i.x
         ? `<button class="btn sm" data-a="pv" title="Look / listen here – not on air (on your cue headphones while LIVE)">👁</button><button class="btn sm yellow" data-a="air" title="${i.kind === 'voice' ? 'Play it on air' : 'Show it on TV'}">${i.kind === 'voice' ? 'PLAY' : 'ON TV'}</button>`
         : i.kind === 'message' ? '<button class="btn sm yellow" data-a="lt" title="Show it on TV as a lower third: the name + the message (+ TEXT hides it)">ON TV</button>'
-        : (i.kind === 'request' || i.kind === 'vote') && i.h.song ? '<button class="btn sm yellow" data-a="add" title="Play this song next (if it is in the library)">ADD</button>' : '';
+        : i.kind === 'request' && i.h.song ? '<button class="btn sm yellow" data-a="add" title="Play this song next (if it is in the library)">ADD</button>' : '';      // (12 Dec: no ADD for 🔥 votes)
       return `<div class="inb ${inSeen(i) ? 'seen' : ''} ${fresh.some(f => f.key === i.key) ? 'flash' : ''}" data-in="${n}">
       <span class="th" style="${i.thumb ? `background-image:url('${i.thumb}')` : ''}">${i.thumb ? '' : (i.bday ? '🎂' : ic[i.kind] || '•')}</span>
       <div style="min-width:0"><b>${esc(i.bday ? 'Birthday' : what[i.kind] || i.kind)} · ${esc(i.who)}</b>${i.st ? `<span class="nw" style="color:var(--c)">${esc(i.st)}</span>` : ''}${inSeen(i) ? '' : '<span class="nw">NEW</span>'}
