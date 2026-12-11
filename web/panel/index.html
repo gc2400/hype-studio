@@ -615,9 +615,9 @@ function renderScenes() {
     [1, 2, 3, 4].forEach(k => { if (on.includes('c' + k)) add(camLayout('cam').cells.filter(n => n && (/^CAM [1-4]$/.test(n) ? camMax(n) <= k : camCount(n) === k))); });
     if (on.includes('pip')) add(camLayout('pip').cells); if (on.includes('media')) add(camLayout('media').cells); if (on.includes('slide')) add(SSN);
     G.forEach((g, i) => { if (on.includes('g' + i)) add(g.scenes || []); });
-    html = names.map(btn).join('') || '<span class="muted" style="grid-column:1/-1;font-size:12px">Switch a tab on (CAM 1–4, PIP, MEDIA, SLIDESHOW or a group) to see its scenes.</span>';
+    html = names.map(btn).join('');
   }
-  const cg = $('#camScenes'); cg.hidden = !multi && SGHIDE && !SGEDIT; cg.classList.toggle('mx', mx && !multi); cg.classList.toggle('cedit', !!CAMEDIT); if (cg.dataset.h !== html) { cg.innerHTML = html; cg.dataset.h = html; }
+  const cg = $('#camScenes'); cg.hidden = multi ? !html : SGHIDE && !SGEDIT; cg.classList.toggle('mx', mx && !multi); cg.classList.toggle('cedit', !!CAMEDIT); if (cg.dataset.h !== html) { cg.innerHTML = html; cg.dataset.h = html; }
   $('#camEdit').hidden = !CAMEDIT;
   if (CAMEDIT) camEditBind();
   const nb = $('#camScenes [data-ssnew]'); if (nb) nb.onclick = () => {
