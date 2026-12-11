@@ -27,42 +27,34 @@ body.fitl #log.scr,body.fitl #aux.scr,body.fitl #fixedList.scr{scrollbar-color:#
 /* 11 Dec: WIDE (ultrawide screen, window >= 2400 px): audio half (player + Up next | library) and video half (preview, scenes, media + pads side by side).
    VVIEW: the video half alone in its own window ("POP OUT", for a second screen). VPOP: this window while the video half is popped out. */
 html.wide .wrap,html.vview .wrap{max-width:none}
-html.wide:not(.ch-eng) body:is(.onair,.live) .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,2.05fr);align-items:start}
-html.wide:not(.ch-eng) body:is(.onair,.live) #col1{order:1}html.wide:not(.ch-eng) body:is(.onair,.live) #col3{order:2}html.wide:not(.ch-eng) body:is(.onair,.live) #col2{order:3}
-html.wide.vpop:not(.ch-eng) body:is(.onair,.live) .cols{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
-html.vpop:not(.ch-eng) body:is(.onair,.live) #col2{display:none!important}
-html.vview:not(.ch-eng) body:is(.onair,.live) #col1,html.vview:not(.ch-eng) body:is(.onair,.live) #col3{display:none!important}
-html.vview:not(.ch-eng) body:is(.onair,.live) .cols{display:block}
-html:is(.wide,.vview):not(.ch-eng) body:is(.onair,.live) #col2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
-html:is(.wide,.vview):not(.ch-eng) body:is(.onair,.live) #col2>*{grid-column:1/-1}
-html:is(.wide,.vview):not(.ch-eng) body:is(.onair,.live) #col2>#cTvm:not([hidden]){grid-column:1;display:flex!important}
-html:is(.wide,.vview):not(.ch-eng) body:is(.onair,.live) #col2>#cPads:not([hidden]){grid-column:2;display:flex!important}
-html:is(.wide,.vview):not(.ch-eng) body:is(.onair,.live) #col2 .pmtab{display:none}
-html:is(.wide,.vview):not(.ch-eng) body:is(.onair,.live) #col2 .pmlab{display:inline}
-/* video half: the preview (smaller) on the left with the camera slots under it, the scene buttons on the right – compact buttons */
-#cScenes.split{display:grid;grid-template-columns:min(calc(40vh*16/9),52%) minmax(0,1fr);gap:16px;align-items:start}
+/* LIVE mode only (ON AIR and DJ stay as they were): player + Up next | library | video (preview, scenes, media + pads) | LIVE, cameras & guests, inbox */
+html.wide:not(.ch-eng) .cols{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,.9fr) minmax(0,1.75fr) minmax(0,1fr);align-items:start}
+html.wide:not(.ch-eng) #col1{order:1}html.wide:not(.ch-eng) #col3{order:2}html.wide:not(.ch-eng) #col2{order:3}html.wide:not(.ch-eng) #col4{order:4}
+html.wide.vpop:not(.ch-eng) .cols{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}
+html.vpop:not(.ch-eng) body.live #col2,html.vpop:not(.ch-eng) body.live #col4{display:none!important}
+html.vview:not(.ch-eng) body.live #col1,html.vview:not(.ch-eng) body.live #col3{display:none!important}
+html.vview:not(.ch-eng) body.live .cols{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);align-items:start}
+html:is(.wide,.vview):not(.ch-eng) body.live #col2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+html:is(.wide,.vview):not(.ch-eng) body.live #col2>*{grid-column:1/-1}
+html:is(.wide,.vview):not(.ch-eng) body.live #col2>#cTvm:not([hidden]){grid-column:1;display:flex!important;height:290px;overflow-y:auto}
+html:is(.wide,.vview):not(.ch-eng) body.live #col2>#cPads:not([hidden]){grid-column:2;display:flex!important;height:290px;overflow-y:auto}
+html:is(.wide,.vview):not(.ch-eng) body.live #col2 .pmtab{display:none}
+html:is(.wide,.vview):not(.ch-eng) body.live #col2 .pmlab{display:inline}
+/* the preview on the left with the camera slots under it, the scene buttons on the right – compact buttons */
+#cScenes.split{display:grid;grid-template-columns:min(calc(38vh*16/9),55%) minmax(0,1fr);gap:16px;align-items:start}
 #cScenes.split>.scL,#cScenes.split>.scR{display:flex;flex-direction:column;gap:10px;min-width:0}
 #cScenes.split #slotsGrid{grid-template-columns:repeat(4,minmax(0,1fr))}
-html:is(.wide,.vview):not(.ch-eng) #col2 .grid4:not(.pads),html:is(.wide,.vview):not(.ch-eng) #col2 .camgrid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}
-html:is(.wide,.vview):not(.ch-eng) #col2 .pads{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}
-/* 11 Dec: below media + pads (fixed height): LIVE (status, GO LIVE, REC, restream, guests) and the listeners' INBOX – only on a wide screen / in the video window */
+html:is(.wide,.vview):not(.ch-eng) #col2 .grid4:not(.pads),html:is(.wide,.vview):not(.ch-eng) #col2 .camgrid{grid-template-columns:repeat(auto-fill,minmax(122px,1fr))}
+html:is(.wide,.vview):not(.ch-eng) #col2 .pads{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}
+/* the right column: LIVE (status, GO LIVE, REC, restream), cameras & guests (invite, slots), the listeners' INBOX */
 #cInbox{display:none}
-html:is(.wide,.vview):not(.ch-eng) body:is(.onair,.live) #col2>#cScenes{order:1}
-html:is(.wide,.vview):not(.ch-eng) body:is(.onair,.live) #col2>#cTvm,html:is(.wide,.vview):not(.ch-eng) body:is(.onair,.live) #col2>#cPads{order:2;height:300px;overflow-y:auto}
-html:is(.wide,.vview):not(.ch-eng) body:is(.onair,.live) #col2>#liveCard{order:3;grid-column:1;display:flex!important}
-html:is(.wide,.vview):not(.ch-eng) body:is(.onair,.live) #col2>#cInbox{order:3;grid-column:2;display:flex}
-html:is(.wide,.vview):not(.ch-eng) body.onair #col2:has(#liveCard.idle)>#liveCard{grid-column:1/-1}
-html:is(.wide,.vview):not(.ch-eng) body.onair #col2:has(#liveCard.idle)>#cInbox{grid-column:1/-1}
-html:is(.wide,.vview):not(.ch-eng) body.onair #col2>#cGuests{display:none!important}
-/* LIVE mode on the wide screen: cameras + guests (invite, slots, name on screen, link) under the LIVE box, the inbox beside both */
-html:is(.wide,.vview):not(.ch-eng) body.live #col2>#cScenes{grid-row:1}
-html:is(.wide,.vview):not(.ch-eng) body.live #col2>#cTvm,html:is(.wide,.vview):not(.ch-eng) body.live #col2>#cPads{grid-row:2;height:240px}
-html:is(.wide,.vview):not(.ch-eng) body.live #col2>#liveCard{grid-row:3;grid-column:1}
-html:is(.wide,.vview):not(.ch-eng) body.live #col2>#cGuests{grid-row:4;grid-column:1;display:flex!important}
-html:is(.wide,.vview):not(.ch-eng) body.live #col2>#cInbox{grid-row:3/span 2;grid-column:2;align-self:stretch}
+html:is(.wide,.vview):not(.ch-eng) body.live #col4>#liveCard{display:flex!important}
+html:is(.wide,.vview):not(.ch-eng) body.live #col4>#cGuests{display:flex!important}
+html:is(.wide,.vview):not(.ch-eng) body.live #col4>#cInbox{display:flex}
 html:is(.wide,.vview):not(.ch-eng) body.live #lvGl{display:none}
-body.live #cScenes.split{grid-template-columns:min(calc(31vh*16/9),48%) minmax(0,1fr)}
-html:is(.wide,.vview):not(.ch-eng) body.live #gList{overflow-y:auto}
+html:is(.wide,.vview):not(.ch-eng) body.live #gList{overflow-y:auto;max-height:42vh}
+html:is(.wide,.vview):not(.ch-eng) body.live #cGuests .gcard{grid-template-columns:120px minmax(0,1fr)}html:is(.wide,.vview):not(.ch-eng) body.live #cGuests .gcard video{width:120px}
+html:is(.wide,.vview):not(.ch-eng) body.live #cGuests>.row.between{flex-wrap:wrap!important}
 #liveCard.idle #lvGl,#liveCard.idle #lvRest{display:none}
 #lvBc .chip{font-size:11px;letter-spacing:0;font-weight:700}#lvBc .chip.warn,#lvBc .chip.wait{color:var(--o)}
 #lvGl{display:flex;flex-direction:column;gap:4px;overflow-y:auto}
@@ -74,8 +66,8 @@ html:is(.wide,.vview):not(.ch-eng) body.live #gList{overflow-y:auto}
 .inb b{font-size:13px}.inb small{display:block;color:var(--mut);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .inb .acts{display:flex;gap:4px}.inb.seen{opacity:.55}.inb .nw{color:var(--y);font-weight:800;font-size:10px;letter-spacing:.06em;margin-left:6px}
 @keyframes inFlash{0%,100%{background:transparent}50%{background:rgba(255,224,0,.14)}}.inb.flash{animation:inFlash 1s ease 3}
-#popBar{display:none}html.vpop:not(.ch-eng) body:is(.onair,.live) #popBar{display:flex}
-html.ch-eng #bPop,body:not(.onair):not(.live) #bPop{display:none!important}@media (max-width:1099px),(hover:none){#bPop{display:none!important}}</style>
+#popBar{display:none}html.vpop:not(.ch-eng) body.live #popBar{display:flex}
+html.ch-eng #bPop,body:not(.live) #bPop,html:not(.wide):not(.vview) #bPop{display:none!important}@media (max-width:1099px),(hover:none){#bPop{display:none!important}}</style>
 </head>
 <body>
 <div class="wrap">
@@ -248,6 +240,7 @@ html.ch-eng #bPop,body:not(.onair):not(.live) #bPop{display:none!important}@medi
     </section>
 
     <!-- RIGHT: library -->
+    <section class="col" id="col4" hidden></section>
     <section class="col cA" id="deckA" hidden></section>
     <section class="col c3" id="col3">
       <div class="card" id="cLib">
@@ -1361,7 +1354,7 @@ const LAYOUT = {
   dj:    {deckA: ['dkA', 'cScenes'], col2: ['cXfade', 'cLib'], deckB: ['dkB', 'cTvm', 'cPads'], col1: [], col3: [], bottom: []},
   live:  {col1: ['cPlayer', 'cTabs', 'cFixed', 'cLog', 'auxCard'], col2: ['cScenes', 'cGuests'], col3: ['cTvm', 'cPads', 'cLib'], deckA: [], deckB: [], bottom: []}};
 // 11 Dec: wide screen / video window – LIVE keeps media + pads in the video half and the library in the audio half
-const LAYOUT_WLIVE = {col1: ['cPlayer', 'cTabs', 'cFixed', 'cLog', 'auxCard'], col2: ['cScenes', 'cGuests', 'cTvm', 'cPads'], col3: ['cLib'], deckA: [], deckB: [], bottom: []};
+const LAYOUT_WLIVE = {col1: ['cPlayer', 'cTabs', 'cFixed', 'cLog', 'auxCard'], col2: ['cScenes', 'cTvm', 'cPads'], col3: ['cLib'], col4: ['liveCard', 'cGuests', 'cInbox'], deckA: [], deckB: [], bottom: []};
 const VVIEW = new URLSearchParams(location.search).get('view') === 'video';
 var WIDE = false, VPOP = false;     // (var: pvLive can run before this line)
 const HIDE = {onair: ['cXfade', 'cGuests', 'dkA', 'dkB', 'liveCard'], dj: ['cGuests', 'cLog', 'auxCard', 'cPlayer', 'liveCard', 'cTabs', 'cFixed'], live: ['cXfade', 'dkA', 'dkB', 'liveCard']};
@@ -1487,7 +1480,7 @@ $('#tvGear').onclick = () => gearToggle('#tvGear', '#tvOpts');
 // page itself fits the screen height (on a wide screen, On Air / Live layout)
 function fitLists() {
   const on = innerWidth >= 1100 && (MODE === 'onair' || MODE === 'live' || MODE === 'dj'); document.body.classList.toggle('fitl', on);      // (DJ too: its library – 5 Dec)
-  ['#log', '#aux', '#fixedList', '#res', '#inList', '#lvGl', '#gList'].forEach(sel => { const el = $(sel); if (!el) return;
+  ['#log', '#aux', '#fixedList', '#res', '#inList', '#lvGl'].forEach(sel => { const el = $(sel); if (!el) return;
     if (!on || !el.offsetParent) { el.style.maxHeight = ''; return; }
     const top = el.getBoundingClientRect().top + scrollY, card = el.closest('.card'), pad = card && sel !== '#inList' ? (card.getBoundingClientRect().bottom - el.getBoundingClientRect().bottom) : 0;   // (the inbox: its card stretches with the grid row – the list itself goes to the bottom)
     const want = Math.max(200, Math.floor(innerHeight - top - Math.max(0, pad) - 30)), now = parseInt(el.style.maxHeight) || 0;
@@ -1509,12 +1502,17 @@ setInterval(() => { if (document.hidden) return; $('#padSum').textContent = [DUC
   $('#tvSum').textContent = [{mute: 'Mute', duck: 'Duck', off: 'Music off'}[MSOUND], MLOOP && 'Loop'].filter(Boolean).join(' · '); $('#bMediaStop').disabled = !(S && S.media); pmApply(); }, 1000);
 function applyMode(m) {
   MODE = m; try { localStorage.setItem('hypeMode', m); } catch (e) {}
+  wideSet();
   document.body.className = m; $('#deckA').appendChild(deckEl('1')); $('#deckB').appendChild(deckEl('2'));
   $$('.modes [data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
   Object.entries(m === 'live' && (WIDE || VVIEW) ? LAYOUT_WLIVE : LAYOUT[m]).forEach(([slot, ids]) => { const host = document.getElementById(slot); ids.forEach(id => { const el = document.getElementById(id); if (el) { host.appendChild(el); el.hidden = false; } }); });
-  HIDE[m].forEach(id => { const el = document.getElementById(id); if (el) el.hidden = true; });
+  const wl_ = m === 'live' && (WIDE || VVIEW);
+  HIDE[m].forEach(id => { if (wl_ && id === 'liveCard') return; const el = document.getElementById(id); if (el) el.hidden = true; });
+  if (!wl_) ['liveCard', 'cInbox', 'cGuests'].forEach(id => { const el = document.getElementById(id); if (el && el.parentNode.id === 'col4') { el.hidden = true; $('#col2').appendChild(el); } });
+  if (m === 'live' && !wl_) $('#cGuests').hidden = false;
+  $('#cInbox').hidden = !wl_;
   if (m !== 'live') { Object.keys(GV).forEach(s => { GV[s].close(); delete GV[s]; }); $('#gList').dataset.sig = ''; }      // guest pictures only in LIVE mode
-  ['col1', 'col3', 'deckA', 'deckB'].forEach(c => { const el = document.getElementById(c); const cards = [...el.children].filter(x => x.classList.contains('card')); el.hidden = !cards.length || cards.every(x => x.hidden); });
+  ['col1', 'col3', 'col4', 'deckA', 'deckB'].forEach(c => { const el = document.getElementById(c); const cards = [...el.children].filter(x => x.classList.contains('card')); el.hidden = !cards.length || cards.every(x => x.hidden); });
   if (S) render();
   if (typeof lib === 'function' && $('#res')) lib();       // library rows: AUX 1/2 ↔ deck A/B
 }
@@ -1627,15 +1625,17 @@ function renderGuests() {
 }
 $('#gnAdd').onclick = () => api('live/guest_add', {name: $('#gnName').value, mode: $('#gnMode').value}).then(d => { if (d.error) return toast(d.error, 1); $('#gnName').value = ''; navigator.clipboard && navigator.clipboard.writeText(location.origin + '/guest/?t=' + encodeURIComponent(d.token)).catch(() => {}); toast('Guest invited – link copied, send it by WhatsApp'); lvLoad(); });
 // 11 Dec: WIDE layout on an ultrawide screen, and the video half in its own window (POP OUT) – both windows are one Studio
-function wideCheck() {
-  const w = !VVIEW && innerWidth >= 2400; if (w === WIDE) return;
-  WIDE = w; document.documentElement.classList.toggle('wide', w); if (MODE === 'live') applyMode(MODE); fitLists();
+function wideSet() {      // the wide layout is the LIVE panel on a wide screen (ON AIR and DJ stay as they were)
+  const w = !VVIEW && innerWidth >= 2400 && MODE === 'live'; WIDE = w;
+  document.documentElement.classList.toggle('wide', w); document.documentElement.classList.toggle('vview', VVIEW && MODE === 'live');
+  if (SC_KIDS) scSplit();
 }
-if (VVIEW) { document.documentElement.classList.add('vview'); document.title = 'Hype Studio – Video'; $('#bPop').textContent = 'CLOSE'; $('#bPop').title = 'Close this window – the video half goes back to the main window'; }
+function wideCheck() { const was = WIDE; wideSet(); if (was !== WIDE && MODE === 'live') applyMode(MODE); fitLists(); }
+if (VVIEW) { document.title = 'Hype Studio – Video'; $('#bPop').textContent = 'CLOSE'; $('#bPop').title = 'Close this window – the video half goes back to the main window'; }
 // the scenes card in two parts on a wide screen / in the video window: preview + slots left, scene buttons right (the same elements, moved)
-const SC_KIDS = [...$('#cScenes').children], SC_LEFT = ['pvBox', 'pvDec', 'slotsBox'];
+var SC_KIDS = [...$('#cScenes').children], SC_LEFT = ['pvBox', 'pvDec', 'slotsBox'];
 function scSplit() {
-  const c = $('#cScenes'), on = (WIDE || VVIEW) && !document.documentElement.classList.contains('ch-eng');
+  const c = $('#cScenes'), on = (WIDE || (VVIEW && MODE === 'live')) && !document.documentElement.classList.contains('ch-eng');
   if (on === c.classList.contains('split')) return;
   if (on) { const L = document.createElement('div'), R = document.createElement('div'); L.className = 'scL'; R.className = 'scR';
     SC_KIDS.forEach(k => (SC_LEFT.includes(k.id) ? L : R).appendChild(k)); c.append(L, R); }
