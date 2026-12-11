@@ -1,17 +1,17 @@
 {
- "time": "2026-12-11T23:34:30",
+ "time": "2026-12-12T00:11:27",
  "result": "ok",
- "commit": "fea8f35cfdd9fbb8272347618578818c244f80d0",
- "subject": "Panel LIVE (wide): media + pads 3 in a row, taller pad and scene buttons",
+ "commit": "a89baea33e1284107d15b7055b320e34838aed8c",
+ "subject": "Panel: wide LIVE columns equal (scenes a bit wider, media/pads narrower); scene tabs always show their scenes; camera tab k only k-camera scenes (no doubles)",
  "log": [
-  "23:34:30 update a4259dde \u2192 fea8f35c \u00b7 1 file(s): web/panel/index.html",
-  "23:34:30 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "00:11:27 update fea8f35c \u2192 a89baea3 \u00b7 1 file(s): web/panel/index.html",
+  "00:11:27 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
-  "song": "Chavant\u00e9 x Kleine John \u2013 Money Machine",
-  "listeners": 4,
+  "song": "Drake \u2013 2 Hard 4 The Radio",
+  "listeners": 5,
   "obs": true,
-  "seg_age": 1.0,
+  "seg_age": 1.5,
   "problems": [],
   "ok": true
  },

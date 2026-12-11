@@ -739,3 +739,4 @@
 2026-12-11T20:25:39 ok cde9c63e Media: BACK AFTER (a media video that ends goes back to the scene before), the media order on the server (new at the end, the same on every computer); pads keep their order (no equal positions, new at the end, a pad from another folder stays)
 2026-12-11T23:29:20 ok a4259dde Panel LIVE (wide) try-out: scenes under the preview, media and pads stacked on the right (SC_SIDE=false; true = the old layout)
 2026-12-11T23:34:30 ok fea8f35c Panel LIVE (wide): media + pads 3 in a row, taller pad and scene buttons
+2026-12-12T00:11:27 ok a89baea3 Panel: wide LIVE columns equal (scenes a bit wider, media/pads narrower); scene tabs always show their scenes; camera tab k only k-camera scenes (no doubles)
