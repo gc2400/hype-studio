@@ -1,17 +1,17 @@
 {
- "time": "2026-12-12T00:14:35",
+ "time": "2026-12-12T00:19:45",
  "result": "ok",
- "commit": "a9cc9745845f30ac4c3595578fa7d582ccff8945",
- "subject": "Panel: scene tabs back as they were (fold away, CAM k shows CAM 1..k too)",
+ "commit": "c61bd969b3dd42ae5e8a7905c385d136ae11aa90",
+ "subject": "Panel scenes: the tabs are switches \u2013 the scenes of every tab that is on show together, each scene once",
  "log": [
-  "00:14:35 update a89baea3 \u2192 a9cc9745 \u00b7 1 file(s): web/panel/index.html",
-  "00:14:35 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "00:19:45 update a9cc9745 \u2192 c61bd969 \u00b7 1 file(s): web/panel/index.html",
+  "00:19:45 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
-  "song": "Wisin x Tito El Bambino \u2013 Pa' La Girl",
+  "song": "Daddy Yankee x Bizarrap \u2013 Pa\u2019 Qu\u00e9 Llorar",
   "listeners": 6,
   "obs": true,
-  "seg_age": 1.5,
+  "seg_age": 0.8,
   "problems": [],
   "ok": true
  },
