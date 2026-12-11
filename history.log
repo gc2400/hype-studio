@@ -732,3 +732,4 @@
 2026-12-11T19:43:49 ok 2f6c5977 Panel Library → Recordings: ✎ rename a recording
 2026-12-11T19:45:38 ok 4112aaed Recordings: no Now Playing box, no song info to Hype Live, website/apps show the station (not the recording)
 2026-12-11T19:47:44 ok 47f6851c Panel LIVE (wide): LIVE, cameras & guests and the inbox on the far left
+2026-12-11T19:57:01 ok c47cc4c5 Panel player: the hour plan / folder / type / fire chips under the song, cover and time

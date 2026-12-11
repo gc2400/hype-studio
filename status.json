@@ -1,17 +1,17 @@
 {
- "time": "2026-12-11T19:47:44",
+ "time": "2026-12-11T19:57:01",
  "result": "ok",
- "commit": "47f6851c9410ca4e958b47efc9d109dacd2bb20f",
- "subject": "Panel LIVE (wide): LIVE, cameras & guests and the inbox on the far left",
+ "commit": "c47cc4c541c2dfb73570b8795e91df916f767cf0",
+ "subject": "Panel player: the hour plan / folder / type / fire chips under the song, cover and time",
  "log": [
-  "19:47:44 update 4112aaed \u2192 47f6851c \u00b7 1 file(s): web/panel/index.html",
-  "19:47:44 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "19:57:01 update 47f6851c \u2192 c47cc4c5 \u00b7 1 file(s): web/panel/index.html",
+  "19:57:01 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
-  "song": "KYBBA X STYLO G X KALIBWOY \u2013 HAMMA",
-  "listeners": 8,
+  "song": "Jeon \u2013 Curason",
+  "listeners": 6,
   "obs": true,
-  "seg_age": 0.0,
+  "seg_age": 0.1,
   "problems": [],
   "ok": true
  },
