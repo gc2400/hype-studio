@@ -721,3 +721,4 @@
 2026-12-10T21:20:34 ok 5d3daa3d Top of the hour: a sweeper in the last 30 s before :00 is skipped; old-hour songs after an 'after this song' TOH are dropped (Rewind Radio: sweeper -> TOH -> Dile)
 2026-12-10T21:31:34 ok dc75a939 Engine restart: keep the music video OBS is still playing when it is the right clip (no keyframe restart)
 2026-12-11T15:52:41 ok 3399b050 Studio panel: wide layout for ultrawide screens (audio half | video half) + POP OUT video window for a second screen
+2026-12-11T15:55:47 ok e1c6d892 Panel: POP OUT button lines up with the other scene buttons

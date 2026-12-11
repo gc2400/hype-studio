@@ -1,17 +1,17 @@
 {
- "time": "2026-12-11T15:52:41",
+ "time": "2026-12-11T15:55:47",
  "result": "ok",
- "commit": "3399b050c64520713deb92bf4433f47abf0ccb91",
- "subject": "Studio panel: wide layout for ultrawide screens (audio half | video half) + POP OUT video window for a second screen",
+ "commit": "e1c6d8929a17d04b54cb9c2ab51b65f3e5456cf3",
+ "subject": "Panel: POP OUT button lines up with the other scene buttons",
  "log": [
-  "15:52:41 update dc75a939 \u2192 3399b050 \u00b7 1 file(s): web/panel/index.html",
-  "15:52:41 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "15:55:47 update 3399b050 \u2192 e1c6d892 \u00b7 1 file(s): web/panel/index.html",
+  "15:55:47 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
-  "song": "Frenna x Tsean x Jeon x Kevv. \u2013 Hopi Amor (Remix)",
+  "song": "El Alfa El Jefe x De La Ghetto x Zion x El Cherry x DJChuloNYC x Ronny GTA x Ezzy R \u2013 PANTI Y COLALE 2.0",
   "listeners": 7,
   "obs": true,
-  "seg_age": 1.2,
+  "seg_age": 0.2,
   "problems": [],
   "ok": true
  },
