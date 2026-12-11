@@ -907,7 +907,18 @@ $('#mediaVol').ondblclick = () => { $('#mediaVol').value = 1; $('#mediaVol').oni
 // ---------- media pads: a picture or video from branding/media in the MEDIA scenes ----------
 let MEDIA = {files: [], scenes: MSC}, MSOUND = 'duck', MSCENE = 'MEDIA FULL';
 try { MSOUND = localStorage.getItem('hypeMSound') || 'duck'; MSCENE = localStorage.getItem('hypeMScene') || 'MEDIA FULL'; if (MSCENE === 'MEDIA') MSCENE = 'MEDIA FULL'; } catch (e) {}
-function loadMedia() { return api('media').then(d => { MEDIA = d; if (tvb === -1) renderTv(); }).catch(() => {}); }
+// 11 Dec: media pads keep the order they had – a new picture / video goes at the end (where you dropped it), nothing else moves.
+// The order is kept on this computer (the server lists A–Z).
+function mediaOrder(d) {
+  let O = []; try { O = JSON.parse(localStorage.getItem('hypeMediaOrder') || '[]'); } catch (e) {}
+  const own = (d.files || []).filter(m => !m.listener), lis = (d.files || []).filter(m => m.listener), names = new Set(own.map(m => m.file));
+  if (!O.length) O = own.map(m => m.file);                                   // the first time: as it was (A–Z)
+  own.forEach(m => { if (!O.includes(m.file)) O.push(m.file); }); if (O.length > 400) O = O.filter(f => names.has(f));     // new: at the end (a file still uploading keeps its place)
+  try { localStorage.setItem('hypeMediaOrder', JSON.stringify(O)); } catch (e) {}
+  const at = new Map(O.map((f, i) => [f, i]));
+  d.files = lis.concat(own.sort((a, b) => at.get(a.file) - at.get(b.file))); return d;
+}
+function loadMedia() { return api('media').then(d => { MEDIA = mediaOrder(d); if (tvb === -1) renderTv(); }).catch(() => {}); }
 function renderMediaPads() {
   $('#mScene').innerHTML = `<option value="manual" ${MSCENE === 'manual' ? 'selected' : ''}>Manual – I pick the scene</option>` + MEDIA.scenes.map(n => `<option ${n === MSCENE ? 'selected' : ''}>${esc(n)}</option>`).join('');
   $$('#mSound [data-ms]').forEach(b => b.classList.toggle('on', b.dataset.ms === MSOUND));
@@ -1086,6 +1097,7 @@ $('#mFile').onchange = () => { mediaUpload([...$('#mFile').files]); $('#mFile').
 async function mediaUpload(files) {
   files = files.filter(f => /\.(png|jpe?g|webp|mp4|mov|webm|mkv|m4v)$/i.test(f.name));
   if (!files.length) return toast('Only pictures (png, jpg, webp) or videos (mp4, mov, webm)', 1);
+  try { const O = JSON.parse(localStorage.getItem('hypeMediaOrder') || '[]'); files.forEach(f => { if (!O.includes(f.name)) O.push(f.name); }); localStorage.setItem('hypeMediaOrder', JSON.stringify(O)); } catch (e) {}     // in the order you dropped them, at the end
   for (const f of files) {
     MUP++; const md = () => $('#mDrop'), show = t => { const d = md(); if (d) d.textContent = t; };
     const id = [...new Uint8Array(await crypto.subtle.digest('SHA-1', new TextEncoder().encode([f.name, f.size, f.lastModified, 'branding/media'].join('|'))))].map(x => x.toString(16).padStart(2, '0')).join('');
