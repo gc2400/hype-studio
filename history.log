@@ -750,3 +750,4 @@
 2026-12-12T00:55:39 ok 43f8c682 Lower third: cache-busting on the pictures (OBS showed the old style A)
 2026-12-12T00:58:46 ok e02503dd Panel: cue editor laid out like the Library's (one row of cue buttons, options, keys below); media tab Live → Stream
 2026-12-12T01:06:01 ok 56ef4fa4 Panel wide LIVE: no guest video unless 👁 (saves the laptop; the slots show the guests); the guests' sound note removed
+2026-12-12T01:09:08 ok e76306b9 Panel wide LIVE guests: 👁 / Show name / mute side by side, SLOT on the right in line with the studio cams, no green border

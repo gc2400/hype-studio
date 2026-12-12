@@ -1,17 +1,17 @@
 {
- "time": "2026-12-12T01:06:01",
+ "time": "2026-12-12T01:09:08",
  "result": "ok",
- "commit": "56ef4fa4c462e5810951aa7e02b2cbb6f76d3929",
- "subject": "Panel wide LIVE: no guest video unless \ud83d\udc41 (saves the laptop; the slots show the guests); the guests' sound note removed",
+ "commit": "e76306b9aaefb34f22de7e334b48b50bfa8ef6ce",
+ "subject": "Panel wide LIVE guests: \ud83d\udc41 / Show name / mute side by side, SLOT on the right in line with the studio cams, no green border",
  "log": [
-  "01:06:00 update e02503dd \u2192 56ef4fa4 \u00b7 1 file(s): web/panel/index.html",
-  "01:06:01 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "01:09:08 update 56ef4fa4 \u2192 e76306b9 \u00b7 1 file(s): web/panel/index.html",
+  "01:09:08 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
-  "song": "Ozuna x Jory Boy x \u00d1engo Flow \u2013 Vulnerable",
+  "song": "Jonna Fraser x Jeon \u2013 Pana",
   "listeners": 4,
   "obs": true,
-  "seg_age": 1.5,
+  "seg_age": 0.3,
   "problems": [],
   "ok": true
  },
