@@ -1,17 +1,17 @@
 {
- "time": "2026-12-12T00:58:46",
+ "time": "2026-12-12T01:06:01",
  "result": "ok",
- "commit": "e02503ddff9fc05e143af4000a1a3c117c4f2ed8",
- "subject": "Panel: cue editor laid out like the Library's (one row of cue buttons, options, keys below); media tab Live \u2192 Stream",
+ "commit": "56ef4fa4c462e5810951aa7e02b2cbb6f76d3929",
+ "subject": "Panel wide LIVE: no guest video unless \ud83d\udc41 (saves the laptop; the slots show the guests); the guests' sound note removed",
  "log": [
-  "00:58:46 update 43f8c682 \u2192 e02503dd \u00b7 1 file(s): web/panel/index.html",
-  "00:58:46 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "01:06:00 update e02503dd \u2192 56ef4fa4 \u00b7 1 file(s): web/panel/index.html",
+  "01:06:01 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
-  "song": "LIRICO EN LA CASA \u2013 EL MOTORCITO",
+  "song": "Ozuna x Jory Boy x \u00d1engo Flow \u2013 Vulnerable",
   "listeners": 4,
   "obs": true,
-  "seg_age": 0.1,
+  "seg_age": 1.5,
   "problems": [],
   "ok": true
  },
