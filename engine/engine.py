@@ -3619,7 +3619,9 @@ def start_exact(path, t):
 def waveform(path):
     full = lib_file(path); os.makedirs(WAVES, exist_ok=True)
     f = os.path.join(WAVES, hashlib.sha1(path.encode()).hexdigest()[:16] + "_1600.json")
-    if os.path.exists(f): return json.load(open(f))
+    try:      # 13 Dec: a file replaced under the same name (a new jingle version) gets a new waveform – the saved one was older than the file
+        if os.path.exists(f) and os.path.getmtime(f) >= os.path.getmtime(full): return json.load(open(f))
+    except OSError: pass
     p = subprocess.run(["ffmpeg", "-v", "error", "-i", full, "-map", "0:a:0", "-ac", "1", "-ar", "2000", "-f", "s16le", "-"],
                        capture_output=True, timeout=120)
     a = array.array("h"); a.frombytes(p.stdout[: len(p.stdout) // 2 * 2])
