@@ -754,3 +754,4 @@
 2026-12-13T12:15:51 ok 29c586e4 Guests: the same card layout in every LIVE panel (picture only with 👁) and on Broadcast (👁 on by default, the voice keeps going); inbox on ON AIR under the playlist
 2026-12-13T12:21:47 ok a24ab36e Engine: OBS reloads the lower third page by itself after an update; no 'broken pipe' errors in the log when a browser closes a page mid-answer
 2026-12-13T12:41:02 ok 0b603d21 Library ✎ rename: a file that now has 'Artist - Title' loses the 'no artist' warning and plays again
+2026-12-13T12:44:54 ok 12da5c04 Waveforms: a file replaced under the same name gets a new waveform (38 jingles + 90 songs showed the old one)

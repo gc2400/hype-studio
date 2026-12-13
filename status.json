@@ -1,19 +1,19 @@
 {
- "time": "2026-12-13T12:41:02",
+ "time": "2026-12-13T12:44:54",
  "result": "ok",
- "commit": "0b603d21fd332a2921592a955071c572e76bda5d",
- "subject": "Library \u270e rename: a file that now has 'Artist - Title' loses the 'no artist' warning and plays again",
+ "commit": "12da5c04c9859a596ddb956705f72929141f4a72",
+ "subject": "Waveforms: a file replaced under the same name gets a new waveform (38 jingles + 90 songs showed the old one)",
  "log": [
-  "12:40:17 update a24ab36e \u2192 0b603d21 \u00b7 1 file(s): engine/engine.py",
-  "12:40:17 restart hype-engine@*",
-  "12:40:17 restart hype-engine",
-  "12:41:02 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "12:44:09 update 0b603d21 \u2192 12da5c04 \u00b7 1 file(s): engine/engine.py",
+  "12:44:09 restart hype-engine@*",
+  "12:44:09 restart hype-engine",
+  "12:44:54 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
  ],
  "guard": {
-  "song": "CKay \u2013 BADAMINTON",
+  "song": "Tyla x Sean Paul \u2013 Push 2 Start (Remix)",
   "listeners": 4,
   "obs": true,
-  "seg_age": 0.6,
+  "seg_age": 0.5,
   "problems": [],
   "ok": true
  },
