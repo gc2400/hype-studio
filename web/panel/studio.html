@@ -67,7 +67,7 @@ details.sec>summary::-webkit-details-marker{display:none}details.sec>summary::be
 details.sec>summary .btn{margin-left:auto}.secb{display:flex;flex-direction:column;gap:10px;padding:2px 12px 12px}
 .cams.n1{grid-template-columns:minmax(0,560px)}.cams.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .camcol{display:flex;flex-direction:column;gap:8px}.camrow{gap:8px}.camrow .lab{white-space:nowrap}.camsel{display:flex;align-items:center;gap:8px}.camsel b{font-size:13px;white-space:nowrap}
-.guest{grid-template-columns:150px 1fr!important}
+.guest{grid-template-columns:150px 1fr!important}.guest.nopic{grid-template-columns:1fr!important}.guest.nopic .vbox{display:none}
 @media (max-width:560px){.guest{grid-template-columns:1fr!important}.guest .vbox{max-width:none}}
 .camseg{display:inline-flex;flex:none;height:32px;border:1px solid var(--line2);border-radius:9px;overflow:hidden;background:var(--card2)}
 .camseg button{width:36px;border:0;background:transparent;color:var(--soft);font:inherit;font-size:13px;font-weight:800;cursor:pointer;padding:0}
@@ -491,6 +491,7 @@ tgLoad(); setInterval(tgLoad, 10000);
 // ---------- guests ----------
 $('#gAdd').onclick = () => post('live/guest_add', {name: $('#gName').value, mode: $('#gMode').value}).then(d => { $('#gName').value = ''; toast('Guest link made – send it to your guest'); refresh(); }).catch(e => toast(e.message));
 function guestLink(g) { return location.origin + '/guest/?t=' + encodeURIComponent(g.token); }
+const GNOPIC = new Set();      // 13 Dec: guests whose picture is switched off here (👁) – their voice keeps going
 function renderGuests(force) {
   if (!L) return;
   const G = L.guests || {}, box = $('#guests');
@@ -500,15 +501,17 @@ function renderGuests(force) {
     const ICL = '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/></svg>';
     const IWA = '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.4.8 3.2.6a2.8 2.8 0 0 0 1.8-1.3 2.3 2.3 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg>';
     box.innerHTML = Object.entries(G).map(([s, g]) => { const cam = Object.entries(L.cams || {}).find(([c, src]) => src === s);
-      return `<div class="guest" data-slot="${s}"><div class="vbox"><video muted playsinline autoplay></video><span class="ph">${g.online ? (connected ? 'connecting…' : 'press Connect studio to see and hear') : 'not joined yet'}</span></div>
+      return `<div class="guest ${GNOPIC.has(s) ? 'nopic' : ''}" data-slot="${s}"><div class="vbox"><video muted playsinline autoplay></video><span class="ph">${g.online ? (connected ? 'connecting…' : 'press Connect studio to see and hear') : 'not joined yet'}</span></div>
       <div style="min-width:0;display:flex;flex-direction:column;gap:7px">
         <div class="row" style="gap:6px;flex-wrap:wrap"><b style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px;min-width:0">${esc(g.name)}</b><span class="chip ${g.online ? 'ok' : ''}">${g.online ? 'online' : 'not joined'}</span><span class="chip">${g.mode === 'audio' ? 'audio' : 'video'}</span>
           <span class="row" style="gap:5px;margin-left:auto;flex-wrap:nowrap"><button class="btn sm ic" data-copy="${s}" title="Copy the guest link" aria-label="Copy the link of ${esc(g.name)}">${ICL}</button><a class="btn sm ic wa" target="_blank" rel="noopener" title="Send the link by WhatsApp" aria-label="Send the link of ${esc(g.name)} by WhatsApp" href="https://wa.me/?text=${encodeURIComponent('Join Hype Radio TV live: ' + guestLink(g) + ' (use headphones)')}">${IWA}</a><button class="btn sm red ic" data-rm="${s}" title="Remove guest" aria-label="Remove ${esc(g.name)}">×</button></span></div>
-        <div class="row" style="gap:8px;flex-wrap:nowrap"><span class="lab" style="color:var(--mut)">SLOT</span><div class="camseg" data-src="${s}" role="group" aria-label="${esc(g.name)} on TV in"></div></div>
-        <div class="row" style="gap:8px;flex-wrap:nowrap"><button class="btn sm ic mute ${g.muted ? 'on' : ''}" data-mute="${s}" title="${g.muted ? 'Unmute' : 'Mute'} ${esc(g.name)}" aria-label="${g.muted ? 'Unmute' : 'Mute'} ${esc(g.name)}" aria-pressed="${!!g.muted}">${g.muted ? '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M22 9l-6 6M16 9l6 6"/></svg>' : '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>'}</button><label class="gvol" style="flex:1"><span class="lab" style="width:auto;color:var(--mut)">VOL</span><input type="range" min="0" max="2" step="0.01" value="${g.vol == null ? 1 : g.vol}" data-gvol="${s}" aria-label="Volume of ${esc(g.name)}"><span class="mono" data-gvl="${s}">${Math.round(100 * (g.vol == null ? 1 : g.vol))}%</span></label></div><div class="gq" data-gq="${s}"></div></div></div>`; }).join('')
+        <div class="row" style="gap:8px;flex-wrap:nowrap"><button class="btn sm ic ${GNOPIC.has(s) ? '' : 'on'}" data-peek="${s}" aria-pressed="${!GNOPIC.has(s)}" title="${GNOPIC.has(s) ? 'Show' : 'Hide'} the picture of ${esc(g.name)} here (the voice keeps going)" aria-label="Picture of ${esc(g.name)}">👁</button><button class="btn sm ic mute ${g.muted ? 'on' : ''}" data-mute="${s}" title="${g.muted ? 'Unmute' : 'Mute'} ${esc(g.name)}" aria-label="${g.muted ? 'Unmute' : 'Mute'} ${esc(g.name)}" aria-pressed="${!!g.muted}">${g.muted ? '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M22 9l-6 6M16 9l6 6"/></svg>' : '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>'}</button><label class="gvol" style="flex:1"><span class="lab" style="width:auto;color:var(--mut)">VOL</span><input type="range" min="0" max="2" step="0.01" value="${g.vol == null ? 1 : g.vol}" data-gvol="${s}" aria-label="Volume of ${esc(g.name)}"><span class="mono" data-gvl="${s}">${Math.round(100 * (g.vol == null ? 1 : g.vol))}%</span></label><span class="lab" style="color:var(--mut)">SLOT</span><div class="camseg" data-src="${s}" role="group" aria-label="${esc(g.name)} on TV in"></div></div><div class="gq" data-gq="${s}"></div></div></div>`; }).join('')
       || '<span class="muted">No guests yet. Type a name and press + Invite guest – you get a link to send (WhatsApp). Audio-only guests can also call in by phone over the Mixcast Bluetooth.</span>';
     $$('[data-gvol]').forEach(i => { let t; i.oninput = () => { const s = i.dataset.gvol; $(`[data-gvl="${s}"]`).textContent = Math.round(i.value * 100) + '%'; GV_LOCAL[s] = {v: +i.value, t: Date.now()}; applyVol(); clearTimeout(t); t = setTimeout(() => post('live/guest_vol', {slot: s, vol: +i.value}), 150); }; i.ondblclick = () => { i.value = 1; i.oninput(); }; });
     $$('[data-mute]').forEach(b => b.onclick = () => { const s = b.dataset.mute; post('live/guest_mute', {slot: s, on: !(G[s] || {}).muted}).then(d => { L = d; renderGuests(true); applyVol(); }); });
+    $$('[data-peek]').forEach(b => b.onclick = () => { const s = b.dataset.peek, E = guestEls[s];
+      if (GNOPIC.has(s)) { GNOPIC.delete(s); if (E && !E.vconn) startPic(s, E); } else { GNOPIC.add(s); if (E && E.vconn) { E.vconn.close(); E.vconn = null; E.vstream = null; } }
+      renderGuests(true); });
     $$('[data-copy]').forEach(b => b.onclick = () => { navigator.clipboard.writeText(guestLink(G[b.dataset.copy])).then(() => toast('Link copied')); });
     $$('[data-rm]').forEach(b => b.onclick = () => { if (confirm('Remove this guest? Their link stops working.')) post('live/guest_remove', {slot: b.dataset.rm}).then(refresh); });
     Object.keys(guestEls).forEach(s => { if (!G[s] || !G[s].online) dropGuest(s); });
@@ -521,10 +524,7 @@ function renderGuests(force) {
     if (g.online && connected && !guestEls[s]) {
       const E = guestEls[s] = {};
       // 30 Nov: the voice alone from the guest's own stream; the picture here from the server's small copy (640x360)
-      E.vconn = HypeRTC.keep(s + ' picture', async alive => { let r;
-        for (let i = 0; i < 3 && !r; i++) { try { r = await HypeRTC.play(s + '_lo', {key: KEY, video: true, audio: false}); } catch (e) { await new Promise(z => setTimeout(z, 2500)); } }      // (the small copy starts when someone watches: a few seconds)
-        if (!r) r = await HypeRTC.play(s, {key: KEY, video: true, audio: false});
-        if (!alive()) return r; E.vstream = r.stream; showGuest(s, r.stream); return r; }, () => {});
+      if (!GNOPIC.has(s)) startPic(s, E);
       E.conn = HypeRTC.keep(s, async alive => { const r = await HypeRTC.play(s, {key: KEY, bufferMs: 150});      // voice: a smaller buffer than music = less delay into the show (lip sync) if (!alive()) return r;      // removed meanwhile: keep() closes it
         E.stream = r.stream;
         // the voice goes through a gain (0–200 %) to the Mixcast TRRS output
@@ -541,6 +541,12 @@ function renderGuests(force) {
 
 function showGuest(s, stream) { const v = $('#guests').querySelector(`[data-slot="${s}"] video`); if (!v) return;
   if (v.srcObject !== stream) v.srcObject = stream; const ph = v.parentNode.querySelector('.ph'); if (ph) ph.hidden = true; v.muted = true; v.play().catch(() => {}); }
+function startPic(s, E) {      // the guest's picture here: the server's small copy (640x360), else the full stream
+  E.vconn = HypeRTC.keep(s + ' picture', async alive => { let r;
+    for (let i = 0; i < 3 && !r; i++) { try { r = await HypeRTC.play(s + '_lo', {key: KEY, video: true, audio: false}); } catch (e) { await new Promise(z => setTimeout(z, 2500)); } }
+    if (!r) r = await HypeRTC.play(s, {key: KEY, video: true, audio: false});
+    if (!alive()) return r; E.vstream = r.stream; showGuest(s, r.stream); return r; }, () => {});
+}
 function dropGuest(s) { const E = guestEls[s]; if (!E) return; E.conn && E.conn.close(); E.vconn && E.vconn.close(); try { E.ac && E.ac.close(); } catch (e) {} meterOff('mGuests' + s); delete guestEls[s]; }
 // guest levels: from this page or the panel (LIVE mode); 100 % = as they come in, up to 200 % (+6 dB)
 const GV_LOCAL = {};
