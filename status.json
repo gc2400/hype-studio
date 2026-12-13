@@ -1,17 +1,17 @@
 {
- "time": "2026-12-13T12:21:47",
+ "time": "2026-12-13T12:41:02",
  "result": "ok",
- "commit": "a24ab36e9cf3f86dfb917be2c8f6e6937cfdc565",
- "subject": "Engine: OBS reloads the lower third page by itself after an update; no 'broken pipe' errors in the log when a browser closes a page mid-answer",
+ "commit": "0b603d21fd332a2921592a955071c572e76bda5d",
+ "subject": "Library \u270e rename: a file that now has 'Artist - Title' loses the 'no artist' warning and plays again",
  "log": [
-  "12:21:01 update 29c586e4 \u2192 a24ab36e \u00b7 1 file(s): engine/engine.py",
-  "12:21:01 restart hype-engine@*",
-  "12:21:01 restart hype-engine",
-  "12:21:47 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "12:40:17 update a24ab36e \u2192 0b603d21 \u00b7 1 file(s): engine/engine.py",
+  "12:40:17 restart hype-engine@*",
+  "12:40:17 restart hype-engine",
+  "12:41:02 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
  ],
  "guard": {
-  "song": "Kybba x Ryan Castro x Bad Gyal x TopBoy \u2013 SE LE VE",
-  "listeners": 3,
+  "song": "CKay \u2013 BADAMINTON",
+  "listeners": 4,
   "obs": true,
   "seg_age": 0.6,
   "problems": [],
