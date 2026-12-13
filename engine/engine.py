@@ -2764,6 +2764,7 @@ class Engine:
             fa, ft = _ix.split_name(fn); row = c.execute("SELECT section FROM items WHERE path=?", (rel,)).fetchone()
             if fa or row[0] != "music":
                 c.execute("UPDATE items SET artist=?, title=? WHERE path=?", (fa or "", _ix.clean_title(ft or name), rel)); c.commit()
+            if fa: clear_no_artist(c, rel)
             r_ = c.execute("SELECT artist, title FROM items WHERE path=?", (rel,)).fetchone()
             return {"ok": True, "path": rel, "artist": r_[0], "title": r_[1]}
         if os.path.exists(os.path.join(ROOT, new)) and new.lower() != rel.lower(): return {"ok": False, "error": "a file with that name is already there"}
@@ -2774,6 +2775,7 @@ class Engine:
             row = c.execute("SELECT section, artist, title FROM items WHERE path=?", (rel,)).fetchone()
             artist, title = (fa, _ix.clean_title(ft)) if fa else (row[1], row[2]) if row[0] == "music" else ("", _ix.clean_title(ft))
             c.execute("UPDATE items SET path=?, filename=?, artist=?, title=?, folder=? WHERE path=?", (new, fn, artist, title, _ix.split_path(new)[1], rel))   # (a theme channel's file: LATINA/…)
+            if artist: clear_no_artist(c, new)
             for sql in ("UPDATE items SET clip_path=? WHERE clip_path=?", "UPDATE items SET overlay_path=? WHERE overlay_path=?",
                         "UPDATE asrun SET path=? WHERE path=?", "UPDATE pad_items SET path=? WHERE path=?", "UPDATE ad_spots SET path=? WHERE path=?",
                         "UPDATE events SET ref=? WHERE ref=?", "UPDATE playlist_sources SET ref=? WHERE kind='song' AND ref=?",
@@ -5989,6 +5991,10 @@ def rights_report(qs, as_csv):
             else: break
         if run == 4: probs.append({"t": o["t"], "what": "4 songs in a row with %s" % o["artist"], "song": o["title"]})
     return ({"songs": len(out), "hours": round(sum(o["secs"] for o in out) / 3600, 1), "problems": probs[:200], "n_problems": len(probs)},)
+def clear_no_artist(c, rel):
+    """13 Dec (Imposibel): a renamed file that now has an artist – the "no artist" warning goes and the song plays again."""
+    c.execute("""UPDATE items SET problem=NULL, mode=COALESCE(mode, CASE WHEN has_video=1 THEN 'clip' ELSE 'audio' END)
+                 WHERE path=? AND problem LIKE 'no artist%' AND section='music' AND COALESCE(artist,'')<>''""", (rel,)); c.commit()
 def is_rec(it):
     """A studio recording (Library → Recordings): no Now Playing box, no song info to Hype Live / the website (11 Dec)."""
     return (it.get("folder") or "").upper().startswith("RECORDINGS") or "/RECORDINGS/" in "/" + (it.get("path") or "")
