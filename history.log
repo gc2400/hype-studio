@@ -752,3 +752,4 @@
 2026-12-12T01:06:01 ok 56ef4fa4 Panel wide LIVE: no guest video unless 👁 (saves the laptop; the slots show the guests); the guests' sound note removed
 2026-12-12T01:09:08 ok e76306b9 Panel wide LIVE guests: 👁 / Show name / mute side by side, SLOT on the right in line with the studio cams, no green border
 2026-12-13T12:15:51 ok 29c586e4 Guests: the same card layout in every LIVE panel (picture only with 👁) and on Broadcast (👁 on by default, the voice keeps going); inbox on ON AIR under the playlist
+2026-12-13T12:21:47 ok a24ab36e Engine: OBS reloads the lower third page by itself after an update; no 'broken pipe' errors in the log when a browser closes a page mid-answer
