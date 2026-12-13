@@ -4323,6 +4323,14 @@ class H(BaseHTTPRequestHandler):
         if isinstance(body, (dict, list)): body = json.dumps(body).encode()
         self.send_response(code); self.send_header("Content-Type", ctype); self.send_header("Cache-Control", "no-store")
         self.send_header("Content-Length", str(len(body))); self.end_headers(); self.wfile.write(body)
+    def handle_one_request(self):
+        """13 Dec: a browser that closes a page while the answer is on its way (broken pipe / reset): nothing went wrong
+        here – no error in the log."""
+        try: super().handle_one_request()
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError): self.close_connection = True
+    def finish(self):
+        try: super().finish()
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError): pass
     def ch_of(self, p):
         """?ch=<theme channel> on a planning / report / sound path -> that channel (main = None)."""
         ch = (parse_qs(urlparse(self.path).query).get("ch") or [""])[0]
@@ -6804,7 +6812,7 @@ def reload_changed_pages():
     # + a reload of ALL pages (also the website ones: Live Layer, Hype Screen) when asked: the panel button (RELOAD_BTN) or an
     # update that changes deploy/reload_pages.txt (RELOAD_REQ) - so OBS never keeps running an old version of a page
     allp = ("Graphics", "Clock", "Ad box", "Live Layer", "Hype Screen page")
-    for src, f in (("Graphics", "/var/www/overlay/index.html"), ("Clock", "/var/www/overlay/index.html"), ("Top10 rank", "/var/www/overlay/index.html"), ("Ad box", "/var/www/overlay/adbox.html")) \
+    for src, f in (("Graphics", "/var/www/overlay/index.html"), ("Clock", "/var/www/overlay/index.html"), ("Top10 rank", "/var/www/overlay/index.html"), ("Ad box", "/var/www/overlay/adbox.html"), ("Lower third", "/var/www/overlay/lower.html")) \
                   + tuple((n, RELOAD_REQ) for n in allp) + tuple((n, RELOAD_BTN) for n in allp):
         try: m = os.path.getmtime(f)
         except OSError: continue
