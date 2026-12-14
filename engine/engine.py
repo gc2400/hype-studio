@@ -2132,6 +2132,76 @@ class Engine:
         ib = next((j for j in range(ia + 1, len(self.plan)) if ok(self.plan[j])), None)
         if ib is None or ib > ia + 3: return None
         return ia, ib
+    def vote_pair(self, c, cid):
+        """A matchup that makes sense and is fun to vote on, from the music this hour plan plays (its folders and playlists):
+        genre vs genre · one artist, two songs · a battle within one genre (two artists) · throwback vs new (one genre).
+        Only well-known songs (POWER / CURRENT / GOLD / CLASSICS / UP), never one that played in the last 3 h, is planned,
+        or is by an artist of the last 75 min / the song on air; never two versions of one song. The kind changes every time."""
+        folders, seen = set(), set()
+        def add_src(kind, ref, depth=0):
+            if kind == "folder" and ref: folders.add(ref)
+            elif kind == "playlist" and ref and depth < 3 and ref not in seen:
+                seen.add(ref)
+                for k2, r2 in c.execute("SELECT kind, ref FROM playlist_sources WHERE playlist_id=?", (int(ref) if str(ref).isdigit() else -1,)).fetchall(): add_src(k2, r2, depth + 1)
+        for kind, ref, _a, _s in planner.slots(c, cid): add_src(kind, ref)
+        if not folders: return None
+        now = time.time(); av = self.avoid(); held = planner.held_songs(c, now + 600)
+        paths = {r[1] for r in self.picker.recent} | av["paths"] | set(held)
+        arts = {a for t, p_, aa in self.picker.recent if now - t < ARTIST_SEP for a in aa} | av["artists"] | set(artist_key(self.now.get("artist") or ""))
+        rows, by = [], {}
+        for f in folders:
+            for r in c.execute(f"SELECT {COLS} FROM items WHERE section='music' AND problem IS NULL AND mode IS NOT NULL AND (folder=? OR folder LIKE ?)", (f, f + "/%")).fetchall():
+                g, lvl = vote_gl(r[3])
+                if not g or not lvl or r[0] in paths or r[0] in by or is_mixf(r[3]) or (r[6] or 0) > 420 or (r[6] or 0) < 90: continue
+                ak = artist_key(r[1])
+                if not ak or set(ak) & arts: continue
+                by[r[0]] = 1; rows.append({"r": r, "g": g, "lvl": lvl, "a": ak[0], "ak": set(ak), "base": vote_base(r[2])})
+        if len(rows) < 2: return None
+        w = lambda x: VOTE_LEVELS.get(x["lvl"], 1)
+        def pick(L, n=1): return random.choices(L, weights=[w(x) for x in L], k=n)
+        def two(L, ok):
+            for _ in range(40):
+                a, b = random.sample(L, 2)
+                if a["base"] != b["base"] and ok(a, b): return a, b
+            return None
+        G = {}
+        for x in rows: G.setdefault(x["g"], []).append(x)
+        ART = {}
+        for x in rows: ART.setdefault(x["a"], []).append(x)
+        name = lambda g: VOTE_GENRES.get(g, g.title())
+        old_ = lambda x: x["lvl"] in ("GOLD", "CLASSICS"); new_ = lambda x: x["lvl"] in ("POWER", "CURRENT")
+        kinds = []
+        if len([g for g in G if g != "CLASSICS"]) >= 2: kinds.append("genres")
+        if any(len({vote_base(x["r"][2]) for x in L}) >= 2 for L in ART.values()): kinds.append("artist")
+        if any(len({x["a"] for x in L}) >= 2 for g, L in G.items() if g != "CLASSICS"): kinds.append("battle")
+        if any(any(old_(x) for x in L) and any(new_(x) for x in L) for g, L in G.items() if g != "CLASSICS"): kinds.append("oldnew")
+        last = VOTE.get("kind")
+        kinds = [k for k in kinds if k != last] or kinds
+        random.shuffle(kinds)
+        for kind in kinds:
+            res = None
+            if kind == "genres":
+                gs = [g for g in G if g != "CLASSICS"]; g1, g2 = random.sample(gs, 2)
+                a, b = pick(G[g1])[0], pick(G[g2])[0]
+                if not (a["ak"] & b["ak"]) and a["base"] != b["base"]: res = (a, b, "%s vs %s" % (name(g1), name(g2)))
+            elif kind == "artist":
+                L = random.choice([L for L in ART.values() if len({vote_base(x["r"][2]) for x in L}) >= 2]); p_ = two(L, lambda a, b: True)
+                if p_:
+                    nm = re.split(r"\s+(?:x|ft\.?|feat\.?|featuring|vs\.?|&|en)\s+|,", p_[0]["r"][1] or "", flags=re.I)[0].strip()
+                    nm = nm.title() if nm.isupper() and len(nm) > 4 else nm       # "WILFRIDO VARGAS" -> "Wilfrido Vargas" (short names like B4E stay)
+                    res = (p_[0], p_[1], "%s vs %s" % (nm, nm))
+            elif kind == "battle":
+                g = random.choice([g for g, L in G.items() if g != "CLASSICS" and len({x["a"] for x in L}) >= 2]); p_ = two(G[g], lambda a, b: not (a["ak"] & b["ak"]))
+                if p_: res = (p_[0], p_[1], "%s battle" % name(g))
+            elif kind == "oldnew":
+                g = random.choice([g for g, L in G.items() if g != "CLASSICS" and any(old_(x) for x in L) and any(new_(x) for x in L)])
+                o, n_ = pick([x for x in G[g] if old_(x)])[0], pick([x for x in G[g] if new_(x)])[0]
+                if not (o["ak"] & n_["ak"]): res = (o, n_, "Throwback vs New · %s" % name(g)) if random.random() < .5 else (n_, o, "New vs Throwback · %s" % name(g))
+            if res:
+                A, B = row_item(res[0]["r"], "clock"), row_item(res[1]["r"], "clock")
+                log.info("listeners decide: %s – %s – %s vs %s – %s", res[2], A["artist"], A["title"], B["artist"], B["title"])
+                return A, B, kind, res[2]
+        return None
     def vote_step(self, c):
         v = VOTE.get("cur"); now = time.time()
         live_ = getattr(self.live, "live", False) if hasattr(self, "live") else False
@@ -2141,15 +2211,14 @@ class Engine:
         end = (self.now.get("started") or now) + self.length(self.now)
         if v:
             ids = [p_.get("id") for p_ in self.plan]
-            if v["song"] != self.now.get("id") or v["a"]["id"] not in ids or v["b"]["id"] not in ids or self.liq_next:
+            if v["song"] != self.now.get("id") or v["slot"] not in ids or self.liq_next:
                 vote_end(v, "cancel"); return                        # Up next changed by hand / the song was skipped: no vote this time
             if now < v["closes"]: return
             n = dict(v.get("votes") or {}); na, nb = int(n.get("a") or 0), int(n.get("b") or 0)
             if v.get("shown"):
-                win = "b" if nb > na else "a"                         # a tie or no votes: Studio's own first pick (A)
-                ia = ids.index(v["a"]["id"]); ib = ids.index(v["b"]["id"])
-                W = self.plan[ib] if win == "b" else self.plan[ia]
-                del self.plan[ib]; self.plan[ia] = W                   # the winner takes A's place, the other one goes
+                win = "b" if nb > na else "a"                         # a tie or no votes: A
+                W = dict(v["items"][win]); ia = ids.index(v["slot"])
+                self.plan[ia] = W; self.picker.note(W)                  # the winner takes the place of the song the hour plan had there
                 W["voted"] = {"a": na, "b": nb, "win": win}
                 log.info("listeners decide: %s – %s (A %d : B %d)", W.get("artist"), W.get("title"), na, nb)
                 vote_end(v, "close", win)
@@ -2162,10 +2231,14 @@ class Engine:
         if not clocks or planner.clock_for(c, end + 1) not in clocks: return
         ab = self.vote_cands()
         if not ab: return
-        A, B = self.plan[ab[0]], self.plan[ab[1]]
+        m = self.vote_pair(c, planner.clock_for(c, end + 1))
+        if not m: return                                           # no matchup that makes sense right now: this song plays as planned
+        A, B, kind, label = m
         opt = lambda it, k: {"key": k, "id": it["id"], "artist": it.get("artist") or "", "title": it.get("title") or "", "art": vote_art(it)}
-        v = {"id": uuid.uuid4().hex[:12], "song": self.now.get("id"), "opened": now, "closes": end - VOTE_CLOSE_LEAD,
+        v = {"id": uuid.uuid4().hex[:12], "song": self.now.get("id"), "opened": now, "closes": end - VOTE_CLOSE_LEAD, "slot": self.plan[ab[0]]["id"],
+             "kind": kind, "title": label, "items": {"a": A, "b": B},
              "a": opt(A, "a"), "b": opt(B, "b"), "now": {"artist": self.now.get("artist") or "", "title": self.now.get("title") or ""}, "votes": {"a": 0, "b": 0}}
+        VOTE["kind"] = kind
         VOTE["cur"] = v; threading.Thread(target=vote_open, args=(v,), daemon=True).start()
     def dead_air(self, c):
         """The radio is empty while the engine thinks a song is still playing: after the radio (Liquidsoap) and/or the engine
@@ -6277,6 +6350,25 @@ VOTE = {"cur": None, "song": None, "last": None, "ok": None, "error": ""}
 VOTE_CLOSE_LEAD = PUSH_LEAD + 8.0      # it closes 23 s before the song ends (the next one is queued 15 s before)
 VOTE_MIN_OPEN = 40.0                    # at least 40 s to vote, else no vote for this song
 VOTE_STATION = CH or "radio"
+VOTE_GENRES = {"LAT": "Latin", "LATIN": "Latin", "AFRO": "Afro", "CARIB": "Caribbean", "DUTCH": "Dutch", "HIPHOP": "Hip-hop", "ABC": "ABC",
+               "BACHATA": "Bachata", "MER": "Merengue", "MERENGUE": "Merengue", "SALSA": "Salsa", "URBANO": "Urbano", "RITMO": "Ritmo",
+               "FIRE": "Fire", "KAYA": "Kaya", "TUMBA": "Tumba", "VARIA": "Varia", "JAMZ": "Jamz", "PASKU": "Pasku", "CLASSICS": "Classics"}
+VOTE_LEVELS = {"POWER": 3, "CURRENT": 2, "GOLD": 2, "CLASSICS": 2, "UP": 2}      # well-known songs only (no NEW, LIGHT, CHILL, archive, mixes)
+def vote_gl(folder):
+    """A song's genre + level from its folder: LAT/LAT-POWER -> (LAT, POWER), UP/UP-LAT -> (LAT, UP), CLASSICS/CLASSICS-LATIN -> (LAT, CLASSICS),
+    LATINA/MERENGUE/MER-CURRENT -> (MER, CURRENT), AMBIENTE/RITMO/KAYA-CURRENT -> (KAYA, CURRENT)."""
+    parts = [x for x in (folder or "").upper().split("/") if x]
+    if not parts or any(x.startswith("_") for x in parts): return None, None
+    last = parts[-1]; tok = last.split("-")
+    lvl = next((t for t in reversed(tok) if t in VOTE_LEVELS), None) or ("UP" if parts[0] == "UP" else "CLASSICS" if parts[0] == "CLASSICS" else None)
+    if parts[0] in ("LATINA", "AMBIENTE") or len(parts) > 2: g = tok[0]
+    elif parts[0] in ("UP", "LIGHT", "CLASSICS"): g = next((t for t in tok if t in VOTE_GENRES and t != "CLASSICS"), "CLASSICS" if parts[0] == "CLASSICS" else None)
+    else: g = parts[0]
+    if g == "LATIN": g = "LAT"
+    return g, lvl
+def vote_base(t):
+    """A title without (Remix) / (feat. …) / [Official Video]: two versions of one song are never A and B."""
+    return re.sub(r"\s*[\(\[][^)\]]*[\)\]]", "", (t or "").lower()).strip()
 def vote_art(it):
     a, ti = it.get("artist") or "", it.get("title") or ""
     try: cv = cover_url(a, ti) if a and ti else None
@@ -6287,7 +6379,7 @@ def vote_post(body):
 def vote_open(v):
     try:
         r = vote_post({"op": "open", "id": v["id"], "station": VOTE_STATION, "opens": int(v["opened"]), "closes": int(v["closes"]),
-                       "options": [{k: v[x][k] for k in ("key", "artist", "title", "art")} for x in ("a", "b")], "now": v["now"]})
+                       "kind": v.get("kind"), "title": v.get("title"), "options": [{k: v[x][k] for k in ("key", "artist", "title", "art")} for x in ("a", "b")], "now": v["now"]})
         v["shown"] = bool(r.get("ok")); VOTE.update(ok=v["shown"], error="" if v["shown"] else str(r.get("error") or "not accepted")[:120])
     except Exception as e:
         v["shown"] = False; VOTE.update(ok=False, error=str(e)[:120]); log.info("vote: Hype Live did not take it (%s) – this song plays as planned", e)
@@ -6300,7 +6392,7 @@ def vote_open(v):
         time.sleep(3)
 def vote_end(v, op, win=None):
     if VOTE.get("cur") is v: VOTE["cur"] = None
-    VOTE["last"] = {"id": v["id"], "op": op, "win": win, "votes": v.get("votes"), "a": v["a"], "b": v["b"], "t": time.time()}
+    VOTE["last"] = {"id": v["id"], "op": op, "win": win, "votes": v.get("votes"), "a": v["a"], "b": v["b"], "title": v.get("title"), "t": time.time()}
     if not v.get("shown"): return
     body = {"op": op, "id": v["id"], "station": VOTE_STATION}
     if op == "close": body.update(winner=win, votes=v.get("votes") or {})
@@ -6310,7 +6402,7 @@ def vote_end(v, op, win=None):
     threading.Thread(target=send_, daemon=True).start()
 def vote_state():
     v = VOTE.get("cur")
-    cur = {k: v.get(k) for k in ("id", "closes", "a", "b", "votes", "shown")} if v else None
+    cur = {k: v.get(k) for k in ("id", "closes", "a", "b", "votes", "shown", "kind", "title")} if v else None
     return {"cur": cur, "last": VOTE.get("last"), "ok": VOTE.get("ok"), "error": VOTE.get("error")}
 def hl_call(param, extra="", data=None, timeout=20):
     """GET (or POST data) https://hyperadio.nl/?<param>=KEY<extra>: the write key for sending / acks, else the read key."""

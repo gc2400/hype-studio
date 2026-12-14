@@ -1870,7 +1870,7 @@ function voteLoad() {
     if (!v || v.shown === false) { el.hidden = true; return; }
     const n = v.votes || {}, a = +n.a || 0, b = +n.b || 0, left = Math.max(0, Math.round(v.closes - Date.now() / 1000));
     const o = (x, k, c) => `<span class="o${c ? ' w' : ''}" title="${esc(x.artist + ' – ' + x.title)}">${k} · ${esc(x.title)} <span class="n">${k === 'A' ? a : b}</span></span>`;
-    el.innerHTML = `<b>VOTE</b>${o(v.a, 'A', a >= b)}${o(v.b, 'B', b > a)}<span class="t">${v.shown ? Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0') : 'opening…'}</span><button class="x" title="Stop this vote – the next song plays as planned">✕</button>`;
+    el.innerHTML = `<b title="${esc(v.title || '')}">VOTE${v.title ? ' · ' + esc(v.title) : ''}</b>${o(v.a, 'A', a >= b)}${o(v.b, 'B', b > a)}<span class="t">${v.shown ? Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0') : 'opening…'}</span><button class="x" title="Stop this vote – the next song plays as planned">✕</button>`;
     el.querySelector('.x').onclick = () => cmd('vote_cancel', {}).then(voteLoad);
     el.hidden = false;
   }).catch(() => {});
