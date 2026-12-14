@@ -75,7 +75,7 @@ html.wide:not(.ch-eng) body.onair #cRep>.rpg{grid-column:2;grid-row:2/span 2;gri
 #cRep .rphd{display:flex;align-items:center;justify-content:space-between;gap:10px}
 #cRep .rpgo{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:9px;border:1px solid var(--line2);background:var(--deep);color:var(--soft,#C9D7E3);font:700 12px Inter,system-ui,sans-serif;text-decoration:none;white-space:nowrap}
 #cRep .rpgo:hover{border-color:var(--c,#05A9C6);color:#fff}#cRep .rpgo svg{width:12px;height:12px}
-#cRep .rpupd{font-size:11px;color:var(--mut);margin-left:auto;margin-right:4px}
+#cRep .rpupd{font-size:11px;color:var(--mut);margin-left:auto}
 /* the numbers: one strip, NOW stands out */
 .rpk{display:flex;flex-wrap:wrap;background:var(--deep);border:1px solid var(--line2);border-radius:12px;overflow:hidden}
 .rpk>div{flex:1 1 92px;padding:10px 12px;min-width:0;border-left:1px solid var(--line2);margin-left:-1px}
@@ -266,7 +266,7 @@ html:is(.wide,.vview):not(.ch-eng) body.live #cGuests>.row.between{flex-wrap:wra
         <div id="inList"></div>
       </div>
       <div class="card" id="cRep" hidden>      <!-- 14 Dec: the most important of Reports (stations: above the pads; Hype Radio: wide ON AIR, under the video) -->
-        <div class="rphd"><span class="lab">Reports · today</span><span class="rpupd" id="rpUpd"></span><a class="rpgo" href="/panel/history.html" title="Open the full reports">Open Reports<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4.5 3H9v4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></a></div>
+        <div class="rphd"><span class="lab">Reports · today</span><span class="rpupd" id="rpUpd"></span></div>
         <div class="rpk" id="rpKpi"></div>
         <div class="rpch"><div class="rplg"><span><i class="a"></i><span id="rpLa">today</span></span><span><i class="b"></i>a normal day</span><span id="rpBest"></span></div>
           <svg id="rpChart" viewBox="0 0 288 60" preserveAspectRatio="none" aria-label="Listeners today"></svg><div class="rpax"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div></div>
