@@ -89,7 +89,7 @@ html[data-station] .card.hi{border-color:var(--line2)}
 #hhead #hRecT:empty,#hhead #hLiveT:empty,#hhead .hrec b:empty{display:none}   /* no time shown = no empty space on the right */
 #hhead #hRecT{font:700 12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 @keyframes hrecp{50%{opacity:.25}}
-#hhead .hpop{position:absolute;top:calc(100% + 8px);left:0;width:330px;max-width:calc(100vw - 24px);background:#0B2236;border:1px solid #23496B;border-radius:14px;box-shadow:0 18px 40px rgba(0,0,0,.45);padding:12px;z-index:70;font-size:13px}
+#hhead .hpop{position:absolute;top:calc(100% + 8px);left:var(--dl,0px);width:330px;max-width:calc(100vw - 24px);background:#0B2236;border:1px solid #23496B;border-radius:14px;box-shadow:0 18px 40px rgba(0,0,0,.45);padding:12px;z-index:70;font-size:13px}
 #hhead .hpop h4{margin:10px 0 6px;font-size:11px;letter-spacing:.12em;color:#A9BCCD;text-transform:uppercase}#hhead .hpop h4:first-child{margin-top:0}
 #hhead .hpop .r{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid #17344F}#hhead .hpop .r:last-child{border-bottom:0}
 #hhead .hpop .r span{color:#A9BCCD}#hhead .hpop .r b{text-align:right;font-weight:700}
@@ -135,8 +135,8 @@ html[data-station] .card.hi{border-color:var(--line2)}
 #hhead #stRadio.ok,#hhead #stTv.ok{background:#3DDC97;box-shadow:0 0 6px rgba(61,220,151,.5)}#hhead #stRadio.bad,#hhead #stTv.bad{background:#FF4D5E;box-shadow:0 0 6px rgba(255,77,94,.5)}
 #hhead #stClock{order:5;display:none;align-items:center;gap:5px;max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:700 12px Inter,system-ui,sans-serif;color:#C9D7E3;background:#0F2B44;border:1px solid #23496B;border-radius:999px;padding:4px 10px;text-decoration:none}
 #hhead #stClock:hover{border-color:#05A9C6;color:#fff}
-#hhead .hst #clock{order:4}#hhead .hst>.hdots{order:1}
-#hhead #clock{font:800 20px Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.2px;color:#FFE000;margin-left:4px}
+#hhead .hst #clock{order:0;margin:0 6px 0 0}#hhead .hst>.hdots{order:1}
+#hhead #clock{font:800 20px Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.2px;color:#FFE000;margin-left:4px}   /* 14 Dec: the clock left of the dots */
 #hhead .sp{flex:1}
 #hhead .hb{order:1}#hhead .hst{order:2}#hhead .hctl{order:3}#hhead .hact{order:4;display:flex;align-items:center;gap:8px;flex:none}#hhead .sp{order:5}#hhead .hnav{order:6}#hhead .menu{order:7}
 #hhead .hnav{display:flex;align-items:center;gap:2px;padding:0;border-radius:12px;background:transparent;border:1px solid transparent;flex:none}
@@ -174,7 +174,7 @@ html[data-station] .card.hi{border-color:var(--line2)}
   #hhead{gap:6px;padding:6px 8px}
   #hhead .hb img{width:30px;height:30px}
   #hhead .hst{gap:2px}#hhead .hdots{padding:5px 4px;gap:4px}
-  #hhead #clock{font-size:15px;margin-left:2px}
+  #hhead #clock{font-size:15px;margin:0 2px 0 0}
   #hhead .hact{gap:4px}#hhead .hlive{height:30px;padding:0 7px;font-size:10px;letter-spacing:.02em}#hhead .hrec{height:30px;padding:0 7px;font-size:10px}
   #hhead .hlive .t,#hhead .hrec #hRecT{font-size:10px}
   #hhead .menu{width:36px;height:32px;font-size:17px}
@@ -334,7 +334,8 @@ html[data-station] .card.hi{border-color:var(--line2)}
     const sp = h.querySelector('#hStPop'); if (sp.dataset.done) return; sp.dataset.done = 1;
     sp.innerHTML = '<div class="r"><span>The full status page</span><b>everything Studio runs, its health and history</b></div><a class="hstgo" href="/">Open Status →</a>';
   }
-  function popOpen(o, t) { box.hidden = !o; dots.setAttribute('aria-expanded', o); clearInterval(popT); if (o) boxTab(t || TAB); }
+  function popOpen(o, t) {
+    { const hs = h.querySelector('.hst'); hs.style.setProperty('--dl', dots.offsetLeft + 'px'); } /* the window opens under the dots (the clock is left of them) */ box.hidden = !o; dots.setAttribute('aria-expanded', o); clearInterval(popT); if (o) boxTab(t || TAB); }
   h.querySelectorAll('[data-ht]').forEach(b => b.onclick = e => { e.stopPropagation(); boxTab(b.dataset.ht); });
   // a click on the dots: the log when something new happened there, else the streams
   dots.onclick = e => { e.stopPropagation(); const t = e.target.closest('#stIn') ? 'i' : e.target.closest('#stLog') ? 'l' : e.target.closest('#stRadio,#stTv,.stch') ? 's' : (h.querySelector('#stLog').dataset.n ? 'l' : 's');   // the 3rd dot opens the Log
