@@ -759,3 +759,4 @@
 2026-12-14T10:39:21 ok 6ddaeb51 Header INBOX dot + tab on every Studio page (also the stations' pages)
 2026-12-14T10:40:25 ok 9afff2e1 Header inbox: a yellow dot (with the number when new), ALL SEEN / ✓ in the header's own button style
 2026-12-14T10:50:43 ok de43b6f5 Header: dots with names, ON AIR button with time, blue layout tabs, calm REC, Status in the dots window
+2026-12-14T10:54:52 ok 9e1313af Header: AMB/LAT names, all header buttons 36 px high

@@ -1,17 +1,17 @@
 {
- "time": "2026-12-14T10:50:43",
+ "time": "2026-12-14T10:54:52",
  "result": "ok",
- "commit": "de43b6f55a0603a02201e22b05562372536f8cf9",
- "subject": "Header: dots with names, ON AIR button with time, blue layout tabs, calm REC, Status in the dots window",
+ "commit": "9e1313af119a9f83af0a64600db34f581c67c9ae",
+ "subject": "Header: AMB/LAT names, all header buttons 36 px high",
  "log": [
-  "10:50:43 update 9afff2e1 \u2192 de43b6f5 \u00b7 1 file(s): web/panel/header.js",
-  "10:50:43 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "10:54:52 update de43b6f5 \u2192 9e1313af \u00b7 1 file(s): web/panel/header.js",
+  "10:54:52 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
-  "song": "DADDY YANKEE \u2013 BOTZ (B\u00e9same Otra Vez)",
+  "song": "Asake x Olamide \u2013 Amapiano",
   "listeners": 6,
   "obs": true,
-  "seg_age": 0.4,
+  "seg_age": 0.9,
   "problems": [],
   "ok": true
  },
