@@ -1,17 +1,17 @@
 {
- "time": "2026-12-14T11:52:26",
+ "time": "2026-12-14T11:55:33",
  "result": "ok",
- "commit": "1c139e990d327260571bc6eb7ebf0c5ce06ec698",
- "subject": "Reports numbers in one row; wide ON AIR in the normal order (Reports | player | video | library); header: INBOX before LOG",
+ "commit": "c5d8865ec420cddfcc397334f863944b4346e90e",
+ "subject": "Wide ON AIR: media + pads on the far right; dots window tab Streams -> Radio",
  "log": [
-  "11:52:26 update 6132a8b0 \u2192 1c139e99 \u00b7 2 file(s): web/panel/header.js, web/panel/index.html",
-  "11:52:26 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "11:55:33 update 1c139e99 \u2192 c5d8865e \u00b7 2 file(s): web/panel/header.js, web/panel/index.html",
+  "11:55:33 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
-  "song": "50 Cent x Nate Dogg \u2013 21 Questions",
+  "song": "Rema \u2013 Oh No",
   "listeners": 6,
   "obs": true,
-  "seg_age": 1.7,
+  "seg_age": 2.0,
   "problems": [],
   "ok": true
  },
