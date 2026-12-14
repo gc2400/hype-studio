@@ -465,6 +465,7 @@ class Screen:
         self.save()
     def fire(self, r, length=None):
         if not planner.rule_now(r): return          # only on its days / hours (Planning → ON SCREEN)
+        if vote_hour(): return                       # 15 Dec: Listeners decide – nothing planned on screen, all eyes on the vote
         n = self.count.get(r["id"], 0) + 1; self.count[r["id"]] = n
         if n % max(1, r["every"] or 1): return
         if r["min_gap"] and time.time() - self.last.get(r["id"], 0) < r["min_gap"] * 60: return
@@ -499,7 +500,7 @@ class Screen:
                         self.chart = {"num": pos, "mv": list(mv) if mv else None, "start": now, "end": now + length + 30}
                         log.info("chart #%d %s", pos, ("%s %s" % mv) if mv else "")
                 except Exception as e: log.warning("chart number: %s", e)
-        if it["section"] == "music":
+        if it["section"] == "music" and not vote_hour():      # (15 Dec: no Up next / Hype Stations PiP in a Listeners decide hour)
             try: self.upnext_plan(c, it, length)
             except Exception as e: log.warning("up next: %s", e)
         for r in planner.api_screen_rules(c):
@@ -538,7 +539,7 @@ class Screen:
     def also_show(self, path, dur):
         """Hype Stations PiP now (Settings → TV: every hour at :MM) – same rules as Up next: over the music video that planned it, AUTO, not LIVE."""
         n = E.now or {}          # (this is the Screen planner: what plays and the TV are the engine's)
-        if n.get("path") != path or n.get("mode") not in ("clip", "pair") or E.live.live or E.stopped: return
+        if n.get("path") != path or n.get("mode") not in ("clip", "pair") or E.live.live or E.stopped or vote_hour(): return
         if not E.tv.auto or E.tv.scene != "Music video": return
         if n.get("chart_pid"): return
         also_fetch()
@@ -557,9 +558,10 @@ class Screen:
                 self.done_min.add((r["id"], key)); self.fire(r)
     def current(self, scene):
         now = time.time(); cam = bool(scene) and (scene.startswith("CAM") or scene.startswith("VID"))
-        out = []; tick = None; ad_el = False
+        out = []; tick = None; ad_el = False; vh = vote_hour()
         for a in self.active:
             if a["end"] <= now: continue
+            if vh and not a.get("manual"): continue          # 15 Dec: Listeners decide – planned elements / tickers wait
             if a["where"] == "video" and not scene_has_video(scene): continue
             if a["where"] == "nocam" and cam: continue
             if a["where"] == "music_hype" and scene not in ("Music video", "Hype Screen"): continue
@@ -579,7 +581,7 @@ class Screen:
         try: slides = sorted(f for f in os.listdir(ADBOX) if re.search(r"\.(png|jpe?g|webp)$", f, re.I)) if show_ad else []
         except OSError: slides = []
         if tick: tick = tick[1]
-        else:      # no planned ticker: the one that is always on in this scene (e.g. News on the Hype Screen)
+        elif not vh:      # no planned ticker: the one that is always on in this scene (e.g. News on the Hype Screen) – not in a Listeners decide hour
             g = tickers.always_for(scene); tick = dict(g, key="always-" + g["id"]) if g else None
         if LOWER.get("visible"): tick = None      # a lower third is on: the ticker makes way (same place on screen), comes back after
         voice = dict(VOICE_ON) if VOICE_ON and VOICE_ON.get("end", 0) > now else None
@@ -1689,7 +1691,7 @@ class Engine:
     def upnext_show(self, path, dur):
         """Show the Up next PIP now – only over the music video that planned it, scenes on AUTO, not LIVE."""
         n = self.now or {}
-        if n.get("path") != path or n.get("mode") not in ("clip", "pair") or self.live.live or self.stopped: return
+        if n.get("path") != path or n.get("mode") not in ("clip", "pair") or self.live.live or self.stopped or vote_hour(): return
         if not self.tv.auto or self.tv.scene != "Music video": return
         if re.search(r"top\s*10", SHOW.get("title") or "", re.I): return      # the Hype Top 10 has its own order: no Up next
         if self.now and self.now.get("chart_pid"): return                     # during any chart (Top 40 …): no Up next either
@@ -6370,6 +6372,19 @@ def vote_gl(folder):
 def vote_base(t):
     """A title without (Remix) / (feat. …) / [Official Video]: two versions of one song are never A and B."""
     return re.sub(r"\s*[\(\[][^)\]]*[\)\]]", "", (t or "").lower()).strip()
+_VH = {"t": 0, "v": False}
+def vote_hour():
+    """True during a "Listeners decide" hour (or while a vote runs): no planned PiPs, scenes, elements or tickers then –
+    all attention on the vote (15 Dec, Gianno). Checked at most every 10 s."""
+    if VOTE.get("cur"): return True
+    now = time.time()
+    if now - _VH["t"] > 10:
+        try:
+            c_ = dbc(); vc = set(planner.get_setting(c_, "vote_clocks", []) or [])
+            _VH["v"] = bool(vc) and planner.clock_for(c_, now) in vc
+        except Exception: _VH["v"] = False
+        _VH["t"] = now
+    return _VH["v"]
 def vote_art(it):
     a, ti = it.get("artist") or "", it.get("title") or ""
     try: cv = cover_url(a, ti) if a and ti else None
