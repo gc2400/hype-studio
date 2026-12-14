@@ -3,7 +3,7 @@
 (function () {
   const CHENG = (() => { try { const c = localStorage.getItem('hypeCh') || 'main'; return c !== 'main' && (localStorage.getItem('hypeChEng') || '').split(',').includes(c); } catch (e) { return false; } })();   // a theme station on Hype Radio's engine
   const P = [[(() => { try { return (localStorage.getItem('hypeCh') || 'main') !== 'main' && !CHENG; } catch (e) { return false; } })() ? '/panel/channel.html' : '/panel/', 'Panel', 'onair'], ['/panel/library.html', 'Library', 'library'], ['/panel/plan.html', 'Planning', 'plan'], ['/panel/voice.html', 'Voice', 'voice'],
-             ['/panel/history.html', 'Reports', 'history'], ['/panel/studio.html', 'Broadcast', 'studio'], ['/panel/hypelive.html', 'Hype Live', 'hypelive'], ['/panel/settings.html', 'Settings', 'settings'], ['/', 'Status', 'status']];
+             ['/panel/history.html', 'Reports', 'history'], ['/panel/studio.html', 'Broadcast', 'studio'], ['/panel/hypelive.html', 'Hype Live', 'hypelive'], ['/panel/settings.html', 'Settings', 'settings']];      // (14 Dec: Status is a tab in the dots window)
   // ---- the channel you work on: Hype Radio ("main") or a theme channel (Hype Ambiente, Hype Latina …) ----
   // Planning, Library (playlists), Reports (history / rights) and Settings → Sound then use that channel's own data: every /api call
   // for those paths gets ?ch=<id> (the engine ignores it everywhere else). Panel = the channel's own page (channel.html).
@@ -95,6 +95,15 @@ html[data-station] .card.hi{border-color:var(--line2)}
 #hhead .hpop .r span{color:#A9BCCD}#hhead .hpop .r b{text-align:right;font-weight:700}
 #hhead .hpop .ok{color:#3DDC97}#hhead .hpop .bad{color:#FF4D5E}#hhead .hpop .big{font:800 20px ui-monospace,Menlo,Consolas,monospace;color:#FFE000}
 #hhead .hpop .note{color:#7F96AB;font-size:11px;margin-top:8px}
+/* 14 Dec header: dots with a small name (wide screens), a divider before LOG · INBOX; the layout tabs (ON AIR / DJ / LIVE) blue – AUTO / MANUAL stays yellow;
+   REC calm dark red with its time */
+#hhead .hdsep{width:1px;height:20px;background:#23496B;margin:0 3px;align-self:center}
+@media (min-width:1500px){#hhead .hdots{padding:4px 12px 15px!important;position:relative;gap:12px!important}#hhead .hdots .chip[data-lb]{position:relative;overflow:visible}
+  #hhead .hdots .chip[data-lb]::after{content:attr(data-lb);position:absolute;top:calc(100% + 1px);left:50%;transform:translateX(-50%);font:800 8px/10px Inter,system-ui,sans-serif;letter-spacing:.04em;color:#7F96AB;white-space:nowrap;text-shadow:none;background:none}}
+#hhead .modes[role=tablist] .btn.on,#hhead .modes[role=tablist] .btn[data-mode=live].on{background:#05A9C6;color:#061423}#hhead .modes[role=tablist] .btn.on:hover{background:#2BC0DA;color:#061423}
+#hhead .hrec.on{background:#3A1219;border-color:#FF4D5E;color:#FF8A95}#hhead .hrec.on i{background:#FF4D5E}#hhead .hrec.on:hover{background:#4A1824}
+#hhead .hlive.on{box-shadow:0 0 12px rgba(255,77,94,.55)}
+#hStPop .hstgo{display:block;text-align:center;margin-top:10px;background:#05A9C6;color:#061423;border-radius:8px;padding:8px;font:800 12px Inter,system-ui,sans-serif;text-decoration:none}
 #hInPop{max-height:min(60vh,460px);overflow-y:auto}#hInPop .m{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid #17344F}#hInPop .m.seen{opacity:.55}#hInPop .ico{font-style:normal;font-size:16px;text-align:center}#hInPop b{font-size:13px}#hInPop em{font-style:normal;color:#05A9C6;font-size:11px;font-weight:700}#hInPop .tx{display:block;color:#C9D3DF;font-size:12px;white-space:normal}#hInPop small{display:block;color:#7F96AB;font-size:11px}#hInPop .hinok,#hInPop .hinall{background:#0F2B44;border:1px solid #23496B;color:#A9BCCD;border-radius:8px;min-height:28px;padding:0 10px;font:700 12px Inter,system-ui,sans-serif;cursor:pointer}#hInPop .hinok:hover,#hInPop .hinall:hover{background:#143049;color:#fff}#hInPop .r span{font:700 12px Inter,system-ui,sans-serif}
 #hhead #stIn{display:inline-block;width:18px;height:18px;padding:0;border-radius:50%;font-size:0;border:0;margin:0;background:#FFE000;box-shadow:0 0 6px rgba(255,224,0,.5)}#hhead #stIn[data-n]{width:auto;min-width:18px;padding:0 5px;border-radius:9px;font:800 11px/18px Inter,system-ui,sans-serif;color:#061423;text-align:center;box-sizing:border-box}
 #hhead .hpop .hptiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:4px}
@@ -184,8 +193,8 @@ html[data-station] .card.hi{border-color:var(--line2)}
   h.innerHTML = `<div class="hb"><button class="chsw" id="chSw" aria-haspopup="menu" aria-expanded="false" title="Switch station"><img id="chLogo" src="${(() => { try { const c = localStorage.getItem('hypeCh') || 'main'; return c === 'main' ? '/panel/logo.png' : '/panel/ch-' + c + '.png'; } catch (e) { return '/panel/logo.png'; } })()}" alt=""><span id="chName">${(() => { try { const c = localStorage.getItem('hypeCh') || 'main'; return c === 'main' ? 'Hype Radio' : 'Hype ' + c.charAt(0).toUpperCase() + c.slice(1); } catch (e) { return 'Hype Radio'; } })()}</span><span class="car">▾</span></button><div class="show" id="show" hidden>Hype Studio</div><div class="chmenu" id="chMenu" role="menu" hidden></div></div>
     <div class="hctl"><span class="modes" role="group" aria-label="Programming"><button class="btn sm" id="${A}">AUTO</button><button class="btn sm" id="${M}">MANUAL</button></span>
       <span class="modes" role="tablist" aria-label="Mode"><button class="btn sm" data-mode="onair">ON AIR</button><button class="btn sm" data-mode="dj">DJ</button><button class="btn sm" data-mode="live">LIVE</button></span></div>
-    <div class="hst"><button class="hdots" id="hDots" aria-haspopup="dialog" aria-expanded="false" title="Streams, listeners and viewers"><span class="chip" id="stRadio">● RADIO</span><span class="chip" id="stTv">● TV</span><span id="stChs" style="display:contents"></span><span class="chip" id="stLog">● LOG</span><span class="chip" id="stIn" title="Inbox: what listeners sent">●</span></button><a class="chip" id="stClock" href="/panel/plan.html" title="The hour plan that plays now – click: Planning">–</a><span id="clock">${hNow()}</span>
-      <div class="hpop" id="hBox" role="dialog" aria-label="Status and log" hidden><div class="htabs" role="tablist"><button data-ht="s" role="tab">Streams</button><button data-ht="l" role="tab">Log</button><button data-ht="i" role="tab">Inbox</button></div><div id="hPop"></div><div id="hLogPop" hidden></div><div id="hInPop" hidden></div></div></div>
+    <div class="hst"><button class="hdots" id="hDots" aria-haspopup="dialog" aria-expanded="false" title="Streams, listeners and viewers"><span class="chip" id="stRadio" data-lb="RADIO">● RADIO</span><span class="chip" id="stTv" data-lb="TV">● TV</span><span id="stChs" style="display:contents"></span><span class="hdsep" aria-hidden="true"></span><span class="chip" id="stLog" data-lb="LOG">● LOG</span><span class="chip" id="stIn" data-lb="INBOX" title="Inbox: what listeners sent">●</span></button><a class="chip" id="stClock" href="/panel/plan.html" title="The hour plan that plays now – click: Planning">–</a><span id="clock">${hNow()}</span>
+      <div class="hpop" id="hBox" role="dialog" aria-label="Status and log" hidden><div class="htabs" role="tablist"><button data-ht="s" role="tab">Streams</button><button data-ht="l" role="tab">Log</button><button data-ht="i" role="tab">Inbox</button><button data-ht="t" role="tab">Status</button></div><div id="hPop"></div><div id="hLogPop" hidden></div><div id="hInPop" hidden></div><div id="hStPop" hidden></div></div></div>
     <div class="hact">
       <button class="hlive" id="hLive" title="GO LIVE: your studio mix goes on air (click twice)"><b>GO LIVE</b><span class="t" id="hLiveT"></span></button>
       <button class="hrec" id="hRec" title="Record the TV output (Library → Recordings)"><i></i><b>REC</b><span id="hRecT"></span></button>
@@ -317,8 +326,12 @@ html[data-station] .card.hi{border-color:var(--line2)}
   function popLoad() { fetch('/api/streams').then(r => r.json()).then(d => { popRender(d); dotsPaint(d); return d; }).then(() => {}).catch(() => { pop.innerHTML = '<div class="r"><span>Status</span><b class="bad">● no answer</b></div>'; }); }
   const box = h.querySelector('#hBox'); let TAB = 's';
   function boxTab(t) { TAB = t; h.querySelectorAll('[data-ht]').forEach(b => { b.classList.toggle('on', b.dataset.ht === t); b.setAttribute('aria-selected', b.dataset.ht === t); });
-    pop.hidden = t !== 's'; lp.hidden = t !== 'l'; ip.hidden = t !== 'i'; clearInterval(popT);
-    if (t === 's') { popLoad(); popT = setInterval(popLoad, 3000); } else if (t === 'l') logSeenNow(); else { inRender(); inLoad(); } }
+    pop.hidden = t !== 's'; lp.hidden = t !== 'l'; ip.hidden = t !== 'i'; h.querySelector('#hStPop').hidden = t !== 't'; clearInterval(popT);
+    if (t === 's') { popLoad(); popT = setInterval(popLoad, 3000); } else if (t === 'l') logSeenNow(); else if (t === 'i') { inRender(); inLoad(); } else stRender(); }
+  function stRender() {      // 14 Dec: Status moved from the menu into the dots window
+    const sp = h.querySelector('#hStPop'); if (sp.dataset.done) return; sp.dataset.done = 1;
+    sp.innerHTML = '<div class="r"><span>The full status page</span><b>everything Studio runs, its health and history</b></div><a class="hstgo" href="/">Open Status →</a>';
+  }
   function popOpen(o, t) { box.hidden = !o; dots.setAttribute('aria-expanded', o); clearInterval(popT); if (o) boxTab(t || TAB); }
   h.querySelectorAll('[data-ht]').forEach(b => b.onclick = e => { e.stopPropagation(); boxTab(b.dataset.ht); });
   // a click on the dots: the log when something new happened there, else the streams
@@ -408,7 +421,7 @@ html[data-station] .card.hi{border-color:var(--line2)}
   function chDots() { fetch('/api/channels', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(d => { if (!d || !d.channels) return;
     const box_ = h.querySelector('#stChs');
     const html = d.channels.map(c => { const L_ = c.listeners || {}, n = L_.current ?? ((L_.mp3 || 0) + (L_.hls || 0)), st = !c.enabled ? 'off' : (!c.running || c.down) ? 'bad' : '';
-      return `<span class="chip stch ${st}" data-ch="${c.id}" style="background:${c.color};box-shadow:0 0 6px ${c.color}80" title="${c.name}: ${!c.enabled ? 'off' : st ? 'not running' : n + ' listening now'}">${c.enabled && !st ? n : st === 'bad' ? '!' : ''}</span>`; }).join('');
+      return `<span class="chip stch ${st}" data-ch="${c.id}" data-lb="${String(c.id).slice(0, 3).toUpperCase()}" style="background:${c.color};box-shadow:0 0 6px ${c.color}80" title="${c.name}: ${!c.enabled ? 'off' : st ? 'not running' : n + ' listening now'}">${c.enabled && !st ? n : st === 'bad' ? '!' : ''}</span>`; }).join('');
     if (box_.dataset.h !== html) { box_.dataset.h = html; box_.innerHTML = html; snapSave(); } }).catch(() => {}); }
   // the dots show exactly the window's numbers (the same /api/streams data): Hype Radio = its listeners now, each station its own
   function dotsPaint(d) {
@@ -432,7 +445,7 @@ html[data-station] .card.hi{border-color:var(--line2)}
   function recPaint() {
     const on = !!(REC && REC.since); rb.classList.toggle('on', on); rb.classList.toggle('ask', !on && false);
     if (recAsk && Date.now() < recAsk) { rb.classList.add('ask'); hT(rb.querySelector('b'), 'STOP?'); }
-    else { rb.classList.remove('ask'); hT(rb.querySelector('b'), on ? '' : 'REC'); recAsk = 0; }   // recording: the red button with only its time (keeps the header the same width)
+    else { rb.classList.remove('ask'); hT(rb.querySelector('b'), 'REC'); recAsk = 0; }      // 14 Dec: REC + its time (calm dark red, never like ON AIR)   // recording: the red button with only its time (keeps the header the same width)
     hT(h.querySelector('#hRecT'), on ? fmtT(Date.now() / 1000 - REC.since) : '');
     rb.title = on ? 'Recording since ' + new Date(REC.since * 1000).toTimeString().slice(0, 5) + ' – click twice to stop' : 'Record the TV output (Library → Recordings)';
   }
@@ -447,7 +460,7 @@ html[data-station] .card.hi{border-color:var(--line2)}
     const on = !!(LVH && LVH.live), ask = liveAsk && Date.now() < liveAsk; if (!ask) liveAsk = 0;
     window.HYPE_LIVE = on; document.body.classList.toggle('onlive', on);      // (cue.js: CUE buttons + previews on the cue output)
     lb.classList.toggle('on', on); lb.classList.toggle('ask', !!ask); lb.classList.toggle('off', !on && !(LVH && LVH.studio_online));
-    hT(lb.querySelector('b'), ask ? (on ? 'END LIVE?' : 'GO LIVE?') : (on ? 'LIVE' : 'GO LIVE'));
+    hT(lb.querySelector('b'), ask ? (on ? 'END LIVE?' : 'GO LIVE?') : (on ? '● ON AIR' : 'GO LIVE'));      // 14 Dec: live = a solid red ● ON AIR + the time
     hT(h.querySelector('#hLiveT'), on && LVH.live_since && !ask ? fmtT(Date.now() / 1000 - LVH.live_since) : '');
     notLive(on);
     lb.title = on ? 'You are LIVE – click twice to END LIVE (back to the automation)' : (LVH && !LVH.studio_online ? 'The studio is not connected – connect it on Broadcast first' : 'GO LIVE: your studio mix goes on air (click twice)');
