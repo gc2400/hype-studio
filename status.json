@@ -1,17 +1,17 @@
 {
- "time": "2026-12-14T10:54:52",
+ "time": "2026-12-14T10:56:58",
  "result": "ok",
- "commit": "9e1313af119a9f83af0a64600db34f581c67c9ae",
- "subject": "Header: AMB/LAT names, all header buttons 36 px high",
+ "commit": "c080d3a874bb0cb30c65f65c5babd98ad8f44f19",
+ "subject": "Header: the clock left of the dots",
  "log": [
-  "10:54:52 update de43b6f5 \u2192 9e1313af \u00b7 1 file(s): web/panel/header.js",
-  "10:54:52 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "10:56:58 update 9e1313af \u2192 c080d3a8 \u00b7 1 file(s): web/panel/header.js",
+  "10:56:58 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
-  "song": "Asake x Olamide \u2013 Amapiano",
+  "song": "Jeon x Ir Sais \u2013 Chukuru",
   "listeners": 6,
   "obs": true,
-  "seg_age": 0.9,
+  "seg_age": 1.0,
   "problems": [],
   "ok": true
  },
