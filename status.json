@@ -1,17 +1,19 @@
 {
- "time": "2026-12-14T23:29:11",
+ "time": "2026-12-14T23:48:28",
  "result": "ok",
- "commit": "465a5deb385730dca13a0b9fe67a3d77168ba9c1",
- "subject": "Guest link: DJ / music \u2013 stereo option (mixer / controller in stereo, 256 kbps, no voice filters)",
+ "commit": "303e7a969c4061f32d161e196be81d01ea7439a3",
+ "subject": "Listeners decide: hour plans where listeners vote A/B for the next song (via Hype Live), switch in Planning, vote shown in the player",
  "log": [
-  "23:29:11 update 3b84ac54 \u2192 465a5deb \u00b7 1 file(s): web/guest/index.html",
-  "23:29:11 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "23:47:42 update 465a5deb \u2192 303e7a96 \u00b7 3 file(s): engine/engine.py, web/panel/index.html, web/panel/plan.html",
+  "23:47:42 restart hype-engine@*",
+  "23:47:43 restart hype-engine",
+  "23:48:28 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
  ],
  "guard": {
-  "song": "Shakira x Be\u00e9le \u2013 ALGO T\u00da",
-  "listeners": 5,
+  "song": "Asake \u2013 Forgiveness",
+  "listeners": 6,
   "obs": true,
-  "seg_age": 1.4,
+  "seg_age": 1.0,
   "problems": [],
   "ok": true
  },
