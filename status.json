@@ -1,17 +1,17 @@
 {
- "time": "2026-12-14T10:56:58",
+ "time": "2026-12-14T11:00:06",
  "result": "ok",
- "commit": "c080d3a874bb0cb30c65f65c5babd98ad8f44f19",
- "subject": "Header: the clock left of the dots",
+ "commit": "fcff459d0fa517d5c2b2e66f64b71f27cdd7542a",
+ "subject": "Header: REC idle with the same dark fill as the button groups",
  "log": [
-  "10:56:58 update 9e1313af \u2192 c080d3a8 \u00b7 1 file(s): web/panel/header.js",
-  "10:56:58 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "11:00:05 update c080d3a8 \u2192 fcff459d \u00b7 1 file(s): web/panel/header.js",
+  "11:00:06 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
-  "song": "Jeon x Ir Sais \u2013 Chukuru",
+  "song": "Kempi X Jaido X Devi Dev \u2013 Thuis Kom",
   "listeners": 6,
   "obs": true,
-  "seg_age": 1.0,
+  "seg_age": 1.9,
   "problems": [],
   "ok": true
  },
