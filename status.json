@@ -1,17 +1,17 @@
 {
- "time": "2026-12-14T11:59:42",
+ "time": "2026-12-14T14:27:33",
  "result": "ok",
- "commit": "5cf38276d7fe5dff56e931b1cb2f00df380c8b2b",
- "subject": "Wide ON AIR: media + pads and video as wide as in LIVE / DJ; dots window: Streams tab, 'Radio' heading",
+ "commit": "c0014ad8ff9fcc45e0efa279a52e5a2f9901bb95",
+ "subject": "Player waveform drawn at its real size: START / MIX text no longer stretched",
  "log": [
-  "11:59:42 update c5d8865e \u2192 5cf38276 \u00b7 2 file(s): web/panel/header.js, web/panel/index.html",
-  "11:59:42 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "14:27:33 update 5cf38276 \u2192 c0014ad8 \u00b7 1 file(s): web/panel/index.html",
+  "14:27:33 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
-  "song": "Tyla x Tony Duardo x Optimist Music ZA x Ez Maestro \u2013 SHAKE AH",
-  "listeners": 6,
+  "song": "Langa \u2013 Bottega",
+  "listeners": 7,
   "obs": true,
-  "seg_age": 1.4,
+  "seg_age": 0.7,
   "problems": [],
   "ok": true
  },
