@@ -98,6 +98,7 @@ html[data-station] .card.hi{border-color:var(--line2)}
 /* 14 Dec header: dots with a small name (wide screens), a divider before LOG · INBOX; the layout tabs (ON AIR / DJ / LIVE) blue – AUTO / MANUAL stays yellow;
    REC calm dark red with its time */
 @media (min-width:1181px){#hhead .hlive,#hhead .hrec{height:36px;box-sizing:border-box}}   /* 14 Dec: buttons, mode groups and menu all 36 px high */
+#hhead .hrec:not(.on):not(.ask){background:#071A2B}   /* 14 Dec: REC idle = the same dark fill as the button groups (a lighter box looked bigger) */
 #hhead .hdsep{width:1px;height:20px;background:#23496B;margin:0 3px;align-self:center}
 @media (min-width:1500px){#hhead .hdots{padding:4px 12px 15px!important;position:relative;gap:12px!important}#hhead .hdots .chip[data-lb]{position:relative;overflow:visible}
   #hhead .hdots .chip[data-lb]::after{content:attr(data-lb);position:absolute;top:calc(100% + 1px);left:50%;transform:translateX(-50%);font:800 8px/10px Inter,system-ui,sans-serif;letter-spacing:.04em;color:#7F96AB;white-space:nowrap;text-shadow:none;background:none}}
