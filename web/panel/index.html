@@ -30,7 +30,9 @@ html.wide .wrap,html.vview .wrap{max-width:none}
 /* LIVE mode only (ON AIR and DJ stay as they were): player + Up next | library | video (preview, scenes, media + pads) | LIVE, cameras & guests, inbox */
 html.wide:not(.ch-eng) .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,2fr);align-items:start}
 html.wide:not(.ch-eng) #col4{order:1}html.wide:not(.ch-eng) #col3{order:2}html.wide:not(.ch-eng) #col1{order:3}html.wide:not(.ch-eng) #col2{order:4}
-/* 14 Dec: wide ON AIR panel (Hype Radio): Reports (its own column, far left) | library | player + playlist | video – the same columns as the wide LIVE */
+/* 14 Dec: wide ON AIR panel (Hype Radio): Reports (its own column) | player + playlist | video | library – the same order as the normal ON AIR */
+html.wide:not(.ch-eng) body.onair .cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,2fr) minmax(0,1fr)}
+html.wide:not(.ch-eng) body.onair #col4{order:1}html.wide:not(.ch-eng) body.onair #col1{order:2}html.wide:not(.ch-eng) body.onair #col2{order:3}html.wide:not(.ch-eng) body.onair #col3{order:4}
 /* 14 Dec: wide DJ panel: deck A | crossfader + library | deck B | video (the same video half as the wide LIVE panel) */
 html.wide:not(.ch-eng) body.dj #deckA{order:1}html.wide:not(.ch-eng) body.dj #col3{order:2}html.wide:not(.ch-eng) body.dj #deckB{order:3}html.wide:not(.ch-eng) body.dj #col2{order:4}
 html.wide.vpop:not(.ch-eng) .cols{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}
@@ -73,11 +75,11 @@ html.wide:not(.ch-eng) body.onair #col4 .rpch svg{height:150px}#cRep .rphd .bjoi
 #cRep .rpgo:hover{border-color:var(--c,#05A9C6);color:#fff}#cRep .rpgo svg{width:12px;height:12px}
 #cRep .rpupd{font-size:11px;color:var(--mut);margin-left:auto}
 /* the numbers: one strip, NOW stands out */
-.rpk{display:flex;flex-wrap:wrap;background:var(--deep);border:1px solid var(--line2);border-radius:12px;overflow:hidden}
-.rpk>div{flex:1 1 92px;padding:10px 12px;min-width:0;border-left:1px solid var(--line2);margin-left:-1px}
-.rpk b{display:block;white-space:nowrap;font:800 22px/1.1 Inter,system-ui,sans-serif;color:#F2F6FA;font-variant-numeric:tabular-nums}
-.rpk span{display:block;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rpk small{display:block;font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.rpk{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--deep);border:1px solid var(--line2);border-radius:12px;overflow:hidden}      /* always one row */
+.rpk>div{padding:9px 10px;min-width:0;border-left:1px solid var(--line2)}.rpk>div:first-child{border-left:0}
+.rpk b{display:block;white-space:nowrap;font:800 clamp(16px,1.25vw,22px)/1.1 Inter,system-ui,sans-serif;color:#F2F6FA;font-variant-numeric:tabular-nums}
+.rpk span{display:block;font-size:9.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mut);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rpk small{display:block;font-size:10.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
 .rpk>div.now{background:color-mix(in srgb,var(--c,#05A9C6) 14%,transparent)}.rpk>div.now b{color:var(--c,#05A9C6)}
 .rpk>div.now span::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:#3DDC97;margin-right:5px;vertical-align:1px;box-shadow:0 0 6px #3DDC97}
 /* the chart */
@@ -1806,11 +1808,11 @@ function repLoad() {
     const k = (v, l, sub, cls) => `<div${cls ? ` class="${cls}"` : ''}><b>${v ?? '–'}</b><span>${l}</span>${sub ? `<small>${sub}</small>` : ''}</div>`;
     const pt = tm && tm.peak_tv, dayW = YD ? 'yesterday' : 'today';
     if (MAIN) $('#rpKpi').innerHTML = (YD ? '' : k((tot.now || 0) + (tv.now || 0), 'Now', 'radio ' + (tot.now || 0) + ' · TV ' + (tv.now || 0), 'now')) +
-      k(tot.devices, 'Radio', dayW + ' · ' + (tot.sessions || 0) + ' sessions') + k(tv.devices, 'TV', dayW + ' · ' + (tv.sessions || 0) + ' sessions') +
-      k(pk ? pk.n : null, 'Radio peak', pk && pk.n ? 'at ' + hm(pk.at) : '') + k(pt ? pt.n : null, 'TV peak', pt && pt.n ? 'at ' + hm(pt.at) : '') +
-      k(tot.avg_min != null ? Math.round(tot.avg_min) + ' min' : null, 'Avg listen', tv.avg_min ? 'TV ' + Math.round(tv.avg_min) + ' min' : '');
-    else $('#rpKpi').innerHTML = (YD ? '' : k(L.current ?? ((L.mp3 || 0) + (L.hls || 0)), 'Now', 'listening', 'now')) + k(tot.devices, 'Listeners', dayW + ' · ' + (tot.sessions || 0) + ' sessions') + k(pk ? pk.n : null, 'Peak', pk && pk.n ? 'at ' + hm(pk.at) : '') +
-      k(tot.hours != null ? tot.hours + ' h' : null, 'Hours', 'listened ' + dayW) + k(tot.avg_min != null ? Math.round(tot.avg_min) + ' min' : null, 'Avg listen', 'per session');
+      k(tot.devices, 'Radio', (tot.sessions || 0) + ' sessions') + k(tv.devices, 'TV', (tv.sessions || 0) + ' sessions') +
+      k(pk ? pk.n : null, 'Radio peak', pk && pk.n ? hm(pk.at) : '') + k(pt ? pt.n : null, 'TV peak', pt && pt.n ? hm(pt.at) : '') +
+      k(tot.avg_min != null ? Math.round(tot.avg_min) + 'm' : null, 'Avg listen', tv.avg_min ? 'TV ' + Math.round(tv.avg_min) + 'm' : '');
+    else $('#rpKpi').innerHTML = (YD ? '' : k(L.current ?? ((L.mp3 || 0) + (L.hls || 0)), 'Now', 'listening', 'now')) + k(tot.devices, 'Listeners', (tot.sessions || 0) + ' sessions') + k(pk ? pk.n : null, 'Peak', pk && pk.n ? hm(pk.at) : '') +
+      k(tot.hours != null ? tot.hours + 'h' : null, 'Hours', 'listened') + k(tot.avg_min != null ? Math.round(tot.avg_min) + 'm' : null, 'Avg listen', 'per session');
     $$('#cRep .rpw24').forEach(e => e.textContent = YD ? 'yesterday' : 'last 24 h'); $$('#cRep .rpwd').forEach(e => e.textContent = dayW + ' · devices');
     // the chart: today against a normal day (the average of the last 30 days), with the hour lines and a "now" marker
     const sv = $('#rpChart'), S = (tm && tm.series) || [], N = (tm && tm.normal) || [], n = 288;      // (5-minute steps)
