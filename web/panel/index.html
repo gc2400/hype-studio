@@ -30,26 +30,28 @@ html.wide .wrap,html.vview .wrap{max-width:none}
 /* LIVE mode only (ON AIR and DJ stay as they were): player + Up next | library | video (preview, scenes, media + pads) | LIVE, cameras & guests, inbox */
 html.wide:not(.ch-eng) .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,2fr);align-items:start}
 html.wide:not(.ch-eng) #col4{order:1}html.wide:not(.ch-eng) #col3{order:2}html.wide:not(.ch-eng) #col1{order:3}html.wide:not(.ch-eng) #col2{order:4}
+/* 14 Dec: wide ON AIR panel (Hype Radio): library | player + playlist | video + Reports */
+html.wide:not(.ch-eng) body.onair .cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,2fr)}
 /* 14 Dec: wide DJ panel: deck A | crossfader + library | deck B | video (the same video half as the wide LIVE panel) */
 html.wide:not(.ch-eng) body.dj #deckA{order:1}html.wide:not(.ch-eng) body.dj #col3{order:2}html.wide:not(.ch-eng) body.dj #deckB{order:3}html.wide:not(.ch-eng) body.dj #col2{order:4}
 html.wide.vpop:not(.ch-eng) .cols{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}
 html.vpop:not(.ch-eng) body.live #col2,html.vpop:not(.ch-eng) body.live #col4{display:none!important}
 html.vview:not(.ch-eng) body.live #col1,html.vview:not(.ch-eng) body.live #col3{display:none!important}
 html.vview:not(.ch-eng) body.live .cols{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);align-items:start}
-html:is(.wide,.vview):not(.ch-eng) body:is(.live,.dj) #col2{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,.78fr);align-items:start}      /* preview + scenes a bit wider, media + pads a bit narrower */
-html:is(.wide,.vview):not(.ch-eng) body:is(.live,.dj) #col2>*{grid-column:1/-1}
+html:is(.wide,.vview):not(.ch-eng) body:is(.live,.dj,.onair) #col2{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,.78fr);align-items:start}      /* preview + scenes a bit wider, media + pads a bit narrower */
+html:is(.wide,.vview):not(.ch-eng) body:is(.live,.dj,.onair) #col2>*{grid-column:1/-1}
 /* 11 Dec (try-out B): preview with the scenes under it on the left, media and pads on top of each other on the right */
-html:is(.wide,.vview):not(.ch-eng) body:is(.live,.dj) #col2>#cScenes{grid-column:1;grid-row:1/span 2}
-html:is(.wide,.vview):not(.ch-eng) body:is(.live,.dj) #col2{grid-template-rows:auto 1fr}
+html:is(.wide,.vview):not(.ch-eng) body:is(.live,.dj,.onair) #col2>#cScenes{grid-column:1;grid-row:1/span 2}
+html:is(.wide,.vview):not(.ch-eng) body:is(.live,.dj,.onair) #col2{grid-template-rows:auto 1fr}
 /* 11 Dec: bigger buttons on the wide screen – media + pads 3 in a row, scenes and pads a bit taller */
-html:is(.wide,.vview):not(.ch-eng) body:is(.live,.dj) #col2 #tvPads,html:is(.wide,.vview):not(.ch-eng) body:is(.live,.dj) #col2 #pads{grid-template-columns:repeat(3,minmax(0,1fr))!important}
-html:is(.wide,.vview):not(.ch-eng) body:is(.live,.dj) #col2 .pad,html:is(.wide,.vview):not(.ch-eng) body:is(.live,.dj) #col2 .padadd{height:76px;min-height:76px;font-size:14px}
-html:is(.wide,.vview):not(.ch-eng) body:is(.live,.dj) #col2 #scenes .scene{min-height:62px;font-size:14px}
-html:is(.wide,.vview):not(.ch-eng) body:is(.live,.dj) #col2 .camgrid .scene{min-height:50px;font-size:13px}
-html:is(.wide,.vview):not(.ch-eng) body:is(.live,.dj) #col2>#cTvm:not([hidden]){grid-column:2;grid-row:1;display:flex!important}
-html:is(.wide,.vview):not(.ch-eng) body:is(.live,.dj) #col2>#cPads:not([hidden]){grid-column:2;grid-row:2;display:flex!important}
-html:is(.wide,.vview):not(.ch-eng) body:is(.live,.dj) #col2 .pmtab{display:none}
-html:is(.wide,.vview):not(.ch-eng) body:is(.live,.dj) #col2 .pmlab{display:inline}
+html:is(.wide,.vview):not(.ch-eng) body:is(.live,.dj,.onair) #col2 #tvPads,html:is(.wide,.vview):not(.ch-eng) body:is(.live,.dj,.onair) #col2 #pads{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+html:is(.wide,.vview):not(.ch-eng) body:is(.live,.dj,.onair) #col2 .pad,html:is(.wide,.vview):not(.ch-eng) body:is(.live,.dj,.onair) #col2 .padadd{height:76px;min-height:76px;font-size:14px}
+html:is(.wide,.vview):not(.ch-eng) body:is(.live,.dj,.onair) #col2 #scenes .scene{min-height:62px;font-size:14px}
+html:is(.wide,.vview):not(.ch-eng) body:is(.live,.dj,.onair) #col2 .camgrid .scene{min-height:50px;font-size:13px}
+html:is(.wide,.vview):not(.ch-eng) body:is(.live,.dj,.onair) #col2>#cTvm:not([hidden]){grid-column:2;grid-row:1;display:flex!important}
+html:is(.wide,.vview):not(.ch-eng) body:is(.live,.dj,.onair) #col2>#cPads:not([hidden]){grid-column:2;grid-row:2;display:flex!important}
+html:is(.wide,.vview):not(.ch-eng) body:is(.live,.dj,.onair) #col2 .pmtab{display:none}
+html:is(.wide,.vview):not(.ch-eng) body:is(.live,.dj,.onair) #col2 .pmlab{display:inline}
 /* the preview on the left with the camera slots under it, the scene buttons on the right – compact buttons */
 #cScenes.split{display:grid;grid-template-columns:min(calc(38vh*16/9),55%) minmax(0,1fr);gap:16px;align-items:start}
 #cScenes.split>.scL,#cScenes.split>.scR{display:flex;flex-direction:column;gap:10px;min-width:0}
@@ -64,20 +66,45 @@ html:is(.wide,.vview):not(.ch-eng) #col2 .pads{grid-template-columns:repeat(auto
 #cGuests .gcard,#cGuests .gcard.on{border-color:var(--line);box-shadow:none}#cGuests .gcard.nopic{grid-template-columns:minmax(0,1fr)!important}#cGuests .gcard.nopic video{display:none}      /* 13 Dec: every LIVE panel – guest picture only with 👁 */
 #cInbox{display:none}
 /* 14 Dec: the station's Reports box (Hype Ambiente / Latina only) */
-#cRep{display:none}html.ch-eng:not(.ch-tv) body.onair #cRep:not([hidden]),html.wide:not(.ch-eng) body:is(.live,.dj) #col2>#cRep:not([hidden]){display:flex;flex-direction:column;gap:12px}
-html.wide:not(.ch-eng) body:is(.live,.dj) #col2>#cRep{grid-column:1/-1;grid-row:3}      /* Hype Radio: only the wide LIVE / DJ panel, under the video part */
-.rpk span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}#cRep a.btn{text-decoration:none}
-.rpk{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px}
-.rpk>div{background:var(--deep);border:1px solid var(--line2);border-radius:10px;padding:8px 10px;min-width:0}.rpk b{display:block;white-space:nowrap;font:800 20px Inter,system-ui,sans-serif;color:var(--txt,#F2F6FA)}.rpk span{font-size:9.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
-.rpk small{display:block;font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rpch{background:var(--deep);border:1px solid var(--line2);border-radius:10px;padding:8px 10px}.rpch svg{display:block;width:100%;height:64px}
-.rplg{display:flex;gap:14px;font-size:11px;color:var(--mut);margin-top:4px;flex-wrap:wrap}.rplg i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}.rplg i.a{background:var(--c,#05A9C6)}.rplg i.b{background:#55697D}#rpBest{margin-left:auto}
-.rp2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
-.rph{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-bottom:5px}.rph small{text-transform:none;letter-spacing:0;font-weight:500}
-#cRep ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:3px}#cRep li{display:flex;gap:8px;align-items:baseline;font-size:12.5px;min-width:0}
-#cRep li .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#cRep li .n{font:700 11.5px 'JetBrains Mono',monospace;white-space:nowrap}#cRep li .n.up{color:#3DDC97}#cRep li .n.dn{color:#FF8A95}#cRep li .n.m{color:var(--mut)}
-.rpw{display:flex;flex-wrap:wrap;gap:5px}.rpw span{background:var(--deep);border:1px solid var(--line2);border-radius:8px;padding:3px 8px;font-size:12px}.rpw b{font-weight:800}
-#rpOften{margin-top:8px;font-size:12px;color:#FFE95C}
+/* 14 Dec: the Reports box – Hype Ambiente / Latina: above the pads; Hype Radio: the wide ON AIR panel, under the video part */
+#cRep{display:none}html.ch-eng:not(.ch-tv) body.onair #cRep:not([hidden]),html.wide:not(.ch-eng) body.onair #col2>#cRep:not([hidden]){display:flex;flex-direction:column;gap:12px}
+html.wide:not(.ch-eng) body.onair #col2>#cRep{grid-column:1/-1;grid-row:3}      /* Hype Radio wide ON AIR: under the video part, in two halves (numbers + chart | the four tiles) */
+html.wide:not(.ch-eng) body.onair #col2>#cRep:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:12px;align-items:start}
+html.wide:not(.ch-eng) body.onair #cRep>.rphd{grid-column:1/-1}html.wide:not(.ch-eng) body.onair #cRep>.rpk{grid-column:1;grid-row:2}html.wide:not(.ch-eng) body.onair #cRep>.rpch{grid-column:1;grid-row:3}
+html.wide:not(.ch-eng) body.onair #cRep>.rpg{grid-column:2;grid-row:2/span 2;grid-template-columns:repeat(2,minmax(0,1fr))}
+#cRep .rphd{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#cRep .rpgo{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:9px;border:1px solid var(--line2);background:var(--deep);color:var(--soft,#C9D7E3);font:700 12px Inter,system-ui,sans-serif;text-decoration:none;white-space:nowrap}
+#cRep .rpgo:hover{border-color:var(--c,#05A9C6);color:#fff}#cRep .rpgo svg{width:12px;height:12px}
+#cRep .rpupd{font-size:11px;color:var(--mut);margin-left:auto;margin-right:4px}
+/* the numbers: one strip, NOW stands out */
+.rpk{display:flex;flex-wrap:wrap;background:var(--deep);border:1px solid var(--line2);border-radius:12px;overflow:hidden}
+.rpk>div{flex:1 1 92px;padding:10px 12px;min-width:0;border-left:1px solid var(--line2);margin-left:-1px}
+.rpk b{display:block;white-space:nowrap;font:800 22px/1.1 Inter,system-ui,sans-serif;color:#F2F6FA;font-variant-numeric:tabular-nums}
+.rpk span{display:block;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rpk small{display:block;font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.rpk>div.now{background:color-mix(in srgb,var(--c,#05A9C6) 14%,transparent)}.rpk>div.now b{color:var(--c,#05A9C6)}
+.rpk>div.now span::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:#3DDC97;margin-right:5px;vertical-align:1px;box-shadow:0 0 6px #3DDC97}
+/* the chart */
+.rpch{background:var(--deep);border:1px solid var(--line2);border-radius:12px;padding:10px 12px 8px}
+.rpch svg{display:block;width:100%;height:78px;overflow:visible}
+.rpax{display:flex;justify-content:space-between;font:600 10px 'JetBrains Mono',monospace;color:var(--mut);margin-top:3px}
+.rplg{display:flex;gap:14px;font-size:11px;color:var(--mut);margin-bottom:6px;flex-wrap:wrap;align-items:center}.rplg i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.rplg i.a{background:var(--c,#05A9C6)}.rplg i.b{background:repeating-linear-gradient(90deg,#7F96AB 0 3px,transparent 3px 6px)}#rpBest{margin-left:auto}
+/* four tiles: best · worst · this week · where */
+.rpg{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.rpt{background:var(--deep);border:1px solid var(--line2);border-radius:12px;padding:10px 12px;min-width:0;display:flex;flex-direction:column;gap:7px}
+.rph{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.rph small{text-transform:none;letter-spacing:0;font-weight:500;font-size:11px;white-space:nowrap}
+#cRep ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:5px}
+#cRep li{display:flex;gap:8px;align-items:center;font-size:12.5px;min-width:0}
+#cRep li .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#cRep li .t em{font-style:normal;color:var(--mut)}
+#cRep .dl{font:800 11px 'JetBrains Mono',monospace;padding:2px 7px;border-radius:6px;white-space:nowrap}
+#cRep .dl.up{background:rgba(61,220,151,.14);color:#3DDC97}#cRep .dl.dn{background:rgba(255,77,94,.14);color:#FF8A95}
+#cRep .bar{position:relative;flex:1;min-width:0;height:22px;border-radius:6px;overflow:hidden;display:flex;align-items:center;padding:0 8px}
+#cRep .bar i{position:absolute;left:0;top:0;bottom:0;background:color-mix(in srgb,var(--c,#05A9C6) 22%,transparent);border-radius:6px}
+#cRep .bar span{position:relative;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px}
+#cRep .bar+b{font:700 11.5px 'JetBrains Mono',monospace;color:var(--mut);min-width:34px;text-align:right}
+#rpOften{font-size:12px;color:#FFE95C;background:rgba(255,224,0,.08);border:1px solid rgba(255,224,0,.25);border-radius:8px;padding:6px 9px}#rpOften:empty{display:none}
 #cRep .empty{font-size:12px;color:var(--mut)}
 html:is(.wide,.vview):not(.ch-eng) body.live #col4>#liveCard{display:flex!important}
 html:is(.wide,.vview):not(.ch-eng) body.live #col4>#cGuests{display:flex!important}
@@ -238,12 +265,17 @@ html:is(.wide,.vview):not(.ch-eng) body.live #cGuests>.row.between{flex-wrap:wra
           <span class="row" style="gap:6px"><button class="btn sm" id="inAll" title="Mark everything as seen">ALL SEEN</button><button class="btn sm" id="inSnd" title="A short sound when something new comes in">SOUND OFF</button></span></div>
         <div id="inList"></div>
       </div>
-      <div class="card" id="cRep" hidden>      <!-- 14 Dec: Hype Ambiente / Latina – the most important of Reports, where Hype Radio has its video -->
-        <div class="row between"><span class="lab">Today · Reports</span><a class="btn sm" href="/panel/history.html" title="The full reports of this station">Reports →</a></div>
+      <div class="card" id="cRep" hidden>      <!-- 14 Dec: the most important of Reports (stations: above the pads; Hype Radio: wide ON AIR, under the video) -->
+        <div class="rphd"><span class="lab">Reports · today</span><span class="rpupd" id="rpUpd"></span><a class="rpgo" href="/panel/history.html" title="Open the full reports">Open Reports<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4.5 3H9v4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></a></div>
         <div class="rpk" id="rpKpi"></div>
-        <div class="rpch"><svg id="rpChart" viewBox="0 0 288 60" preserveAspectRatio="none" aria-label="Listeners today"></svg><div class="rplg"><span><i class="a"></i><span id="rpLa">today</span></span><span><i class="b"></i>a normal day</span><span id="rpBest"></span></div></div>
-        <div class="rp2"><div><div class="rph">Best · last 24 h <small>listeners gained while it played</small></div><ol id="rpUp"></ol></div><div><div class="rph">Worst · last 24 h <small>listeners lost</small></div><ol id="rpDn"></ol></div></div>
-        <div class="rp2"><div><div class="rph">This week <small id="rpWkS"></small></div><ol id="rpTop"></ol></div><div><div class="rph">Where they listen <small>today</small></div><div id="rpWhere" class="rpw"></div><div id="rpOften"></div></div></div>
+        <div class="rpch"><div class="rplg"><span><i class="a"></i><span id="rpLa">today</span></span><span><i class="b"></i>a normal day</span><span id="rpBest"></span></div>
+          <svg id="rpChart" viewBox="0 0 288 60" preserveAspectRatio="none" aria-label="Listeners today"></svg><div class="rpax"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div></div>
+        <div class="rpg">
+          <div class="rpt"><div class="rph">Best songs <small>last 24 h · listeners gained</small></div><ol id="rpUp"></ol></div>
+          <div class="rpt"><div class="rph">Worst songs <small>last 24 h · listeners lost</small></div><ol id="rpDn"></ol></div>
+          <div class="rpt"><div class="rph">Top artists <small id="rpWkS"></small></div><ol id="rpTop"></ol></div>
+          <div class="rpt"><div class="rph">Where they listen <small>today · devices</small></div><ol id="rpWhere"></ol><div id="rpOften"></div></div>
+        </div>
       </div>
       <div class="card" id="cPads">
         <div class="row between"><span class="lab pmlab">Pads</span><span class="bjoin pmtab" role="tablist" aria-label="Pads or media"><button class="btn sm" data-pm="pads" role="tab">PADS</button><button class="btn sm" data-pm="media" role="tab">MEDIA</button></span><span class="row" style="gap:6px"><span class="muted" id="padSum" style="font-size:11px"></span><button class="btn sm ic" id="padGear" aria-expanded="false" aria-label="Pad settings" title="Duck, video, loop, edit pads">⚙︎</button><button class="btn sm red ic" id="bPadStop" aria-label="Stop pads" title="Stop pads (and media)"><svg viewBox="0 0 24 24" aria-hidden="true" width="14" height="14"><rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor"/></svg></button></span></div>
@@ -1482,8 +1514,9 @@ const LAYOUT = {
   dj:    {deckA: ['dkA', 'cScenes'], col2: ['cXfade', 'cLib'], deckB: ['dkB', 'cTvm', 'cPads'], col1: [], col3: [], bottom: []},
   live:  {col1: ['cPlayer', 'cTabs', 'cFixed', 'cLog', 'auxCard'], col2: ['cScenes', 'cGuests'], col3: ['cTvm', 'cPads', 'cLib'], deckA: [], deckB: [], bottom: []}};
 // 11 Dec: wide screen / video window – LIVE keeps media + pads in the video half and the library in the audio half
-const LAYOUT_WDJ = {deckA: ['dkA'], col3: ['cXfade', 'cLib'], deckB: ['dkB'], col2: ['cScenes', 'cTvm', 'cPads', 'cRep'], col1: [], col4: [], bottom: []};      // 14 Dec: wide DJ
-const LAYOUT_WLIVE = {col1: ['cPlayer', 'cTabs', 'cFixed', 'cLog', 'auxCard'], col2: ['cScenes', 'cTvm', 'cPads', 'cRep'], col3: ['cLib'], col4: ['liveCard', 'cGuests', 'cInbox'], deckA: [], deckB: [], bottom: []};
+const LAYOUT_WONAIR = {col1: ['cPlayer', 'cTabs', 'cFixed', 'cLog', 'auxCard'], col2: ['cScenes', 'cTvm', 'cPads', 'cRep'], col3: ['cLib'], col4: [], deckA: [], deckB: [], bottom: []};      // 14 Dec: wide ON AIR
+const LAYOUT_WDJ = {deckA: ['dkA'], col3: ['cXfade', 'cLib'], deckB: ['dkB'], col2: ['cScenes', 'cTvm', 'cPads'], col1: [], col4: [], bottom: []};      // 14 Dec: wide DJ
+const LAYOUT_WLIVE = {col1: ['cPlayer', 'cTabs', 'cFixed', 'cLog', 'auxCard'], col2: ['cScenes', 'cTvm', 'cPads'], col3: ['cLib'], col4: ['liveCard', 'cGuests', 'cInbox'], deckA: [], deckB: [], bottom: []};
 const VVIEW = false;      // 11 Dec: the POP OUT window was removed (Gianno)
 var WIDE = false, VPOP = false;     // (var: pvLive can run before this line)
 const HIDE = {onair: ['cXfade', 'cGuests', 'dkA', 'dkB', 'liveCard'], dj: ['cGuests', 'cLog', 'auxCard', 'cPlayer', 'liveCard', 'cTabs', 'cFixed'], live: ['cXfade', 'dkA', 'dkB', 'liveCard']};
@@ -1634,7 +1667,7 @@ function applyMode(m) {
   wideSet();
   document.body.className = m; $('#deckA').appendChild(deckEl('1')); $('#deckB').appendChild(deckEl('2'));
   $$('.modes [data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
-  Object.entries(m === 'live' && (WIDE || VVIEW) ? LAYOUT_WLIVE : m === 'dj' && WIDE ? LAYOUT_WDJ : LAYOUT[m]).forEach(([slot, ids]) => { const host = document.getElementById(slot); ids.forEach(id => { const el = document.getElementById(id); if (el) { host.appendChild(el); el.hidden = false; } }); });
+  Object.entries(m === 'live' && (WIDE || VVIEW) ? LAYOUT_WLIVE : m === 'dj' && WIDE ? LAYOUT_WDJ : m === 'onair' && WIDE && !document.documentElement.classList.contains('ch-eng') ? LAYOUT_WONAIR : LAYOUT[m]).forEach(([slot, ids]) => { const host = document.getElementById(slot); ids.forEach(id => { const el = document.getElementById(id); if (el) { host.appendChild(el); el.hidden = false; } }); });
   const wl_ = m === 'live' && (WIDE || VVIEW);
   HIDE[m].forEach(id => { if (wl_ && id === 'liveCard') return; const el = document.getElementById(id); if (el) el.hidden = true; });
   if (!wl_) ['liveCard', 'cInbox', 'cGuests'].forEach(id => { const el = document.getElementById(id); if (el && (el.parentNode.id === 'col4' || (id === 'cInbox' && el.parentNode.id === 'col1'))) { el.hidden = true; $('#col2').appendChild(el); } });
@@ -1759,49 +1792,58 @@ ${true ? `      <div class="row" style="gap:6px;flex-wrap:nowrap"><button class=
 }
 $('#gnAdd').onclick = () => api('live/guest_add', {name: $('#gnName').value, mode: $('#gnMode').value}).then(d => { if (d.error) return toast(d.error, 1); $('#gnName').value = ''; navigator.clipboard && navigator.clipboard.writeText(location.origin + '/guest/?t=' + encodeURIComponent(d.token)).catch(() => {}); toast('Guest invited – link copied, send it by WhatsApp'); lvLoad(); });
 // 11 Dec: WIDE layout on an ultrawide screen, and the video half in its own window (POP OUT) – both windows are one Studio
-// 14 Dec: Hype Ambiente / Latina – the Reports box (today's listeners, best / worst songs, this week, where). Every minute.
-function REP_MAIN() { return !document.documentElement.classList.contains('ch-eng') && WIDE && (MODE === 'live' || MODE === 'dj'); }      // Hype Radio: wide LIVE / DJ only
+// 14 Dec: the Reports box (today's listeners, the chart, best / worst songs, top artists, where). Every minute.
+function REP_MAIN() { return !document.documentElement.classList.contains('ch-eng') && WIDE && MODE === 'onair'; }      // Hype Radio: the wide ON AIR panel only
 function REP_ON() { return REP_MAIN() || (document.documentElement.classList.contains('ch-eng') && !document.documentElement.classList.contains('ch-tv') && MODE === 'onair'); }
 function repEsc(t) { return String(t ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]); }
+const REP_CC = {CW: 'Curaçao', NL: 'Netherlands', US: 'United States', DE: 'Germany', AW: 'Aruba', BQ: 'Bonaire', SX: 'Sint Maarten', SR: 'Suriname', BE: 'Belgium', GB: 'United Kingdom', FR: 'France', ES: 'Spain', CA: 'Canada', VE: 'Venezuela', CO: 'Colombia', DO: 'Dominican Rep.', '?': 'Unknown'};
 function repLoad() {
   if (!REP_ON() || document.hidden) return; $('#cRep').hidden = false; const MAIN = REP_MAIN();
-  const J = p => api(p).then(r => r && r.json ? r.json() : r).catch(() => null);
+  const J = p => api(p).catch(() => null);
   Promise.all([J('audstats?days=1&kind=all'), J('audtime?view=today'), J('aud24?by=song'), J('weekreport?w=0'), (window.__mainFetch || fetch)('/api/channels').then(r => r.json()).catch(() => null)]).then(([st, tm, b24, wk, chs]) => {
-    const tot = (st && st.totals && st.totals.radio) || {}, chId = (localStorage.getItem('hypeCh') || ''), ch = chs && (chs.channels || []).find(c => c.id === chId), L = (ch && ch.listeners) || {};
-    const now = L.current ?? ((L.mp3 || 0) + (L.hls || 0)), pk = tm && tm.peak_r, hm = t => new Date(t * 1000).toTimeString().slice(0, 5);
-    const k = (v, l, sub) => `<div><b>${v ?? '–'}</b><span>${l}</span>${sub ? `<small>${sub}</small>` : ''}</div>`, tv = (st && st.totals && st.totals.tv) || {};
-    if (MAIN) $('#rpKpi').innerHTML = k((tot.now || 0) + (tv.now || 0), 'now', 'radio ' + (tot.now || 0) + ' · TV ' + (tv.now || 0)) + k(tot.devices, 'radio today', (tot.sessions || 0) + ' sessions') +
-      k(tv.devices, 'TV today', (tv.sessions || 0) + ' sessions') + k(pk ? pk.n : null, 'radio peak', pk && pk.n ? 'at ' + hm(pk.at) : '') + k(tot.avg_min != null ? Math.round(tot.avg_min) + ' min' : null, 'average listen', tv.avg_min ? 'TV ' + Math.round(tv.avg_min) + ' min' : '');
-    else $('#rpKpi').innerHTML = k(now, 'listening now') + k(tot.devices, 'listeners today', (tot.sessions || 0) + ' sessions') + k(pk ? pk.n : null, 'peak today', pk && pk.n ? 'at ' + hm(pk.at) : '') +
-      k(tot.hours != null ? tot.hours + ' h' : null, 'listened in all') + k(tot.avg_min != null ? Math.round(tot.avg_min) + ' min' : null, 'average listen');
-    // the chart: today against a normal day (average of the last 30 days)
-    const sv = $('#rpChart'), S = (tm && tm.series) || [], N = (tm && tm.normal) || [], n = Math.max(144, S.length, N.length);
-    const V = x => (x.r || 0) + (MAIN ? x.tv || 0 : 0), mx = Math.max(1, ...S.map(V), ...N.map(V)), X = i => (i / (n - 1) * 288).toFixed(1), Y = v => (58 - (v || 0) / mx * 54).toFixed(1);
-    const line = (a, col, dash) => a.length ? `<polyline fill="none" stroke="${col}" stroke-width="1.6" ${dash ? 'stroke-dasharray="3 3"' : ''} vector-effect="non-scaling-stroke" points="${a.map(x => X(x.i) + ',' + Y(V(x))).join(' ')}"/>` : '';
-    const area = S.length ? `<polygon fill="var(--c,#05A9C6)" fill-opacity=".14" points="${X(S[0].i)},58 ${S.map(x => X(x.i) + ',' + Y(V(x))).join(' ')} ${X(S[S.length - 1].i)},58"/>` : '';
-    sv.innerHTML = area + line(N, '#55697D', true) + line(S, 'var(--c,#05A9C6)');
+    const tot = (st && st.totals && st.totals.radio) || {}, tv = (st && st.totals && st.totals.tv) || {}, chId = (localStorage.getItem('hypeCh') || ''), ch = chs && (chs.channels || []).find(c => c.id === chId), L = (ch && ch.listeners) || {};
+    const pk = tm && tm.peak_r, hm = t => new Date(t * 1000).toTimeString().slice(0, 5);
+    const k = (v, l, sub, cls) => `<div${cls ? ` class="${cls}"` : ''}><b>${v ?? '–'}</b><span>${l}</span>${sub ? `<small>${sub}</small>` : ''}</div>`;
+    if (MAIN) $('#rpKpi').innerHTML = k((tot.now || 0) + (tv.now || 0), 'Now', 'radio ' + (tot.now || 0) + ' · TV ' + (tv.now || 0), 'now') + k(tot.devices, 'Radio', 'today · ' + (tot.sessions || 0) + ' sessions') +
+      k(tv.devices, 'TV', 'today · ' + (tv.sessions || 0) + ' sessions') + k(pk ? pk.n : null, 'Peak', pk && pk.n ? 'radio at ' + hm(pk.at) : '') + k(tot.avg_min != null ? Math.round(tot.avg_min) + ' min' : null, 'Avg listen', tv.avg_min ? 'TV ' + Math.round(tv.avg_min) + ' min' : '');
+    else $('#rpKpi').innerHTML = k(L.current ?? ((L.mp3 || 0) + (L.hls || 0)), 'Now', 'listening', 'now') + k(tot.devices, 'Listeners', 'today · ' + (tot.sessions || 0) + ' sessions') + k(pk ? pk.n : null, 'Peak', pk && pk.n ? 'at ' + hm(pk.at) : '') +
+      k(tot.hours != null ? tot.hours + ' h' : null, 'Hours', 'listened today') + k(tot.avg_min != null ? Math.round(tot.avg_min) + ' min' : null, 'Avg listen', 'per session');
+    // the chart: today against a normal day (the average of the last 30 days), with the hour lines and a "now" marker
+    const sv = $('#rpChart'), S = (tm && tm.series) || [], N = (tm && tm.normal) || [], n = 288;      // (5-minute steps)
+    const V = x => (x.r || 0) + (MAIN ? x.tv || 0 : 0), mx = Math.max(1, ...S.map(V), ...N.map(V)) * 1.1, X = i => (i / (n - 1) * 288).toFixed(1), Y = v => (60 - v / mx * 58).toFixed(1);
+    const grid = [72, 144, 216].map(x => `<line x1="${x}" y1="0" x2="${x}" y2="60" stroke="#23496B" stroke-width="1" vector-effect="non-scaling-stroke" stroke-dasharray="2 3"/>`).join('');
+    const pts = a => a.map(x => X(x.i) + ',' + Y(V(x))).join(' ');
+    const area = S.length ? `<polygon fill="var(--c,#05A9C6)" fill-opacity=".16" points="${X(S[0].i)},60 ${pts(S)} ${X(S[S.length - 1].i)},60"/>` : '';
+    const nowX = S.length ? X(S[S.length - 1].i) : null;
+    sv.innerHTML = grid + area + (N.length ? `<polyline fill="none" stroke="#7F96AB" stroke-width="1.4" stroke-dasharray="3 3" vector-effect="non-scaling-stroke" points="${pts(N)}"/>` : '') +
+      (S.length ? `<polyline fill="none" stroke="var(--c,#05A9C6)" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke" points="${pts(S)}"/>` : '') +
+      (nowX ? `<line x1="${nowX}" y1="0" x2="${nowX}" y2="60" stroke="#F2F6FA" stroke-opacity=".5" stroke-width="1" vector-effect="non-scaling-stroke"/>` : '');
     $('#rpLa').textContent = MAIN ? 'today · radio + TV' : 'today';
     $('#rpBest').textContent = tm && tm.best_hour != null ? 'best hour on a normal day: ' + tm.best_hour + ':00' : '';
-    const row = (x, up) => { const d = (x.r1 || 0) - (x.r0 || 0); return `<li><span class="t" title="${repEsc(x.artist + ' – ' + x.title)}">${repEsc((x.artist ? x.artist + ' – ' : '') + x.title)}</span><span class="n ${up ? 'up' : 'dn'}">${d > 0 ? '+' : ''}${+d.toFixed(1)}</span></li>`; };
-    const best = ((b24 && b24.best) || []).filter(x => (x.r1 || 0) > (x.r0 || 0)).slice(0, 3), worst = ((b24 && b24.worst) || []).filter(x => (x.r1 || 0) < (x.r0 || 0)).slice(0, 3);
+    const song = x => `<span class="t" title="${repEsc((x.artist ? x.artist + ' – ' : '') + x.title)}">${repEsc(x.title)}${x.artist ? ` <em>· ${repEsc(x.artist)}</em>` : ''}</span>`;
+    const row = (x, up) => { const d = +((x.r1 || 0) - (x.r0 || 0) + (MAIN ? (x.v1 || 0) - (x.v0 || 0) : 0)).toFixed(1); return `<li>${song(x)}<span class="dl ${up ? 'up' : 'dn'}">${up ? '▲' : '▼'} ${Math.abs(d)}</span></li>`; };
+    const dd = x => (x.r1 || 0) - (x.r0 || 0) + (MAIN ? (x.v1 || 0) - (x.v0 || 0) : 0);
+    const best = ((b24 && b24.best) || []).filter(x => dd(x) > 0).slice(0, 4), worst = ((b24 && b24.worst) || []).filter(x => dd(x) < 0).slice(0, 4);
     $('#rpUp').innerHTML = best.length ? best.map(x => row(x, true)).join('') : '<li class="empty">nothing yet</li>';
     $('#rpDn').innerHTML = worst.length ? worst.map(x => row(x, false)).join('') : '<li class="empty">nothing yet</li>';
-    const T = (wk && wk.totals) || {};
-    $('#rpWkS').textContent = wk ? (T.songs || 0) + ' songs played · ' + (T.unique_songs || 0) + ' different' : '';
-    $('#rpTop').innerHTML = ((wk && wk.top_artists) || []).slice(0, 4).map(([a, c]) => `<li><span class="t">${repEsc(a)}</span><span class="n m">${c}×</span></li>`).join('') || '<li class="empty">nothing yet</li>';
-    const cs = ((st && st.countries) || []).slice(0, 5);
-    $('#rpWhere').innerHTML = cs.length ? cs.map(c => `<span title="${repEsc((c.cities || []).map(x => x[0]).join(', '))}"><b>${repEsc(c.name)}</b> ${c.devices}</span>`).join('') : '<span class="empty">nobody yet</span>';
+    const bars = (a, lab, val, sfx) => { const m = Math.max(1, ...a.map(val)); return a.map(x => `<li><div class="bar"><i style="width:${Math.round(val(x) / m * 100)}%"></i><span>${lab(x)}</span></div><b>${val(x)}${sfx}</b></li>`).join(''); };
+    const T = (wk && wk.totals) || {}, ta = ((wk && wk.top_artists) || []).slice(0, 4);
+    $('#rpWkS').textContent = wk ? 'this week · ' + (T.songs || 0) + ' songs' : '';
+    $('#rpTop').innerHTML = ta.length ? bars(ta, x => repEsc(x[0]), x => x[1], '×') : '<li class="empty">nothing yet</li>';
+    const cs = ((st && st.countries) || []).slice().sort((a, b) => (b.devices || 0) - (a.devices || 0)).slice(0, 4);
+    $('#rpWhere').innerHTML = cs.length ? bars(cs, c => repEsc(REP_CC[c.name] || c.name) + ((c.cities || [])[0] ? ` <em style="font-style:normal;color:var(--mut)">· ${repEsc(c.cities[0][0])}</em>` : ''), c => c.devices || 0, '') : '<li class="empty">nobody yet</li>';
     const often = (wk && wk.too_often) || [];
-    $('#rpOften').textContent = often.length ? '⚠ played too often this week: ' + often.slice(0, 2).map(x => Array.isArray(x) ? x[0] : x).join(', ') + (often.length > 2 ? ' +' + (often.length - 2) : '') : '';
+    $('#rpOften').textContent = often.length ? 'Played too often this week: ' + often.slice(0, 2).map(x => Array.isArray(x) ? x[0] : x).join(', ') + (often.length > 2 ? ' +' + (often.length - 2) : '') : '';
+    $('#rpUpd').textContent = 'updated ' + new Date().toTimeString().slice(0, 5);
   });
 }
 setTimeout(repLoad, 800); setInterval(repLoad, 60000); document.addEventListener('visibilitychange', () => { if (!document.hidden) repLoad(); });
 function wideSet() {      // the wide layout is the LIVE panel on a wide screen (ON AIR and DJ stay as they were)
-  const w = !VVIEW && innerWidth >= 2400 && (MODE === 'live' || MODE === 'dj'); WIDE = w;      // (14 Dec: DJ too)
+  const w = !VVIEW && innerWidth >= 2400 && (MODE === 'live' || MODE === 'dj' || (MODE === 'onair' && !document.documentElement.classList.contains('ch-eng'))); WIDE = w;      // (stations: ON AIR stays normal)      // (14 Dec: DJ too)
   document.documentElement.classList.toggle('wide', w); document.documentElement.classList.toggle('vview', VVIEW && MODE === 'live');
   if (SC_KIDS) scSplit();
 }
-function wideCheck() { const was = WIDE; wideSet(); if (was !== WIDE && (MODE === 'live' || MODE === 'dj')) applyMode(MODE); fitLists(); }
+function wideCheck() { const was = WIDE; wideSet(); if (was !== WIDE) applyMode(MODE); fitLists(); }
 // the scenes card in two parts on a wide screen / in the video window: preview + slots left, scene buttons right (the same elements, moved)
 const SC_SIDE = false;      // 11 Dec try-out: false = the scenes UNDER the preview (true = beside it, as before)
 var SC_KIDS = [...$('#cScenes').children], SC_LEFT = ['pvBox', 'pvDec', 'slotsBox'];
