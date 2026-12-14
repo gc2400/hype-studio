@@ -2221,7 +2221,8 @@ class Engine:
                 self.plan[ia] = W; self.picker.note(W)                  # the winner takes the place of the song the hour plan had there
                 W["voted"] = {"a": na, "b": nb, "win": win}
                 log.info("listeners decide: %s – %s (A %d : B %d)", W.get("artist"), W.get("title"), na, nb)
-                vote_end(v, "close", win)
+                # 15 Dec: no votes at all -> "cancel": the bar goes without "YOU CHOSE" (nobody chose); A simply plays
+                vote_end(v, "close" if na + nb > 0 else "cancel", win)
             else: vote_end(v, "cancel")
             return
         if self.liq_next or VOTE.get("song") == self.now.get("id"): return
