@@ -31,8 +31,18 @@ html.wide .wrap,html.vview .wrap{max-width:none}
 html.wide:not(.ch-eng) .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,2fr);align-items:start}
 html.wide:not(.ch-eng) #col4{order:1}html.wide:not(.ch-eng) #col3{order:2}html.wide:not(.ch-eng) #col1{order:3}html.wide:not(.ch-eng) #col2{order:4}
 /* 14 Dec: wide ON AIR panel (Hype Radio): Reports (its own column) | player + playlist | video | library – the same order as the normal ON AIR */
-html.wide:not(.ch-eng) body.onair .cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,2fr) minmax(0,1fr)}
-html.wide:not(.ch-eng) body.onair #col4{order:1}html.wide:not(.ch-eng) body.onair #col1{order:2}html.wide:not(.ch-eng) body.onair #col2{order:3}html.wide:not(.ch-eng) body.onair #col3{order:4}
+/* 14 Dec: … and media + pads on the far right: Reports | player + playlist | video (preview + scenes) | library | media + pads */
+html.wide:not(.ch-eng) body.onair .cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr)}
+html.wide:not(.ch-eng) body.onair #col4{order:1}html.wide:not(.ch-eng) body.onair #col1{order:2}html.wide:not(.ch-eng) body.onair #col2{order:3}html.wide:not(.ch-eng) body.onair #col3{order:4}html.wide:not(.ch-eng) body.onair #deckB{order:5}
+html.wide:not(.ch-eng) body.onair .cols>#col2{display:flex;flex-direction:column}
+html.wide:not(.ch-eng) body.onair #deckB #tvPads,html.wide:not(.ch-eng) body.onair #deckB #pads{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+html.wide:not(.ch-eng) body.onair #deckB .pad,html.wide:not(.ch-eng) body.onair #deckB .padadd{height:76px;min-height:76px;font-size:14px}
+html.wide:not(.ch-eng) body.onair #deckB #scenes .scene{min-height:62px;font-size:14px}
+html.wide:not(.ch-eng) body.onair #deckB .camgrid .scene{min-height:50px;font-size:13px}
+html.wide:not(.ch-eng) body.onair #deckB>#cTvm:not([hidden]){display:flex!important}
+html.wide:not(.ch-eng) body.onair #deckB>#cPads:not([hidden]){display:flex!important}
+html.wide:not(.ch-eng) body.onair #deckB .pmtab{display:none}
+html.wide:not(.ch-eng) body.onair #deckB .pmlab{display:inline}
 /* 14 Dec: wide DJ panel: deck A | crossfader + library | deck B | video (the same video half as the wide LIVE panel) */
 html.wide:not(.ch-eng) body.dj #deckA{order:1}html.wide:not(.ch-eng) body.dj #col3{order:2}html.wide:not(.ch-eng) body.dj #deckB{order:3}html.wide:not(.ch-eng) body.dj #col2{order:4}
 html.wide.vpop:not(.ch-eng) .cols{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}
@@ -1512,7 +1522,7 @@ const LAYOUT = {
   dj:    {deckA: ['dkA', 'cScenes'], col2: ['cXfade', 'cLib'], deckB: ['dkB', 'cTvm', 'cPads'], col1: [], col3: [], bottom: []},
   live:  {col1: ['cPlayer', 'cTabs', 'cFixed', 'cLog', 'auxCard'], col2: ['cScenes', 'cGuests'], col3: ['cTvm', 'cPads', 'cLib'], deckA: [], deckB: [], bottom: []}};
 // 11 Dec: wide screen / video window – LIVE keeps media + pads in the video half and the library in the audio half
-const LAYOUT_WONAIR = {col1: ['cPlayer', 'cTabs', 'cFixed', 'cLog', 'auxCard'], col2: ['cScenes', 'cTvm', 'cPads'], col3: ['cLib'], col4: ['cRep'], deckA: [], deckB: [], bottom: []};      // 14 Dec: wide ON AIR
+const LAYOUT_WONAIR = {col1: ['cPlayer', 'cTabs', 'cFixed', 'cLog', 'auxCard'], col2: ['cScenes'], col3: ['cLib'], col4: ['cRep'], deckA: [], deckB: ['cTvm', 'cPads'], bottom: []};      // 14 Dec: wide ON AIR
 const LAYOUT_WDJ = {deckA: ['dkA'], col3: ['cXfade', 'cLib'], deckB: ['dkB'], col2: ['cScenes', 'cTvm', 'cPads'], col1: [], col4: [], bottom: []};      // 14 Dec: wide DJ
 const LAYOUT_WLIVE = {col1: ['cPlayer', 'cTabs', 'cFixed', 'cLog', 'auxCard'], col2: ['cScenes', 'cTvm', 'cPads'], col3: ['cLib'], col4: ['liveCard', 'cGuests', 'cInbox'], deckA: [], deckB: [], bottom: []};
 const VVIEW = false;      // 11 Dec: the POP OUT window was removed (Gianno)
