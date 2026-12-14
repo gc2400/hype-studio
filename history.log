@@ -773,3 +773,4 @@
 2026-12-14T14:27:33 ok c0014ad8 Player waveform drawn at its real size: START / MIX text no longer stretched
 2026-12-14T14:41:41 ok bed5b350 Engine: mixes recognised on every station (LATINA/MIXES/… like MIXES/…): never in the filler, no crossfade into / out of a mix, their own Mixes section in the Library
 2026-12-14T16:22:03 ok 3b84ac54 Library Move to: a song can move to another station's folder of the same section (Hype Radio -> Hype Ambiente); its folder, genre and station follow
+2026-12-14T23:29:11 ok 465a5deb Guest link: DJ / music – stereo option (mixer / controller in stereo, 256 kbps, no voice filters)

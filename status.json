@@ -1,19 +1,17 @@
 {
- "time": "2026-12-14T16:22:03",
+ "time": "2026-12-14T23:29:11",
  "result": "ok",
- "commit": "3b84ac5435e467c04490c3031852dd7d249613c7",
- "subject": "Library Move to: a song can move to another station's folder of the same section (Hype Radio -> Hype Ambiente); its folder, genre and station follow",
+ "commit": "465a5deb385730dca13a0b9fe67a3d77168ba9c1",
+ "subject": "Guest link: DJ / music \u2013 stereo option (mixer / controller in stereo, 256 kbps, no voice filters)",
  "log": [
-  "16:21:18 update bed5b350 \u2192 3b84ac54 \u00b7 1 file(s): engine/engine.py",
-  "16:21:18 restart hype-engine@*",
-  "16:21:18 restart hype-engine",
-  "16:22:03 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "23:29:11 update 3b84ac54 \u2192 465a5deb \u00b7 1 file(s): web/guest/index.html",
+  "23:29:11 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
-  "song": "Kevv. x Qshans x IvanO \u2013 Bontardi",
-  "listeners": 10,
+  "song": "Shakira x Be\u00e9le \u2013 ALGO T\u00da",
+  "listeners": 5,
   "obs": true,
-  "seg_age": 0.8,
+  "seg_age": 1.4,
   "problems": [],
   "ok": true
  },
