@@ -771,3 +771,4 @@
 2026-12-14T11:55:33 ok c5d8865e Wide ON AIR: media + pads on the far right; dots window tab Streams -> Radio
 2026-12-14T11:59:42 ok 5cf38276 Wide ON AIR: media + pads and video as wide as in LIVE / DJ; dots window: Streams tab, 'Radio' heading
 2026-12-14T14:27:33 ok c0014ad8 Player waveform drawn at its real size: START / MIX text no longer stretched
+2026-12-14T14:41:41 ok bed5b350 Engine: mixes recognised on every station (LATINA/MIXES/… like MIXES/…): never in the filler, no crossfade into / out of a mix, their own Mixes section in the Library

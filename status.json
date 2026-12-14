@@ -1,17 +1,19 @@
 {
- "time": "2026-12-14T14:27:33",
+ "time": "2026-12-14T14:41:41",
  "result": "ok",
- "commit": "c0014ad8ff9fcc45e0efa279a52e5a2f9901bb95",
- "subject": "Player waveform drawn at its real size: START / MIX text no longer stretched",
+ "commit": "bed5b3500dadf93c98f1329480aebfebfc6bccf5",
+ "subject": "Engine: mixes recognised on every station (LATINA/MIXES/\u2026 like MIXES/\u2026): never in the filler, no crossfade into / out of a mix, their own Mixes section in the Library",
  "log": [
-  "14:27:33 update 5cf38276 \u2192 c0014ad8 \u00b7 1 file(s): web/panel/index.html",
-  "14:27:33 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "14:40:56 update c0014ad8 \u2192 bed5b350 \u00b7 1 file(s): engine/engine.py",
+  "14:40:56 restart hype-engine@*",
+  "14:40:56 restart hype-engine",
+  "14:41:41 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
  ],
  "guard": {
-  "song": "Langa \u2013 Bottega",
+  "song": "Karol G x Judeline x rusowsky \u2013 BbY WOW",
   "listeners": 7,
   "obs": true,
-  "seg_age": 0.7,
+  "seg_age": 1.2,
   "problems": [],
   "ok": true
  },
