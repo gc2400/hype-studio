@@ -394,7 +394,6 @@ html[data-station] .card.hi{border-color:var(--line2)}
     Promise.all([fetch('/api/inbox', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).catch(() => null), fetch('/api/listener_pads', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).catch(() => null)])
       .then(([a, b]) => { if (a && a.items) INB = a; if (b && b.items) INL = b.items; inDot(); inRender(); });
   }
-  if (document.documentElement.classList.contains('ch-eng')) h.querySelector('#stIn').hidden = true;
   inLoad(); setInterval(() => { if (!document.hidden) inLoad(); }, 20000);
   addEventListener('storage', e => { if (e.key === 'hypeInSeen') { inDot(); inRender(); } });
   // radio listeners and TV viewers right now, in the radio and TV dots
