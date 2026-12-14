@@ -756,3 +756,4 @@
 2026-12-13T12:41:02 ok 0b603d21 Library ✎ rename: a file that now has 'Artist - Title' loses the 'no artist' warning and plays again
 2026-12-13T12:44:54 ok 12da5c04 Waveforms: a file replaced under the same name gets a new waveform (38 jingles + 90 songs showed the old one)
 2026-12-14T10:37:15 ok e7ffec50 Inbox in the header: an INBOX dot (yellow with the number of new items) and an Inbox tab next to Streams / Log, on every page; the inbox card off ON AIR (stays in the wide LIVE panel)
+2026-12-14T10:39:21 ok 6ddaeb51 Header INBOX dot + tab on every Studio page (also the stations' pages)
