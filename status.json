@@ -1,17 +1,17 @@
 {
- "time": "2026-12-14T11:00:06",
+ "time": "2026-12-14T11:08:21",
  "result": "ok",
- "commit": "fcff459d0fa517d5c2b2e66f64b71f27cdd7542a",
- "subject": "Header: REC idle with the same dark fill as the button groups",
+ "commit": "c152a58b078742b52110c2092832be75c5469df6",
+ "subject": "Panel: wide DJ (deck A | crossfader + library | deck B | video half like the wide LIVE)",
  "log": [
-  "11:00:05 update c080d3a8 \u2192 fcff459d \u00b7 1 file(s): web/panel/header.js",
-  "11:00:06 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "11:08:21 update fcff459d \u2192 c152a58b \u00b7 1 file(s): web/panel/index.html",
+  "11:08:21 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
-  "song": "Kempi X Jaido X Devi Dev \u2013 Thuis Kom",
+  "song": "Maisak x Jay Wheeler \u2013 Casi Algo",
   "listeners": 6,
   "obs": true,
-  "seg_age": 1.9,
+  "seg_age": 0.5,
   "problems": [],
   "ok": true
  },
