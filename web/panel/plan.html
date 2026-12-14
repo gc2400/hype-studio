@@ -360,6 +360,7 @@ input[type=date]{background:var(--deep,#071A2B);color:var(--txt,#F2F6FA);border:
         <label class="muted" style="display:flex;flex-direction:column;gap:6px">Colour<input type="color" id="ckColor" style="width:60px;height:40px;border:0;background:none;padding:0"></label>
       </div>
       <label class="row" style="gap:8px;font-size:13px"><input type="checkbox" id="ckResume" style="width:20px;height:20px;accent-color:var(--y)"><span><b>Continue where it left off</b>: the next hour continues with the next slot. Off = the clock starts at slot 1 every hour.</span></label>
+      <label class="row" style="gap:8px;font-size:13px"><input type="checkbox" id="ckVote" style="width:20px;height:20px;accent-color:var(--y)"><span><b>Listeners decide</b>: every song, listeners vote on the website, in the app and on TV which of the next 2 songs plays. The winner plays; with no votes or a tie, the first one plays.</span></label>
       <div style="overflow-x:auto">
       <table class="slots">
         <thead><tr><th>#</th><th>Type</th><th>Which</th><th>How many</th><th>Start</th><th></th></tr></thead>
@@ -490,6 +491,8 @@ const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAl
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 const authed = r => { if (r.status === 401) { location.href = '/login?next=' + encodeURIComponent(location.pathname); throw new Error('login'); } return r; };
 const get = p => fetch('../api/' + p).then(authed).then(r => r.json());
+let VOTECL = [];      // 14 Dec: the hour plans where the listeners decide (A or B every song)
+fetch('../api/vote').then(r => r.json()).then(d => { VOTECL = d.clocks || []; if (typeof renderCK === 'function') try { renderCK(); } catch (e) {} }).catch(() => {});
 const post = (p, d) => fetch('../api/' + p, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(d || {})}).then(authed).then(async r => { const j = await r.json(); if (!r.ok) throw new Error(j.error || 'error'); return j; });
 function toast(t, err) { const e = $('#toast'); e.textContent = t; e.className = 'toast show' + (err ? ' err' : ''); clearTimeout(e._t); e._t = setTimeout(() => e.className = 'toast', 2400); }
 $$('.tab').forEach(b => b.onclick = () => { $$('.tab').forEach(x => x.classList.toggle('on', x === b)); ['wk', 'sh', 'pl', 'ck', 'sc', 'fx', 'ov', 'os', 'ad', 'rc', 'tv'].forEach(t => { const x = $('#tab-' + t); if (x) x.hidden = t !== b.dataset.tab; }); if (b.dataset.tab === 'tv') tvGridLoad(); tabChanged(b); if (b.dataset.tab === 'wk') wkLoad(); if (b.dataset.tab === 'sh') shLoad(); if (b.dataset.tab === 'rc') arLoad(); if (b.dataset.tab === 'sc') loadSchedule(); if (b.dataset.tab === 'ov') loadOv(); if (b.dataset.tab === 'fx') loadFx(); if (b.dataset.tab === 'os') loadOs(); });
@@ -704,11 +707,11 @@ const KINDS = [['playlist', 'Playlist'], ['folder', 'Folder'], ['showjingle', 'S
 const STARTS = [['continue', 'Where it left off'], ['start', 'From the start'], ['random', 'Random place']];
 function renderCK() {
   const cq = nf($('#ckQ').value);
-  $('#ckList').innerHTML = CK.filter(c => !cq || nf(c.name).includes(cq)).map(c => `<button class="li ${ck && ck.id === c.id ? 'sel' : ''}" data-id="${c.id}"><span class="dot" style="background:${esc(c.color)}"></span><div style="flex:1"><b>${esc(c.name)}</b><br><span>${c.slots.length} slots${c.resume ? ' · continues' : ' · from the top'}</span></div></button>`).join('') || '<span class="muted">No clocks yet.</span>';
+  $('#ckList').innerHTML = CK.filter(c => !cq || nf(c.name).includes(cq)).map(c => `<button class="li ${ck && ck.id === c.id ? 'sel' : ''}" data-id="${c.id}"><span class="dot" style="background:${esc(c.color)}"></span><div style="flex:1"><b>${esc(c.name)}</b><br><span>${c.slots.length} slots${c.resume ? ' · continues' : ' · from the top'}${VOTECL.includes(c.id) ? ' · <b style="color:var(--y)">listeners decide</b>' : ''}</span></div></button>`).join('') || '<span class="muted">No clocks yet.</span>';
   $$('#ckList [data-id]').forEach(b => b.onclick = () => openCK(CK.find(c => c.id == b.dataset.id)));
 }
 function openCK(c) {
-  if (innerWidth < 760) setTimeout(() => { const e = document.querySelector('#ckEdit'); if (e) e.scrollIntoView({behavior: 'smooth', block: 'start'}); }, 80); ck = JSON.parse(JSON.stringify(c)); $('#ckEdit').hidden = false; $('#ckName').value = ck.name;  $('#ckColor').value = ck.color || '#05A9C6'; $('#ckResume').checked = !!ck.resume; $('#ckDel').hidden = !ck.id; renderSlots(); renderCK(); }
+  if (innerWidth < 760) setTimeout(() => { const e = document.querySelector('#ckEdit'); if (e) e.scrollIntoView({behavior: 'smooth', block: 'start'}); }, 80); ck = JSON.parse(JSON.stringify(c)); $('#ckEdit').hidden = false; $('#ckName').value = ck.name;  $('#ckColor').value = ck.color || '#05A9C6'; $('#ckResume').checked = !!ck.resume; $('#ckVote').checked = VOTECL.includes(ck.id); $('#ckDel').hidden = !ck.id; renderSlots(); renderCK(); }
 function refOptions(s) {
   if (s.kind === 'playlist') return PL.map(p => [String(p.id), p.name + ' (' + p.count + ')']);
   if (s.kind === 'folder') return [...(s.ref && !FOLD.music.includes(s.ref) ? [[s.ref, s.ref + ' (not uploaded yet)']] : []), ...FOLD.music.map(f => [f, f + ' (' + (FOLD.counts[f] || 0) + ')'])];
@@ -743,7 +746,9 @@ $('#slotAdd').onclick = () => { ck.slots.push({kind: 'playlist', ref: '', amount
 $('#ckNew').onclick = () => openCK({id: null, name: '', color: '#05A9C6', resume: false, slots: [{kind: 'id', ref: 'IDS', amount: 1, start: 'continue'}]});
 $('#ckSave').onclick = () => { ck.name = $('#ckName').value; ck.color = $('#ckColor').value; ck.resume = $('#ckResume').checked; 
   if (ck.slots.some(s => ['playlist', 'folder', 'song', 'file'].includes(s.kind) && !s.ref)) return toast('Choose what to play in every slot', 1);
-  post('plan/save_clock', ck).then(r => { toast('Clock saved – the log is updated'); return loadAll().then(() => openCK(CK.find(c => c.id === r.id))); }).catch(e => toast(e.message, 1)); };
+  const vote_ = $('#ckVote').checked;
+  post('plan/save_clock', ck).then(r => post('cmd/vote_clock', {clock_id: r.id, on: vote_}).then(v => { VOTECL = v.clocks || VOTECL; return r; }))
+    .then(r => { toast('Clock saved – the log is updated'); return loadAll().then(() => openCK(CK.find(c => c.id === r.id))); }).catch(e => toast(e.message, 1)); };
 $('#ckDel').onclick = () => { if (confirm('Delete clock "' + ck.name + '"? Hours that use it fall back to the first clock.')) post('plan/delete_clock', {id: ck.id}).then(() => { ck = null; $('#ckEdit').hidden = true; toast('Deleted'); loadAll(); }); };
 
 /* ---------------- schedule ---------------- */

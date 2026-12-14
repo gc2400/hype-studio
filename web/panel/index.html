@@ -75,6 +75,10 @@ html:is(.wide,.vview):not(.ch-eng) #col2 .pads{grid-template-columns:repeat(auto
 #cueDlg .cdf{flex-wrap:wrap;row-gap:8px}#cueDlg .cdf .cdkeys{flex-basis:100%;order:10}#cueDlg .cdf #tpBox .lab{white-space:nowrap}#cueDlg .cdf #tpSel{min-width:110px}
 #cueDlg .cdf .btn.sm{white-space:nowrap}
 #cGuests .gcard,#cGuests .gcard.on{border-color:var(--line);box-shadow:none}#cGuests .gcard.nopic{grid-template-columns:minmax(0,1fr)!important}#cGuests .gcard.nopic video{display:none}      /* 13 Dec: every LIVE panel – guest picture only with 👁 */
+#npVote{display:flex;align-items:center;gap:8px;background:#0B2236;border:1px solid #23496B;border-radius:9px;padding:6px 10px;font-size:12.5px;min-width:0}
+#npVote b{color:var(--y);font-weight:800;white-space:nowrap}#npVote .o{flex:1;min-width:0;display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#npVote .o.w{color:#fff}#npVote .n{font:800 13px 'JetBrains Mono',monospace;color:var(--y)}#npVote .x{background:none;border:0;color:var(--mut);cursor:pointer;font-size:14px;padding:0 2px}
+#npVote .t{font:700 11px 'JetBrains Mono',monospace;color:var(--mut);white-space:nowrap}
 #cInbox{display:none}
 /* 14 Dec: the station's Reports box (Hype Ambiente / Latina only) */
 /* 14 Dec: the Reports box – Hype Ambiente / Latina: above the pads; Hype Radio: the wide ON AIR panel, under the video part */
@@ -153,6 +157,7 @@ html:is(.wide,.vview):not(.ch-eng) body.live #cGuests>.row.between{flex-wrap:wra
           </div>
         </div>
         <div class="row" style="flex-wrap:nowrap;gap:5px;overflow:hidden"><span class="chip" id="npOnair" style="background:var(--r);color:#1A0207;white-space:nowrap">● ON AIR</span><span class="chip" id="npFolder" style="background:#2B2500;color:var(--y);overflow:hidden;text-overflow:ellipsis">–</span><span class="chip" id="npMode">–</span><span class="chip" id="npFire" hidden title="🔥 votes for this song (Hype Live, updated about every minute)" style="background:#3A1A00;color:#FFB54D;white-space:nowrap"></span></div>
+        <div class="vote" id="npVote" hidden></div>      <!-- 14 Dec: Listeners decide – the vote on the next song -->
         <div class="wwrap" id="waveWrap"><canvas class="wave" id="wave" width="800" height="96" style="height:46px" aria-label="Waveform of the song on air"></canvas><button class="wlock" id="waveLock" title="Locked – click to unlock, then click in the waveform to jump (locks again by itself)" aria-label="Unlock jumping in the song"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div>
         <div class="tp">
           <button class="btn ib" id="bPlay" aria-label="Play" title="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7z" fill="currentColor"/></svg></button>
@@ -1856,6 +1861,21 @@ function repLoad() {
   });
 }
 setTimeout(repLoad, 800); setInterval(repLoad, 60000); document.addEventListener('visibilitychange', () => { if (!document.hidden) repLoad(); });
+// 14 Dec: Listeners decide – the running vote under the song (A : B, time left), every 3 s while one runs, else every 15 s
+let VOTEP = 0;
+function voteLoad() {
+  if (document.hidden) return;
+  api('vote').then(d => {
+    const v = d && d.cur, el = $('#npVote');
+    if (!v || v.shown === false) { el.hidden = true; return; }
+    const n = v.votes || {}, a = +n.a || 0, b = +n.b || 0, left = Math.max(0, Math.round(v.closes - Date.now() / 1000));
+    const o = (x, k, c) => `<span class="o${c ? ' w' : ''}" title="${esc(x.artist + ' – ' + x.title)}">${k} · ${esc(x.title)} <span class="n">${k === 'A' ? a : b}</span></span>`;
+    el.innerHTML = `<b>VOTE</b>${o(v.a, 'A', a >= b)}${o(v.b, 'B', b > a)}<span class="t">${v.shown ? Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0') : 'opening…'}</span><button class="x" title="Stop this vote – the next song plays as planned">✕</button>`;
+    el.querySelector('.x').onclick = () => cmd('vote_cancel', {}).then(voteLoad);
+    el.hidden = false;
+  }).catch(() => {});
+}
+setInterval(() => { VOTEP++; if (!$('#npVote').hidden || VOTEP % 5 === 0) voteLoad(); }, 3000); setTimeout(voteLoad, 1500);
 function wideSet() {      // the wide layout is the LIVE panel on a wide screen (ON AIR and DJ stay as they were)
   const w = !VVIEW && innerWidth >= 2400 && (MODE === 'live' || MODE === 'dj' || (MODE === 'onair' && !document.documentElement.classList.contains('ch-eng'))); WIDE = w;      // (stations: ON AIR stays normal)      // (14 Dec: DJ too)
   document.documentElement.classList.toggle('wide', w); document.documentElement.classList.toggle('vview', VVIEW && MODE === 'live');

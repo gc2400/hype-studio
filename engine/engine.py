@@ -2109,6 +2109,8 @@ class Engine:
             if self.stop_at_end and self.liq_next: self.take_back_next()
             self.recover_stuck()
             self.dead_air(c)
+            try: self.vote_step(c)        # 14 Dec: "Listeners decide" hours – the listeners pick the next song (A or B)
+            except Exception as ex: log.warning("vote: %s", ex)
             self.push_next(c)
             if self.liq_next and "pushed" not in self.liq_next: self.liq_next["pushed"] = time.time()
             self.save_plan()
@@ -2117,6 +2119,54 @@ class Engine:
                 self._up_w = up
                 try: jdump(up, SP("/var/lib/hype/upcoming.json"))
                 except Exception: pass
+    # ---------------- 14 Dec: "Listeners decide" – every song, the listeners vote which of 2 songs plays next ----------------
+    def vote_cands(self):
+        """The 2 options: the first two songs of the hour plan in Up next (not yours, no fixed-time item, no Top 10 countdown),
+        with nothing but jingles before the first. None when Up next doesn't start that way."""
+        ok = lambda p_: p_.get("src") == "clock" and p_.get("section") == "music" and not p_.get("event") and not p_.get("fixed") and not p_.get("hour_T") and not is_mixf(p_.get("folder"))
+        ia = None
+        for i, p_ in enumerate(self.plan):
+            if ok(p_): ia = i; break
+            if p_.get("section") != "jingles" or p_.get("src") != "clock": return None
+        if ia is None: return None
+        ib = next((j for j in range(ia + 1, len(self.plan)) if ok(self.plan[j])), None)
+        if ib is None or ib > ia + 3: return None
+        return ia, ib
+    def vote_step(self, c):
+        v = VOTE.get("cur"); now = time.time()
+        live_ = getattr(self.live, "live", False) if hasattr(self, "live") else False
+        if not self.auto or self.stopped or self.stop_at_end or live_ or self.dj or not self.now.get("path") or self.decks_hold():
+            if v: vote_end(v, "cancel")
+            return
+        end = (self.now.get("started") or now) + self.length(self.now)
+        if v:
+            ids = [p_.get("id") for p_ in self.plan]
+            if v["song"] != self.now.get("id") or v["a"]["id"] not in ids or v["b"]["id"] not in ids or self.liq_next:
+                vote_end(v, "cancel"); return                        # Up next changed by hand / the song was skipped: no vote this time
+            if now < v["closes"]: return
+            n = dict(v.get("votes") or {}); na, nb = int(n.get("a") or 0), int(n.get("b") or 0)
+            if v.get("shown"):
+                win = "b" if nb > na else "a"                         # a tie or no votes: Studio's own first pick (A)
+                ia = ids.index(v["a"]["id"]); ib = ids.index(v["b"]["id"])
+                W = self.plan[ib] if win == "b" else self.plan[ia]
+                del self.plan[ib]; self.plan[ia] = W                   # the winner takes A's place, the other one goes
+                W["voted"] = {"a": na, "b": nb, "win": win}
+                log.info("listeners decide: %s – %s (A %d : B %d)", W.get("artist"), W.get("title"), na, nb)
+                vote_end(v, "close", win)
+            else: vote_end(v, "cancel")
+            return
+        if self.liq_next or VOTE.get("song") == self.now.get("id"): return
+        VOTE["song"] = self.now.get("id")                             # one try per song
+        if end - now < VOTE_MIN_OPEN + VOTE_CLOSE_LEAD: return          # too little left of this song
+        clocks = set(planner.get_setting(c, "vote_clocks", []) or [])
+        if not clocks or planner.clock_for(c, end + 1) not in clocks: return
+        ab = self.vote_cands()
+        if not ab: return
+        A, B = self.plan[ab[0]], self.plan[ab[1]]
+        opt = lambda it, k: {"key": k, "id": it["id"], "artist": it.get("artist") or "", "title": it.get("title") or "", "art": vote_art(it)}
+        v = {"id": uuid.uuid4().hex[:12], "song": self.now.get("id"), "opened": now, "closes": end - VOTE_CLOSE_LEAD,
+             "a": opt(A, "a"), "b": opt(B, "b"), "now": {"artist": self.now.get("artist") or "", "title": self.now.get("title") or ""}, "votes": {"a": 0, "b": 0}}
+        VOTE["cur"] = v; threading.Thread(target=vote_open, args=(v,), daemon=True).start()
     def dead_air(self, c):
         """The radio is empty while the engine thinks a song is still playing: after the radio (Liquidsoap) and/or the engine
         restarted (e.g. Ubuntu's automatic updates restart services), the engine waits for the end of the song it remembers,
@@ -2487,6 +2537,15 @@ class Engine:
                 self.tv.auto = True; self.tv.hold_song = False; self.tv.scene = None
                 if self.now: self.tv.set_scene(tv_scene())
                 return {"ok": True, "auto": True}
+            elif action == "vote_clock":       # 14 Dec: Planning → an hour plan → "Listeners decide" on / off
+                cid_ = int(d.get("clock_id") or 0)
+                if not cid_: return {"ok": False, "error": "no hour plan"}
+                L_ = [x for x in (planner.get_setting(c, "vote_clocks", []) or []) if x != cid_] + ([cid_] if d.get("on") else [])
+                planner.set_setting(c, "vote_clocks", L_); return {"ok": True, "clocks": L_}
+            elif action == "vote_cancel":      # the panel: stop this song's vote (the plan stays as it was)
+                v_ = VOTE.get("cur")
+                if v_: vote_end(v_, "cancel")
+                return {"ok": True}
             elif action == "inbox_done":       # ✓ on an inbox item: handled, also in Hype Live
                 ids = [x for x in (d.get("ids") or [d.get("id")]) if x][:50]
                 with INBOX_LOCK: INBOX["done"].extend(str(x) for x in ids if str(x) not in INBOX["done"])
@@ -4415,6 +4474,7 @@ class H(BaseHTTPRequestHandler):
                 try: s_ = json.load(open(HL_SYNC)); return self.send(200, {"needs": s_.get("needs") or {}, "t": s_.get("_t", 0)})
                 except Exception: return self.send(200, {"needs": {}, "t": 0})
             if p == "/inbox": return self.send(200, inbox_state())
+            if p == "/vote": return self.send(200, dict(vote_state(), clocks=planner.get_setting(dbc(), "vote_clocks", []) or []))
             if p == "/media":
                 lst = {v.get("file"): v for v in media_in_state().values()}; fl = media_files()
                 for m in fl:
@@ -6212,6 +6272,46 @@ def hl_ip_log(url):
         h = urllib.parse.urlsplit(url).hostname; ips = sorted({a[4][0] for a in socket.getaddrinfo(h, 443, proto=socket.IPPROTO_TCP)})
         if ips != HL_IP["ip"]: log.info("Hype Live website %s -> %s", h, ", ".join(ips)); HL_IP["ip"] = ips
     except Exception: pass
+# 14 Dec: "Listeners decide" – the vote lives in Hype Live (website, app, Live Layer on TV); Studio opens it, reads the count, closes it
+VOTE = {"cur": None, "song": None, "last": None, "ok": None, "error": ""}
+VOTE_CLOSE_LEAD = PUSH_LEAD + 8.0      # it closes 23 s before the song ends (the next one is queued 15 s before)
+VOTE_MIN_OPEN = 40.0                    # at least 40 s to vote, else no vote for this song
+VOTE_STATION = CH or "radio"
+def vote_art(it):
+    a, ti = it.get("artist") or "", it.get("title") or ""
+    try: cv = cover_url(a, ti) if a and ti else None
+    except Exception: cv = None
+    return ("https://stream.hyperadio.nl/cover/" + cv.split("/api/cover/", 1)[1].split("?")[0]) if cv and "/api/cover/" in cv else "https://stream.hyperadio.nl/no-cover.png"
+def vote_post(body):
+    return json.loads(hl_call("hype_studio_vote", "", data=json.dumps(body).encode(), timeout=8) or "{}")
+def vote_open(v):
+    try:
+        r = vote_post({"op": "open", "id": v["id"], "station": VOTE_STATION, "opens": int(v["opened"]), "closes": int(v["closes"]),
+                       "options": [{k: v[x][k] for k in ("key", "artist", "title", "art")} for x in ("a", "b")], "now": v["now"]})
+        v["shown"] = bool(r.get("ok")); VOTE.update(ok=v["shown"], error="" if v["shown"] else str(r.get("error") or "not accepted")[:120])
+    except Exception as e:
+        v["shown"] = False; VOTE.update(ok=False, error=str(e)[:120]); log.info("vote: Hype Live did not take it (%s) – this song plays as planned", e)
+        return
+    while VOTE.get("cur") is v and time.time() < v["closes"] - 1:       # the count, every 3 s (the last one counts at the close)
+        try:
+            d = json.loads(hl_call("hype_studio_vote", "&id=" + v["id"], timeout=5) or "{}")
+            if isinstance(d.get("votes"), dict): v["votes"] = {"a": int(d["votes"].get("a") or 0), "b": int(d["votes"].get("b") or 0)}
+        except Exception: pass
+        time.sleep(3)
+def vote_end(v, op, win=None):
+    if VOTE.get("cur") is v: VOTE["cur"] = None
+    VOTE["last"] = {"id": v["id"], "op": op, "win": win, "votes": v.get("votes"), "a": v["a"], "b": v["b"], "t": time.time()}
+    if not v.get("shown"): return
+    body = {"op": op, "id": v["id"], "station": VOTE_STATION}
+    if op == "close": body.update(winner=win, votes=v.get("votes") or {})
+    def send_():
+        try: vote_post(body)
+        except Exception as e: log.info("vote %s: Hype Live did not answer (%s)", op, e)
+    threading.Thread(target=send_, daemon=True).start()
+def vote_state():
+    v = VOTE.get("cur")
+    cur = {k: v.get(k) for k in ("id", "closes", "a", "b", "votes", "shown")} if v else None
+    return {"cur": cur, "last": VOTE.get("last"), "ok": VOTE.get("ok"), "error": VOTE.get("error")}
 def hl_call(param, extra="", data=None, timeout=20):
     """GET (or POST data) https://hyperadio.nl/?<param>=KEY<extra>: the write key for sending / acks, else the read key."""
     g = json.load(open(GUARD_CONF)); k = hl_key(g, "write" if (data is not None or "&ack=" in extra) else "read")
