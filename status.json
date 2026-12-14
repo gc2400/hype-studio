@@ -1,19 +1,19 @@
 {
- "time": "2026-12-14T23:48:28",
+ "time": "2026-12-15T00:01:34",
  "result": "ok",
- "commit": "303e7a969c4061f32d161e196be81d01ea7439a3",
- "subject": "Listeners decide: hour plans where listeners vote A/B for the next song (via Hype Live), switch in Planning, vote shown in the player",
+ "commit": "935f9a7173cf425b76f32404740801e06cc2fae5",
+ "subject": "Listeners decide: themed matchups (genre vs genre, one artist two songs, genre battle, throwback vs new) from the hour plan's own music, with a title",
  "log": [
-  "23:47:42 update 465a5deb \u2192 303e7a96 \u00b7 3 file(s): engine/engine.py, web/panel/index.html, web/panel/plan.html",
-  "23:47:42 restart hype-engine@*",
-  "23:47:43 restart hype-engine",
-  "23:48:28 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "00:00:49 update 303e7a96 \u2192 935f9a71 \u00b7 2 file(s): engine/engine.py, web/panel/index.html",
+  "00:00:49 restart hype-engine@*",
+  "00:00:49 restart hype-engine",
+  "00:01:34 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
  ],
  "guard": {
-  "song": "Asake \u2013 Forgiveness",
-  "listeners": 6,
+  "song": "Jeon x Issa Beach \u2013 Sak Pa Bo Lora",
+  "listeners": 5,
   "obs": true,
-  "seg_age": 1.0,
+  "seg_age": 0.7,
   "problems": [],
   "ok": true
  },

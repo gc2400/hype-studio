@@ -775,3 +775,4 @@
 2026-12-14T16:22:03 ok 3b84ac54 Library Move to: a song can move to another station's folder of the same section (Hype Radio -> Hype Ambiente); its folder, genre and station follow
 2026-12-14T23:29:11 ok 465a5deb Guest link: DJ / music – stereo option (mixer / controller in stereo, 256 kbps, no voice filters)
 2026-12-14T23:48:28 ok 303e7a96 Listeners decide: hour plans where listeners vote A/B for the next song (via Hype Live), switch in Planning, vote shown in the player
+2026-12-15T00:01:34 ok 935f9a71 Listeners decide: themed matchups (genre vs genre, one artist two songs, genre battle, throwback vs new) from the hour plan's own music, with a title
