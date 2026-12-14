@@ -6361,7 +6361,7 @@ def vote_gl(folder):
     if not parts or any(x.startswith("_") for x in parts): return None, None
     last = parts[-1]; tok = last.split("-")
     lvl = next((t for t in reversed(tok) if t in VOTE_LEVELS), None) or ("UP" if parts[0] == "UP" else "CLASSICS" if parts[0] == "CLASSICS" else None)
-    if parts[0] in ("LATINA", "AMBIENTE") or len(parts) > 2: g = tok[0]
+    if parts[0] in ("LATINA", "AMBIENTE"): g = tok[0]
     elif parts[0] in ("UP", "LIGHT", "CLASSICS"): g = next((t for t in tok if t in VOTE_GENRES and t != "CLASSICS"), "CLASSICS" if parts[0] == "CLASSICS" else None)
     else: g = parts[0]
     if g == "LATIN": g = "LAT"
