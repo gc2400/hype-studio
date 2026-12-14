@@ -769,3 +769,4 @@
 2026-12-14T11:45:13 ok 6132a8b0 Reports box: own column in the wide ON AIR, today / yesterday (aud24 ?day=); header: inbox dot yellow on every station, full station names, TV peak, health on top of the Log (Status tab gone), play triangle
 2026-12-14T11:52:26 ok 1c139e99 Reports numbers in one row; wide ON AIR in the normal order (Reports | player | video | library); header: INBOX before LOG
 2026-12-14T11:55:33 ok c5d8865e Wide ON AIR: media + pads on the far right; dots window tab Streams -> Radio
+2026-12-14T11:59:42 ok 5cf38276 Wide ON AIR: media + pads and video as wide as in LIVE / DJ; dots window: Streams tab, 'Radio' heading

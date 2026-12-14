@@ -1,17 +1,17 @@
 {
- "time": "2026-12-14T11:55:33",
+ "time": "2026-12-14T11:59:42",
  "result": "ok",
- "commit": "c5d8865ec420cddfcc397334f863944b4346e90e",
- "subject": "Wide ON AIR: media + pads on the far right; dots window tab Streams -> Radio",
+ "commit": "5cf38276d7fe5dff56e931b1cb2f00df380c8b2b",
+ "subject": "Wide ON AIR: media + pads and video as wide as in LIVE / DJ; dots window: Streams tab, 'Radio' heading",
  "log": [
-  "11:55:33 update 1c139e99 \u2192 c5d8865e \u00b7 2 file(s): web/panel/header.js, web/panel/index.html",
-  "11:55:33 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "11:59:42 update c5d8865e \u2192 5cf38276 \u00b7 2 file(s): web/panel/header.js, web/panel/index.html",
+  "11:59:42 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
-  "song": "Rema \u2013 Oh No",
+  "song": "Tyla x Tony Duardo x Optimist Music ZA x Ez Maestro \u2013 SHAKE AH",
   "listeners": 6,
   "obs": true,
-  "seg_age": 2.0,
+  "seg_age": 1.4,
   "problems": [],
   "ok": true
  },
