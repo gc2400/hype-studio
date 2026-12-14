@@ -1,19 +1,19 @@
 {
- "time": "2026-12-15T00:31:07",
+ "time": "2026-12-15T00:48:21",
  "result": "ok",
- "commit": "545d4a90135007868b1f3f04900de889e297313e",
- "subject": "Listeners decide: CLASSICS/UP-CLASSICS/UP-CLASSICS-LATIN counts as Latin (no 'Up' genre)",
+ "commit": "b44a3551328acfe834dacd208091ec5c3b28390f",
+ "subject": "Listeners decide: no votes -> cancel instead of close (no 'You chose' when nobody voted)",
  "log": [
-  "00:30:22 update 935f9a71 \u2192 545d4a90 \u00b7 1 file(s): engine/engine.py",
-  "00:30:22 restart hype-engine@*",
-  "00:30:22 restart hype-engine",
-  "00:31:07 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "00:47:35 update 545d4a90 \u2192 b44a3551 \u00b7 1 file(s): engine/engine.py",
+  "00:47:35 restart hype-engine@*",
+  "00:47:35 restart hype-engine",
+  "00:48:21 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
  ],
  "guard": {
-  "song": "DJ Neptune x Rema \u2013 For You",
-  "listeners": 6,
+  "song": "Plan B \u2013 Guatauba",
+  "listeners": 5,
   "obs": true,
-  "seg_age": 0.5,
+  "seg_age": 0.3,
   "problems": [],
   "ok": true
  },
