@@ -475,14 +475,16 @@ $('#wave').addEventListener('click', e => {
 });
 let WAVEK = '';
 function drawWave(pos, cs, cm, ce) {
-  const c = $('#wave'), W = c.width, H = c.height;
+  const c = $('#wave'), dpr = window.devicePixelRatio || 1, cw = Math.round(c.clientWidth * dpr), chh = Math.round(c.clientHeight * dpr);
+  if (cw > 0 && chh > 0 && (c.width !== cw || c.height !== chh)) { c.width = cw; c.height = chh; }      // 14 Dec: draw at the real size on screen (fixed 800×96 stretched the START / MIX text)
+  const W = c.width, H = c.height;
   const k = [Math.round(pos * W), cs, cm, ce, W, H, (wavePeaks || []).length, waveFor].join('|');      // nothing moved a pixel: no redraw (29 Nov)
   if (k === WAVEK) return; WAVEK = k;
   const x = c.getContext('2d'); x.clearRect(0, 0, W, H);
   const p = wavePeaks || [], n = p.length || 1, bw = W / n;
-  for (let i = 0; i < p.length; i++) { const h = Math.max(2, p[i] * (H - 10)); x.fillStyle = i / n < pos ? '#05A9C6' : '#2A5577'; x.fillRect(i * bw, (H - h) / 2, Math.max(1, bw - 1), h); }
-  const mark = (f, col, lbl, right) => { const X = f * W; x.fillStyle = col; x.fillRect(X - 1, 0, 2, H); x.font = 'bold 18px Inter'; x.fillText(lbl, right ? X - x.measureText(lbl).width - 6 : X + 6, 20); };
-  if (cs > 0.01) mark(cs, '#3DDC97', 'START'); mark(cm, '#FFE000', 'MIX', true); x.fillStyle = '#fff'; x.fillRect(pos * W - 1, 0, 2, H);
+  for (let i = 0; i < p.length; i++) { const h = Math.max(2 * dpr, p[i] * (H - 6 * dpr)); x.fillStyle = i / n < pos ? '#05A9C6' : '#2A5577'; x.fillRect(i * bw, (H - h) / 2, Math.max(1, bw - 1), h); }
+  const mark = (f, col, lbl, right) => { const X = f * W; x.fillStyle = col; x.fillRect(X - dpr, 0, 2 * dpr, H); x.font = `800 ${Math.round(10 * dpr)}px Inter, system-ui, sans-serif`; x.fillText(lbl, right ? X - x.measureText(lbl).width - 4 * dpr : X + 4 * dpr, 11 * dpr); };
+  if (cs > 0.01) mark(cs, '#3DDC97', 'START'); mark(cm, '#FFE000', 'MIX', true); x.fillStyle = '#fff'; x.fillRect(pos * W - dpr, 0, 2 * dpr, H);
 }
 // ---------- log ----------
 let dragId = null;
