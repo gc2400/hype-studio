@@ -766,3 +766,4 @@
 2026-12-14T11:25:51 ok 2e394a84 Panel: Reports box – Hype Ambiente / Latina above the pads, Hype Radio in the wide LIVE / DJ panel
 2026-12-14T11:33:05 ok 0969191a Panel: wide ON AIR for Hype Radio with the Reports box; Reports box redesigned; not in wide LIVE / DJ
 2026-12-14T11:35:11 ok 319a3d17 Header: streams as rows (TV the same), health in the Status tab; Reports box without its button
+2026-12-14T11:45:13 ok 6132a8b0 Reports box: own column in the wide ON AIR, today / yesterday (aud24 ?day=); header: inbox dot yellow on every station, full station names, TV peak, health on top of the Log (Status tab gone), play triangle
