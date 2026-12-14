@@ -1,17 +1,17 @@
 {
- "time": "2026-12-14T11:25:51",
+ "time": "2026-12-14T11:33:05",
  "result": "ok",
- "commit": "2e394a84bb4c6e6a488b94df52639074a6b765fc",
- "subject": "Panel: Reports box \u2013 Hype Ambiente / Latina above the pads, Hype Radio in the wide LIVE / DJ panel",
+ "commit": "0969191a0b817fb4c6e775ab85ab558c9067f63f",
+ "subject": "Panel: wide ON AIR for Hype Radio with the Reports box; Reports box redesigned; not in wide LIVE / DJ",
  "log": [
-  "11:25:51 update c152a58b \u2192 2e394a84 \u00b7 1 file(s): web/panel/index.html",
-  "11:25:51 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "11:33:05 update 2e394a84 \u2192 0969191a \u00b7 1 file(s): web/panel/index.html",
+  "11:33:05 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
-  "song": "B'jay \u2013 Panty & Badjas",
+  "song": "DENNIS x MC Kevin o Chris x Maluma x Karol G \u2013 Ta OK (Remix)",
   "listeners": 6,
   "obs": true,
-  "seg_age": 0.4,
+  "seg_age": 1.5,
   "problems": [],
   "ok": true
  },
