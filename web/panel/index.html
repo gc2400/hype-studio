@@ -61,7 +61,6 @@ html:is(.wide,.vview):not(.ch-eng) #col2 .pads{grid-template-columns:repeat(auto
 #cueDlg .cdf .btn.sm{white-space:nowrap}
 #cGuests .gcard,#cGuests .gcard.on{border-color:var(--line);box-shadow:none}#cGuests .gcard.nopic{grid-template-columns:minmax(0,1fr)!important}#cGuests .gcard.nopic video{display:none}      /* 13 Dec: every LIVE panel – guest picture only with 👁 */
 #cInbox{display:none}
-html:not(.ch-eng) body.onair #col1>#cInbox:not([hidden]){display:flex}body.onair #inList{max-height:320px!important}
 html:is(.wide,.vview):not(.ch-eng) body.live #col4>#liveCard{display:flex!important}
 html:is(.wide,.vview):not(.ch-eng) body.live #col4>#cGuests{display:flex!important}
 html:is(.wide,.vview):not(.ch-eng) body.live #col4>#cInbox{display:flex}
@@ -1454,7 +1453,7 @@ $('#tpSel').onchange = () => { if (!SEL) return; const it = SEL, v = +$('#tpSel'
 // ---------- modes: ON AIR · DJ MODE · LIVE · GUESTS ----------
 let MODE = 'onair'; try { MODE = localStorage.getItem('hypeMode') || 'onair'; } catch (e) {}
 const LAYOUT = {
-  onair: {col1: ['cPlayer', 'cTabs', 'cFixed', 'cLog', 'auxCard', 'cInbox'], col2: ['cScenes', 'cTvm', 'cPads'], col3: ['cLib'], deckA: [], deckB: [], bottom: []},
+  onair: {col1: ['cPlayer', 'cTabs', 'cFixed', 'cLog', 'auxCard'], col2: ['cScenes', 'cTvm', 'cPads'], col3: ['cLib'], deckA: [], deckB: [], bottom: []},
   dj:    {deckA: ['dkA', 'cScenes'], col2: ['cXfade', 'cLib'], deckB: ['dkB', 'cTvm', 'cPads'], col1: [], col3: [], bottom: []},
   live:  {col1: ['cPlayer', 'cTabs', 'cFixed', 'cLog', 'auxCard'], col2: ['cScenes', 'cGuests'], col3: ['cTvm', 'cPads', 'cLib'], deckA: [], deckB: [], bottom: []}};
 // 11 Dec: wide screen / video window – LIVE keeps media + pads in the video half and the library in the audio half
@@ -1612,9 +1611,9 @@ function applyMode(m) {
   Object.entries(m === 'live' && (WIDE || VVIEW) ? LAYOUT_WLIVE : LAYOUT[m]).forEach(([slot, ids]) => { const host = document.getElementById(slot); ids.forEach(id => { const el = document.getElementById(id); if (el) { host.appendChild(el); el.hidden = false; } }); });
   const wl_ = m === 'live' && (WIDE || VVIEW);
   HIDE[m].forEach(id => { if (wl_ && id === 'liveCard') return; const el = document.getElementById(id); if (el) el.hidden = true; });
-  if (!wl_) ['liveCard', 'cInbox', 'cGuests'].forEach(id => { const el = document.getElementById(id); if (el && el.parentNode.id === 'col4') { el.hidden = true; $('#col2').appendChild(el); } });
+  if (!wl_) ['liveCard', 'cInbox', 'cGuests'].forEach(id => { const el = document.getElementById(id); if (el && (el.parentNode.id === 'col4' || (id === 'cInbox' && el.parentNode.id === 'col1'))) { el.hidden = true; $('#col2').appendChild(el); } });
   if (m === 'live' && !wl_) $('#cGuests').hidden = false;
-  $('#cInbox').hidden = !(wl_ || m === 'onair');      // 13 Dec: also on ON AIR, under Up next
+  $('#cInbox').hidden = !wl_;      // (14 Dec: only in the wide LIVE panel – elsewhere the INBOX dot in the header)
   if (m !== 'live') { Object.keys(GV).forEach(s => { GV[s].close(); delete GV[s]; }); $('#gList').dataset.sig = ''; }      // guest pictures only in LIVE mode
   ['col1', 'col3', 'col4', 'deckA', 'deckB'].forEach(c => { const el = document.getElementById(c); const cards = [...el.children].filter(x => x.classList.contains('card')); el.hidden = !cards.length || cards.every(x => x.hidden); });
   if (S) render();

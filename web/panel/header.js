@@ -95,6 +95,7 @@ html[data-station] .card.hi{border-color:var(--line2)}
 #hhead .hpop .r span{color:#A9BCCD}#hhead .hpop .r b{text-align:right;font-weight:700}
 #hhead .hpop .ok{color:#3DDC97}#hhead .hpop .bad{color:#FF4D5E}#hhead .hpop .big{font:800 20px ui-monospace,Menlo,Consolas,monospace;color:#FFE000}
 #hhead .hpop .note{color:#7F96AB;font-size:11px;margin-top:8px}
+#hInPop{max-height:min(60vh,460px);overflow-y:auto}#hInPop .m{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid #17344F}#hInPop .m.seen{opacity:.55}#hInPop .ico{font-style:normal;font-size:16px;text-align:center}#hInPop b{font-size:13px}#hInPop em{font-style:normal;color:#05A9C6;font-size:11px;font-weight:700}#hInPop .tx{display:block;color:#C9D3DF;font-size:12px;white-space:normal}#hInPop small{display:block;color:#7F96AB;font-size:11px}#hInPop .hinok,#hInPop .hinall{background:#0F2B44;border:1px solid #23496B;color:#fff;border-radius:8px;padding:4px 9px;font:700 12px inherit;cursor:pointer}#hhead #stIn.warn{background:#FFE000;color:#0B2236}
 #hhead .hpop .hptiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:4px}
 #hhead .hpop .hpt{position:relative;background:#071A2B;border:1px solid #17344F;border-radius:10px;padding:8px 9px 7px;overflow:hidden;cursor:default}
 #hhead .hpop .hpt>i{position:absolute;left:0;top:0;right:0;height:3px}
@@ -182,8 +183,8 @@ html[data-station] .card.hi{border-color:var(--line2)}
   h.innerHTML = `<div class="hb"><button class="chsw" id="chSw" aria-haspopup="menu" aria-expanded="false" title="Switch station"><img id="chLogo" src="${(() => { try { const c = localStorage.getItem('hypeCh') || 'main'; return c === 'main' ? '/panel/logo.png' : '/panel/ch-' + c + '.png'; } catch (e) { return '/panel/logo.png'; } })()}" alt=""><span id="chName">${(() => { try { const c = localStorage.getItem('hypeCh') || 'main'; return c === 'main' ? 'Hype Radio' : 'Hype ' + c.charAt(0).toUpperCase() + c.slice(1); } catch (e) { return 'Hype Radio'; } })()}</span><span class="car">▾</span></button><div class="show" id="show" hidden>Hype Studio</div><div class="chmenu" id="chMenu" role="menu" hidden></div></div>
     <div class="hctl"><span class="modes" role="group" aria-label="Programming"><button class="btn sm" id="${A}">AUTO</button><button class="btn sm" id="${M}">MANUAL</button></span>
       <span class="modes" role="tablist" aria-label="Mode"><button class="btn sm" data-mode="onair">ON AIR</button><button class="btn sm" data-mode="dj">DJ</button><button class="btn sm" data-mode="live">LIVE</button></span></div>
-    <div class="hst"><button class="hdots" id="hDots" aria-haspopup="dialog" aria-expanded="false" title="Streams, listeners and viewers"><span class="chip" id="stRadio">● RADIO</span><span class="chip" id="stTv">● TV</span><span id="stChs" style="display:contents"></span><span class="chip" id="stLog">● LOG</span></button><a class="chip" id="stClock" href="/panel/plan.html" title="The hour plan that plays now – click: Planning">–</a><span id="clock">${hNow()}</span>
-      <div class="hpop" id="hBox" role="dialog" aria-label="Status and log" hidden><div class="htabs" role="tablist"><button data-ht="s" role="tab">Streams</button><button data-ht="l" role="tab">Log</button></div><div id="hPop"></div><div id="hLogPop" hidden></div></div></div>
+    <div class="hst"><button class="hdots" id="hDots" aria-haspopup="dialog" aria-expanded="false" title="Streams, listeners and viewers"><span class="chip" id="stRadio">● RADIO</span><span class="chip" id="stTv">● TV</span><span id="stChs" style="display:contents"></span><span class="chip" id="stLog">● LOG</span><span class="chip" id="stIn" title="Inbox: what listeners sent">● INBOX</span></button><a class="chip" id="stClock" href="/panel/plan.html" title="The hour plan that plays now – click: Planning">–</a><span id="clock">${hNow()}</span>
+      <div class="hpop" id="hBox" role="dialog" aria-label="Status and log" hidden><div class="htabs" role="tablist"><button data-ht="s" role="tab">Streams</button><button data-ht="l" role="tab">Log</button><button data-ht="i" role="tab">Inbox</button></div><div id="hPop"></div><div id="hLogPop" hidden></div><div id="hInPop" hidden></div></div></div>
     <div class="hact">
       <button class="hlive" id="hLive" title="GO LIVE: your studio mix goes on air (click twice)"><b>GO LIVE</b><span class="t" id="hLiveT"></span></button>
       <button class="hrec" id="hRec" title="Record the TV output (Library → Recordings)"><i></i><b>REC</b><span id="hRecT"></span></button>
@@ -315,12 +316,12 @@ html[data-station] .card.hi{border-color:var(--line2)}
   function popLoad() { fetch('/api/streams').then(r => r.json()).then(d => { popRender(d); dotsPaint(d); return d; }).then(() => {}).catch(() => { pop.innerHTML = '<div class="r"><span>Status</span><b class="bad">● no answer</b></div>'; }); }
   const box = h.querySelector('#hBox'); let TAB = 's';
   function boxTab(t) { TAB = t; h.querySelectorAll('[data-ht]').forEach(b => { b.classList.toggle('on', b.dataset.ht === t); b.setAttribute('aria-selected', b.dataset.ht === t); });
-    pop.hidden = t !== 's'; lp.hidden = t !== 'l'; clearInterval(popT);
-    if (t === 's') { popLoad(); popT = setInterval(popLoad, 3000); } else logSeenNow(); }
+    pop.hidden = t !== 's'; lp.hidden = t !== 'l'; ip.hidden = t !== 'i'; clearInterval(popT);
+    if (t === 's') { popLoad(); popT = setInterval(popLoad, 3000); } else if (t === 'l') logSeenNow(); else { inRender(); inLoad(); } }
   function popOpen(o, t) { box.hidden = !o; dots.setAttribute('aria-expanded', o); clearInterval(popT); if (o) boxTab(t || TAB); }
   h.querySelectorAll('[data-ht]').forEach(b => b.onclick = e => { e.stopPropagation(); boxTab(b.dataset.ht); });
   // a click on the dots: the log when something new happened there, else the streams
-  dots.onclick = e => { e.stopPropagation(); const t = e.target.closest('#stLog') ? 'l' : e.target.closest('#stRadio,#stTv,.stch') ? 's' : (h.querySelector('#stLog').dataset.n ? 'l' : 's');   // the 3rd dot opens the Log
+  dots.onclick = e => { e.stopPropagation(); const t = e.target.closest('#stIn') ? 'i' : e.target.closest('#stLog') ? 'l' : e.target.closest('#stRadio,#stTv,.stch') ? 's' : (h.querySelector('#stLog').dataset.n ? 'l' : 's');   // the 3rd dot opens the Log
     if (!box.hidden && TAB === t) return popOpen(false); popOpen(true, t); };
   document.addEventListener('click', e => { if (!box.hidden && !box.contains(e.target)) popOpen(false); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && !box.hidden) { popOpen(false); dots.focus(); } });
@@ -356,6 +357,46 @@ html[data-station] .card.hi{border-color:var(--line2)}
   setTimeout(wrapToast, 500); setTimeout(wrapToast, 3000);
   function logSeenNow() { logSeen = Date.now() / 1000; try { localStorage.setItem('hypeLogSeen', logSeen); } catch (e) {} logRender(); logDot(); logLoad(); }
   logLoad(); setInterval(logLoad, 30000);
+  // ---- INBOX (14 Dec): everything listeners sent – messages, 🔥, new listeners (Hype Live) + voices / photos / videos in Studio.
+  //      The dot shows how many are new; ✓ = handled (also in Hype Live). "Seen" is shared with the panel's inbox. ----
+  const ip = h.querySelector('#hInPop'); let INB = {items: [], done: []}, INL = [];
+  const inSeenGet = () => { try { return JSON.parse(localStorage.getItem('hypeInSeen') || '{}'); } catch (e) { return {}; } };
+  const inSeenSet = o => { try { const k = Object.keys(o); if (k.length > 400) k.slice(0, k.length - 400).forEach(x => delete o[x]); localStorage.setItem('hypeInSeen', JSON.stringify(o)); } catch (e) {} };
+  function inList() {
+    const done = new Set(INB.done || []), st = {latina: 'Latina', ambiente: 'Ambiente'};
+    const loc = INL.map(x => ({key: x.kind + ':' + x.id, kind: x.kind, t: x.received, who: x.name + (x.city ? ' · ' + x.city : ''), text: x.caption || ''}));
+    const hl = (INB.items || []).filter(i => !(['photo', 'video', 'voice'].includes(i.type) && (i.studio || i.status === 'approved'))).map(i => {
+      const song = i.song ? (i.song.artist ? i.song.artist + ' – ' : '') + (i.song.title || '') : '';
+      return {key: 'hl:' + i.id, id: i.id, kind: i.type, t: i.received, done: done.has(i.id), bday: i.bday, st: st[i.station] || '',
+        who: i.type === 'vote' ? '×' + (i.count || 1) + ' · ' + song : i.type === 'user' ? (i.via === 'app' ? 'Android app, new phone' : 'Hype MVPs: ' + (i.name || '')) : (i.name || 'someone') + (i.city ? ' · ' + i.city : ''),
+        text: (i.type === 'request' ? song : i.text || '') + (['photo', 'video', 'voice'].includes(i.type) ? ' · waiting for approval in Hype Live' : '')}; });
+    return loc.concat(hl).sort((a, b) => (b.t || 0) - (a.t || 0)).slice(0, 60);
+  }
+  const inNew = (i, S) => !i.done && !S[i.key];
+  function inDot() {
+    const S = inSeenGet(), n = inList().filter(i => inNew(i, S)).length, d = h.querySelector('#stIn');
+    d.className = 'chip' + (n ? ' warn' : ''); d.textContent = n ? (n > 99 ? '99+' : n) : '● INBOX'; d.title = 'Inbox' + (n ? ' – ' + n + ' new' : ' – nothing new');
+  }
+  const IC = {voice: '🎤', photo: '📷', video: '🎬', message: '💬', request: '🎵', vote: '🔥', user: '👤'}, WH = {voice: 'Voice', photo: 'Photo', video: 'Video', message: 'Message', request: 'Request', vote: '🔥 votes', user: 'New listener'};
+  const ago = t => { const s = Math.max(0, Date.now() / 1000 - (t || 0)); return s < 60 ? 'just now' : s < 3600 ? Math.floor(s / 60) + ' min ago' : s < 86400 ? Math.floor(s / 3600) + ' h ago' : Math.floor(s / 86400) + ' d ago'; };
+  function inRender() {
+    if (ip.hidden) return; const S = inSeenGet(), L = inList();
+    ip.innerHTML = (L.length ? `<div class="r" style="border:0;padding:0 0 6px"><span>${L.filter(i => inNew(i, S)).length} new</span><button class="hinall" type="button">ALL SEEN</button></div>` : '') +
+      (L.map(i => `<div class="m ${inNew(i, S) ? '' : 'seen'}" data-k="${lesc(i.key)}"><i class="ico">${i.bday ? '🎂' : IC[i.kind] || '•'}</i><div><b>${lesc(i.bday ? 'Birthday' : WH[i.kind] || i.kind)} · ${lesc(i.who)}</b>${i.st ? ' <em>' + i.st + '</em>' : ''}${i.text ? '<span class="tx">' + lesc(i.text) + '</span>' : ''}<small>${ago(i.t)}</small></div>${inNew(i, S) ? '<button type="button" class="hinok" title="Handled' + (i.id ? ' – also in Hype Live' : '') + '">✓</button>' : ''}</div>`).join('')
+       || '<div class="note">Nothing from listeners in the last 48 hours.</div>') + '<div class="note">Play voices, photos and videos from the panel (LIVE: Inbox, or Media → Listeners).</div>';
+    const done = keys => { const S2 = inSeenGet(), ids = []; keys.forEach(k => { S2[k] = 1; const it = L.find(x => x.key === k); if (it && it.id && !it.done) ids.push(it.id); }); inSeenSet(S2);
+      if (ids.length) { INB.done = (INB.done || []).concat(ids); fetch('/api/cmd/inbox_done', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ids})}).catch(() => {}); }
+      inRender(); inDot(); };
+    ip.querySelectorAll('.hinok').forEach(b => b.onclick = e => { e.stopPropagation(); done([b.closest('[data-k]').dataset.k]); });
+    const all = ip.querySelector('.hinall'); if (all) all.onclick = e => { e.stopPropagation(); done(L.filter(i => inNew(i, inSeenGet())).map(i => i.key)); };
+  }
+  function inLoad() {
+    Promise.all([fetch('/api/inbox', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).catch(() => null), fetch('/api/listener_pads', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).catch(() => null)])
+      .then(([a, b]) => { if (a && a.items) INB = a; if (b && b.items) INL = b.items; inDot(); inRender(); });
+  }
+  if (document.documentElement.classList.contains('ch-eng')) h.querySelector('#stIn').hidden = true;
+  inLoad(); setInterval(() => { if (!document.hidden) inLoad(); }, 20000);
+  addEventListener('storage', e => { if (e.key === 'hypeInSeen') { inDot(); inRender(); } });
   // radio listeners and TV viewers right now, in the radio and TV dots
   function audLoad() { fetch('/api/audience').then(r => r.json()).then(d => {
     const put = (id, n, what) => { const el = h.querySelector(id); if (n == null) return; el.dataset.n = 1; el.textContent = n; el.dataset.what = what; };
