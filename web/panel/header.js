@@ -97,6 +97,7 @@ html[data-station] .card.hi{border-color:var(--line2)}
 #hhead .hpop .note{color:#7F96AB;font-size:11px;margin-top:8px}
 /* 14 Dec header: dots with a small name (wide screens), a divider before LOG · INBOX; the layout tabs (ON AIR / DJ / LIVE) blue – AUTO / MANUAL stays yellow;
    REC calm dark red with its time */
+@media (min-width:1181px){#hhead .hlive,#hhead .hrec{height:36px;box-sizing:border-box}}   /* 14 Dec: buttons, mode groups and menu all 36 px high */
 #hhead .hdsep{width:1px;height:20px;background:#23496B;margin:0 3px;align-self:center}
 @media (min-width:1500px){#hhead .hdots{padding:4px 12px 15px!important;position:relative;gap:12px!important}#hhead .hdots .chip[data-lb]{position:relative;overflow:visible}
   #hhead .hdots .chip[data-lb]::after{content:attr(data-lb);position:absolute;top:calc(100% + 1px);left:50%;transform:translateX(-50%);font:800 8px/10px Inter,system-ui,sans-serif;letter-spacing:.04em;color:#7F96AB;white-space:nowrap;text-shadow:none;background:none}}
@@ -142,6 +143,7 @@ html[data-station] .card.hi{border-color:var(--line2)}
 #hhead .hnav a{font:700 13px/1 Inter,system-ui,sans-serif;color:#C9D7E3;text-decoration:none;padding:9px 11px;border-radius:9px;white-space:nowrap}
 #hhead .hnav a:hover{background:#0F2B44;color:#fff}#hhead .hnav a.cur{background:#FFE000;color:#061423;font-weight:800}
 #hhead .hnav a.out{padding:9px 10px;color:#7F96AB}#hhead .hnav a.out .lo{display:none}
+@media (min-width:1181px){#hhead .hnav a,#hhead .hnav a.out{padding-top:11.5px;padding-bottom:11.5px}}
 #hhead a:focus-visible,#hhead .btn:focus-visible,#hhead .menu:focus-visible{outline:2px solid #05A9C6;outline-offset:1px}
 #hhead .menu{display:none;cursor:pointer;border:1px solid #23496B;background:#0F2B44;color:#F2F6FA;border-radius:10px;width:44px;height:40px;font-size:20px;line-height:1}
 @media (max-width:1180px){#hhead .hnav a{padding:9px 9px;font-size:12px}#hhead .show{display:none}}
@@ -431,7 +433,7 @@ html[data-station] .card.hi{border-color:var(--line2)}
     if (!d.channels || !d.channels.length) return;
     const box_ = h.querySelector('#stChs');
     const html = d.channels.map(c => { const q = c.own || {}, n = q.current ?? 0, st = !c.enabled ? 'off' : !c.running ? 'bad' : '';
-      return `<span class="chip stch ${st}" data-ch="${c.id}" style="background:${c.color};box-shadow:0 0 6px ${c.color}80" title="${c.name}: ${!c.enabled ? 'off' : st ? 'not running' : n + ' listening now'}">${c.enabled && !st ? n : st === 'bad' ? '!' : ''}</span>`; }).join('');
+      return `<span class="chip stch ${st}" data-ch="${c.id}" data-lb="${String(c.id).slice(0, 3).toUpperCase()}" style="background:${c.color};box-shadow:0 0 6px ${c.color}80" title="${c.name}: ${!c.enabled ? 'off' : st ? 'not running' : n + ' listening now'}">${c.enabled && !st ? n : st === 'bad' ? '!' : ''}</span>`; }).join('');
     if (box_.dataset.h !== html) { box_.dataset.h = html; box_.innerHTML = html; snapSave(); }
   }
   function dotsLoad() { if (!box.hidden) return;      // (the open window loads the same data every 5 s and paints the dots too)
