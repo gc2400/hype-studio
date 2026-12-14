@@ -1,17 +1,17 @@
 {
- "time": "2026-12-14T10:40:25",
+ "time": "2026-12-14T10:50:43",
  "result": "ok",
- "commit": "9afff2e12becd43dd4cd457cd45c53c38f2e2d77",
- "subject": "Header inbox: a yellow dot (with the number when new), ALL SEEN / \u2713 in the header's own button style",
+ "commit": "de43b6f55a0603a02201e22b05562372536f8cf9",
+ "subject": "Header: dots with names, ON AIR button with time, blue layout tabs, calm REC, Status in the dots window",
  "log": [
-  "10:40:25 update 6ddaeb51 \u2192 9afff2e1 \u00b7 1 file(s): web/panel/header.js",
-  "10:40:25 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "10:50:43 update 9afff2e1 \u2192 de43b6f5 \u00b7 1 file(s): web/panel/header.js",
+  "10:50:43 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
-  "song": "Be\u00e9le x Farruko \u2013 Santorini",
-  "listeners": 7,
+  "song": "DADDY YANKEE \u2013 BOTZ (B\u00e9same Otra Vez)",
+  "listeners": 6,
   "obs": true,
-  "seg_age": 1.0,
+  "seg_age": 0.4,
   "problems": [],
   "ok": true
  },
