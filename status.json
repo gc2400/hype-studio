@@ -1,17 +1,15 @@
 {
- "time": "2026-12-14T11:45:13",
+ "time": "2026-12-14T11:52:26",
  "result": "ok",
- "commit": "6132a8b02c5396260ed35b6800b2b6161694add4",
- "subject": "Reports box: own column in the wide ON AIR, today / yesterday (aud24 ?day=); header: inbox dot yellow on every station, full station names, TV peak, health on top of the Log (Status tab gone), play triangle",
+ "commit": "1c139e990d327260571bc6eb7ebf0c5ce06ec698",
+ "subject": "Reports numbers in one row; wide ON AIR in the normal order (Reports | player | video | library); header: INBOX before LOG",
  "log": [
-  "11:44:27 update 319a3d17 \u2192 6132a8b0 \u00b7 4 file(s): engine/audstats.py, engine/engine.py, web/panel/header.js, web/panel/index.html",
-  "11:44:27 restart hype-engine@*",
-  "11:44:28 restart hype-engine",
-  "11:45:13 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "11:52:26 update 6132a8b0 \u2192 1c139e99 \u00b7 2 file(s): web/panel/header.js, web/panel/index.html",
+  "11:52:26 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
-  "song": "Davido x Victony x Musa Keys \u2013 Holy Water",
-  "listeners": 7,
+  "song": "50 Cent x Nate Dogg \u2013 21 Questions",
+  "listeners": 6,
   "obs": true,
   "seg_age": 1.7,
   "problems": [],
