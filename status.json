@@ -1,17 +1,17 @@
 {
- "time": "2026-12-14T11:08:21",
+ "time": "2026-12-14T11:25:51",
  "result": "ok",
- "commit": "c152a58b078742b52110c2092832be75c5469df6",
- "subject": "Panel: wide DJ (deck A | crossfader + library | deck B | video half like the wide LIVE)",
+ "commit": "2e394a84bb4c6e6a488b94df52639074a6b765fc",
+ "subject": "Panel: Reports box \u2013 Hype Ambiente / Latina above the pads, Hype Radio in the wide LIVE / DJ panel",
  "log": [
-  "11:08:21 update fcff459d \u2192 c152a58b \u00b7 1 file(s): web/panel/index.html",
-  "11:08:21 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "11:25:51 update c152a58b \u2192 2e394a84 \u00b7 1 file(s): web/panel/index.html",
+  "11:25:51 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
-  "song": "Maisak x Jay Wheeler \u2013 Casi Algo",
+  "song": "B'jay \u2013 Panty & Badjas",
   "listeners": 6,
   "obs": true,
-  "seg_age": 0.5,
+  "seg_age": 0.4,
   "problems": [],
   "ok": true
  },
