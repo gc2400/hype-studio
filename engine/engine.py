@@ -2757,7 +2757,8 @@ class Engine:
             tp_ = tdir.split("/")
             if len(tp_) >= 2 and os.path.isdir(os.path.join(ROOT, "%s-%s" % (tp_[0], tp_[1].lower()))) and not os.path.isdir(os.path.join(ROOT, tdir)):
                 tdir = "/".join(["%s-%s" % (tp_[0], tp_[1].lower())] + tp_[2:])
-            if tdir.split("/")[0] != rel.split("/")[0] or ".." in tdir.split("/") or not os.path.isdir(os.path.join(ROOT, tdir)):
+            # 14 Dec: the same section on any station ("music" ↔ "music-ambiente"): moving a song from Hype Radio to Hype Ambiente was refused
+            if tdir.split("/")[0].split("-")[0] != rel.split("/")[0].split("-")[0] or ".." in tdir.split("/") or not lib_root_ok(tdir + "/x") or not os.path.isdir(os.path.join(ROOT, tdir)):
                 return {"ok": False, "error": "choose a folder of the same section"}
             if not d.get("name"): d = dict(d, name=os.path.splitext(os.path.basename(rel))[0])
         name = re.sub(r"\s+", " ", str(d.get("name") or "")).strip()
@@ -2779,7 +2780,8 @@ class Engine:
             fa, ft = _ix.split_name(fn)
             row = c.execute("SELECT section, artist, title FROM items WHERE path=?", (rel,)).fetchone()
             artist, title = (fa, _ix.clean_title(ft)) if fa else (row[1], row[2]) if row[0] == "music" else ("", _ix.clean_title(ft))
-            c.execute("UPDATE items SET path=?, filename=?, artist=?, title=?, folder=? WHERE path=?", (new, fn, artist, title, _ix.split_path(new)[1], rel))   # (a theme channel's file: LATINA/…)
+            sp_ = _ix.split_path(new)      # (14 Dec: moved to another station → its folder, genre and station follow)
+            c.execute("UPDATE items SET path=?, filename=?, artist=?, title=?, folder=?, genre=?, station=? WHERE path=?", (new, fn, artist, title, sp_[1], sp_[2], sp_[3], rel))   # (a theme channel's file: LATINA/…)
             if artist: clear_no_artist(c, new)
             for sql in ("UPDATE items SET clip_path=? WHERE clip_path=?", "UPDATE items SET overlay_path=? WHERE overlay_path=?",
                         "UPDATE asrun SET path=? WHERE path=?", "UPDATE pad_items SET path=? WHERE path=?", "UPDATE ad_spots SET path=? WHERE path=?",
