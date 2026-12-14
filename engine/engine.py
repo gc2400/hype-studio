@@ -87,6 +87,11 @@ def row_item(r, src="clock"):
     if d["section"] == "jingles": d["mode"] = "jingle-video" if d["has_video"] else "jingle"
     return d
 
+# 14 Dec: a mix / recording folder on any station – Hype Radio's "MIXES/…" and a theme station's "LATINA/MIXES/…"
+_MIXF = re.compile(r"(?:[A-Z0-9_-]+/)?(?:MIXES|RECORDINGS)(?:/|$)")
+def is_mixf(f): return bool(_MIXF.match((f or "").upper()))
+def is_mixesf(f): return bool(re.match(r"(?:[A-Z0-9_-]+/)?MIXES(?:/|$)", (f or "").upper()))
+
 class Liq:
     def __init__(self, port=None): self.port = port or LIQ_PORT   # this engine's own radio engine (Hype Radio 1234; a theme station on Hype Radio's engine: its own port)
     def cmd(self, line):
@@ -126,7 +131,7 @@ class Picker:
         self.recent = [r for r in self.recent if time.time() - r[0] < TITLE_SEP]
     def pick_song(self, c, folder, avoid):
         rows = c.execute(f"""SELECT {COLS} FROM items WHERE section='music' AND problem IS NULL AND mode IS NOT NULL
-                             AND (folder=? OR folder LIKE ? OR folder LIKE ?) AND ((folder NOT LIKE 'MIXES%' AND folder NOT LIKE 'RECORDINGS%') OR ? LIKE 'MIXES%' OR ? LIKE 'RECORDINGS%')""", (folder, "%/" + folder, folder + "/%", folder, folder)).fetchall()
+                             AND (folder=? OR folder LIKE ? OR folder LIKE ?) AND ((folder NOT LIKE 'MIXES%' AND folder NOT LIKE '%/MIXES' AND folder NOT LIKE '%/MIXES/%' AND folder NOT LIKE 'RECORDINGS%') OR ? LIKE 'MIXES%' OR ? LIKE '%/MIXES%' OR ? LIKE 'RECORDINGS%')""", (folder, "%/" + folder, folder + "/%", folder, folder, folder)).fetchall()
         if "/" in folder: rows = [r for r in rows if not any(x.startswith("_") for x in (r[3] or "")[len(folder) + 1:].split("/")) or not (r[3] or "").startswith(folder + "/")]   # (never an archive subfolder)
         if not rows: return None
         now = time.time(); paths = {r[1] for r in self.recent} | avoid["paths"]
@@ -479,7 +484,7 @@ class Screen:
             now = time.time()
             # artist + title in the Now Playing box (Music video scene only): after the start, and again halfway on longer songs
             at = [now + 5.0] + ([now + length / 2] if length > 150 else [])
-            mix_no_artist = ((it.get("folder") or "").upper().startswith(("MIXES", "RECORDINGS")) and not (it.get("artist") or "").strip()) or is_rec(it)   # 11 Dec: a recording never gets the box
+            mix_no_artist = (is_mixf(it.get("folder")) and not (it.get("artist") or "").strip()) or is_rec(it)   # 11 Dec: a recording never gets the box
             self.np = None if mix_no_artist else {"id": uuid.uuid4().hex[:8], "title": it.get("title") or "", "artist": it.get("artist") or "", "at": at, "start": now, "end": now + length}   # a mix without artist: no box
             h_ = CHART_HINT.get(it["path"])
             if not it.get("chart_pid") and h_ and now - h_[1] < 6 * 3600: it["chart_pid"] = h_[0]
@@ -1861,7 +1866,7 @@ class Engine:
     def mix_in_run(self, at):
         """Is a mixtape on air / in Up next that starts in the same clock run (hour or show) as `at`? (after a restart or
         a replan the clock runner is new and does not know it - so a 2nd mix is never planned in the same hour)"""
-        k = planner.runner_key(at); is_mix = lambda p_: (p_.get("folder") or "").upper().startswith(("MIXES", "RECORDINGS"))
+        k = planner.runner_key(at); is_mix = lambda p_: is_mixf(p_.get("folder"))
         if self.now.get("path") and is_mix(self.now) and planner.runner_key(self.now.get("started") or 0) == k: return True
         t = max(time.time(), (self.now.get("started") or 0) + self.length(self.now)) if self.now.get("path") else time.time()
         for p_ in ([self.liq_next] if self.liq_next else []) + self.plan:
@@ -1887,7 +1892,7 @@ class Engine:
         except Exception as e: log.warning("filler: %s", e)
         tries = ([("folder IN (%s)" % ",".join("?" * len(fills)), tuple(fills))] if fills else []) + [("folder=?", (self.now.get("folder"),)), (theme, ())]
         for q, args in tries:
-            rows = c.execute(f"SELECT {COLS} FROM items WHERE section='music' AND problem IS NULL AND folder NOT LIKE 'MIXES%' AND folder NOT LIKE 'RECORDINGS%' AND {q}", args).fetchall()
+            rows = c.execute(f"SELECT {COLS} FROM items WHERE section='music' AND problem IS NULL AND folder NOT LIKE 'MIXES%' AND folder NOT LIKE '%/MIXES' AND folder NOT LIKE '%/MIXES/%' AND folder NOT LIKE 'RECORDINGS%' AND {q}", args).fetchall()
             cand = [row_item(r, "clock") for r in rows if r[0] not in paths and not (set(artist_key(r[1])) & arts)]
             if cand: return min(cand, key=lambda i: planner.fit_score(plain_len(i), gap))   # cue length: no loudness maps for every song (runs under LOCK, just before :00)
         return None
@@ -2236,9 +2241,9 @@ class Engine:
         """A listener voice (✓ OK for air) over the soft intro of the next song: same places as an ID over the intro
         (song -> song, AUTO, no mixes, no own sweeper), the voice must be done 1 s before the intro reaches full level."""
         if not VOICE_AIR["intro"] or not self.auto or self.dj or it.get("section") != "music": return None
-        if (it.get("folder") or "").upper().startswith(("MIXES", "RECORDINGS")) or it.get("src") in ("aux", "dj"): return None
+        if is_mixf(it.get("folder")) or it.get("src") in ("aux", "dj"): return None
         prev = self.now if self.now and self.now.get("path") else None
-        if not prev or prev.get("section") != "music" or (prev.get("folder") or "").upper().startswith(("MIXES", "RECORDINGS")): return None
+        if not prev or prev.get("section") != "music" or is_mixf(prev.get("folder")): return None
         r = c.execute("SELECT overlay_mode FROM items WHERE path=?", (it["path"],)).fetchone()
         if r and r[0] in ("none", "song"): return None
         if time.time() - self.ov_last < 180: return None
@@ -2250,9 +2255,9 @@ class Engine:
         never on a mix or a song with its own sweeper / "never", at most N per hour and M minutes apart, and only when the
         ID's voice (its START -> MIX) is over 1 s before the intro reaches full level. The ID that has rested longest."""
         if not ID_INTRO["on"] or not self.auto or self.dj or it.get("section") != "music": return None
-        if (it.get("folder") or "").upper().startswith(("MIXES", "RECORDINGS")) or it.get("src") in ("aux", "dj"): return None
+        if is_mixf(it.get("folder")) or it.get("src") in ("aux", "dj"): return None
         prev = self.now if self.now and self.now.get("path") else None
-        if not prev or prev.get("section") != "music" or (prev.get("folder") or "").upper().startswith(("MIXES", "RECORDINGS")): return None
+        if not prev or prev.get("section") != "music" or is_mixf(prev.get("folder")): return None
         r = c.execute("SELECT overlay_mode FROM items WHERE path=?", (it["path"],)).fetchone()
         if r and r[0] in ("none", "song"): return None
         now = time.time(); self.idi_times = [t for t in self.idi_times if now - t < 3600]
@@ -2987,7 +2992,7 @@ def to_replace(c, folder="", q=""):
     clip_h = dict(c.execute("SELECT path, COALESCE(height, 0) FROM items WHERE section='clips'").fetchall())
     plays = dict(c.execute("SELECT path, COUNT(*) FROM asrun WHERE started > ? GROUP BY path", (time.time() - 90 * 86400,)).fetchall())
     sql = ("SELECT path, artist, title, folder, mode, clip_path, duration, has_video, COALESCE(height,0), size, COALESCE(cue_check,0), filename FROM items "
-           "WHERE section='music' AND problem IS NULL AND folder NOT LIKE 'MIXES%' AND folder NOT LIKE 'RECORDINGS%'")
+           "WHERE section='music' AND problem IS NULL AND folder NOT LIKE 'MIXES%' AND folder NOT LIKE '%/MIXES' AND folder NOT LIKE '%/MIXES/%' AND folder NOT LIKE 'RECORDINGS%'")
     args = []
     if folder: sql += " AND (folder=? OR folder LIKE ?)"; args += [folder, folder + "/%"]
     for w in q.lower().split(): sql += " AND fold(artist||' '||title||' '||filename) LIKE ?"; args.append(f"%{fold(w)}%")
@@ -3036,7 +3041,7 @@ def library(qs):
     sql = "SELECT path, artist, title, folder, mode, clip_path, clip_suggest, clip_score, duration, has_video, problem, overlay_mode, overlay_path, cue_start, cue_mix, cue_end, cues_edited, added_at, COALESCE(mix_set, 0), COALESCE(cue_check, 0), COALESCE(tempo, 1.0), COALESCE(tempo_pending, 0) FROM items WHERE section=?"
     mixes = sec == "mixes"; recs = sec == "recordings"
     if recs: sec = "music"; sql += " AND folder LIKE 'RECORDINGS%'"           # recordings (REC / GO LIVE / auto): a Library tab of their own
-    elif sec in ("music", "mixes"): sec = "music"; sql += (" AND folder LIKE 'MIXES%'" if mixes else " AND folder NOT LIKE 'MIXES%' AND folder NOT LIKE 'RECORDINGS%'")
+    elif sec in ("music", "mixes"): sec = "music"; sql += (" AND (folder LIKE 'MIXES%' OR folder LIKE '%/MIXES' OR folder LIKE '%/MIXES/%')" if mixes else " AND folder NOT LIKE 'MIXES%' AND folder NOT LIKE '%/MIXES' AND folder NOT LIKE '%/MIXES/%' AND folder NOT LIKE 'RECORDINGS%'")
     if sec in ("music", "jingles"): sql += " AND " + station_sql(chq, plan=qs.get("plan", ["0"])[0] == "1")      # theme channels: only the stations this channel shows (plan=1: Planning's own choice)
     args = [sec]; sort = qs.get("sort", ["az"])[0]; recent = int(qs.get("recent", ["0"])[0] or 0)
     if recent: sql += " AND added_at > ?"; args.append(time.time() - recent * 86400)   # uploaded in the last N days
@@ -3062,7 +3067,7 @@ def library(qs):
         if fix: d["fix"], d["plays90"] = FIX.get(d["path"], ([], 0))
     folders = [r[0] for r in c.execute("SELECT DISTINCT folder FROM items WHERE section=? AND " + (station_sql(chq) if sec in ("music", "jingles") else "1=1") + " ORDER BY folder", (sec,))]
     if recs: folders = [f for f in folders if (f or "").upper().startswith("RECORDINGS")]
-    elif sec == "music": folders = [f for f in folders if (f or "").upper().startswith("MIXES") == mixes and not (f or "").upper().startswith("RECORDINGS")]
+    elif sec == "music": folders = [f for f in folders if is_mixesf(f) == mixes and not (f or "").upper().startswith("RECORDINGS")]
     if sec in ("music", "jingles") and "main" in set(lib_show(chq)):     # Hype Radio's EMPTY folders too (22 Nov: MIXES/SATURDAY 21 was gone from the list once its mix was archived – nowhere to put the next one)
         base = os.path.join(ROOT, sec)
         for dp, dn, _ in os.walk(base):
@@ -3075,7 +3080,7 @@ def library(qs):
             if f not in folders: folders.append(f)
         folders.sort()
     all_folders = list(folders)
-    if sec in ("music", "jingles") and not mixes and not recs:      # a theme channel's folders on disk (also still empty) – for Upload
+    if sec in ("music", "jingles") and not recs:      # a theme channel's folders on disk (also still empty) – for Upload (14 Dec: its MIXES folders in Mixes)
         vis = set(lib_show(chq))
         for cfg in chancfg.load():
             base = os.path.join(ROOT, "%s-%s" % (sec, cfg["id"]))
@@ -3085,14 +3090,15 @@ def library(qs):
                 rel = os.path.relpath(dp, base); depth = 0 if rel == "." else rel.count(os.sep) + 1
                 if depth > 3: dn[:] = []; continue
                 f = cfg["id"].upper() + ("" if rel == "." else "/" + rel.replace(os.sep, "/"))
+                if sec == "music" and is_mixesf(f) != mixes: continue
                 if f not in all_folders: all_folders.append(f)
         all_folders.sort()
     counts = dict(c.execute("SELECT section, COUNT(*) FROM items GROUP BY section").fetchall())
-    counts["mixes"] = c.execute("SELECT COUNT(*) FROM items WHERE section='music' AND folder LIKE 'MIXES%'").fetchone()[0]
+    counts["mixes"] = c.execute("SELECT COUNT(*) FROM items WHERE section='music' AND (folder LIKE 'MIXES%' OR folder LIKE '%/MIXES' OR folder LIKE '%/MIXES/%')").fetchone()[0]
     counts["recordings"] = c.execute("SELECT COUNT(*) FROM items WHERE section='music' AND folder LIKE 'RECORDINGS%'").fetchone()[0]
     counts["mixes"] -= counts["recordings"]
     counts["music"] = counts.get("music", 0) - counts["mixes"] - counts["recordings"]
-    psql = "SELECT COUNT(*) FROM items WHERE section=? AND problem IS NOT NULL" + ((" AND folder LIKE 'MIXES%'" if mixes else " AND folder NOT LIKE 'MIXES%' AND folder NOT LIKE 'RECORDINGS%'") if sec == "music" else "")
+    psql = "SELECT COUNT(*) FROM items WHERE section=? AND problem IS NOT NULL" + ((" AND (folder LIKE 'MIXES%' OR folder LIKE '%/MIXES' OR folder LIKE '%/MIXES/%')" if mixes else " AND folder NOT LIKE 'MIXES%' AND folder NOT LIKE '%/MIXES' AND folder NOT LIKE '%/MIXES/%' AND folder NOT LIKE 'RECORDINGS%'") if sec == "music" else "")
     fixn = None
     if sec == "music" and not mixes and not recs:
         fx = FIX if FIX is not None else to_replace(c); fixn = {"total": len(fx)}
