@@ -406,10 +406,12 @@ def bytime(view="today", f0=None, f1=None):
             "devices": {"radio": dev.get("radio", 0), "tv": dev.get("tv", 0)}, "heat": hm}
 
 
-def last24(n=5, by="song"):
-    """The plays of the last 24 hours with the biggest raw gain / loss (radio + TV from start to end) – a quick look."""
+def last24(n=5, by="song", t0=None, t1=None):
+    """The plays of the last 24 hours with the biggest raw gain / loss (radio + TV from start to end) – a quick look.
+    14 Dec: t0 / t1 = another period (the Reports box: yesterday)."""
     c = db()
-    rows = c.execute("SELECT t, artist, title, r0, r1, v0, v1 FROM plays WHERE t >= ? AND r0 IS NOT NULL", (time.time() - 86400,)).fetchall(); c.close()
+    if t0 is None: t0, t1 = time.time() - 86400, time.time() + 60
+    rows = c.execute("SELECT t, artist, title, r0, r1, v0, v1 FROM plays WHERE t >= ? AND t < ? AND r0 IS NOT NULL", (t0, t1)).fetchall(); c.close()
     ps = [{"t": int(t), "artist": a or "", "title": ti or "", "r0": r0, "r1": r1, "v0": v0, "v1": v1,
            "ch": round(((r1 or 0) - (r0 or 0)) + (((v1 or 0) - (v0 or 0)) if v0 is not None and v1 is not None else 0))} for t, a, ti, r0, r1, v0, v1 in rows]
     if by == "artist":        # per artist: all their plays of the last 24 h added up

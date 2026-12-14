@@ -4460,7 +4460,10 @@ class H(BaseHTTPRequestHandler):
                 try: imp = json.load(open(HL_IMPORT)) if not getattr(TL, "ch", None) else {"done": True}
                 except Exception: imp = {}
                 return self.send(200, dict(audstats.songs(days, by, t0, t1), imported={k: imp.get(k) for k in ("done", "plays", "aud", "error")}))
-            if p == "/aud24": return self.send(200, audstats.last24(5, (qs.get("by") or ["song"])[0]))
+            if p == "/aud24":        # (14 Dec: ?day=YYYY-MM-DD = that whole day instead of the last 24 h)
+                try: d0 = time.mktime(time.strptime((qs.get("day") or [""])[0][:10], "%Y-%m-%d"))
+                except ValueError: d0 = None
+                return self.send(200, audstats.last24(5, (qs.get("by") or ["song"])[0], d0, d0 + 86400 if d0 is not None else None))
             def per_(k, plus=0):        # your own period: from / to as YYYY-MM-DD (to = that whole day)
                 v = (qs.get(k) or [""])[0]
                 try: return time.mktime(time.strptime(v[:10], "%Y-%m-%d")) + plus
