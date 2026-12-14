@@ -1,17 +1,17 @@
 {
- "time": "2026-12-14T10:39:21",
+ "time": "2026-12-14T10:40:25",
  "result": "ok",
- "commit": "6ddaeb51a60d0f98158902755f82357ed5b28885",
- "subject": "Header INBOX dot + tab on every Studio page (also the stations' pages)",
+ "commit": "9afff2e12becd43dd4cd457cd45c53c38f2e2d77",
+ "subject": "Header inbox: a yellow dot (with the number when new), ALL SEEN / \u2713 in the header's own button style",
  "log": [
-  "10:39:21 update e7ffec50 \u2192 6ddaeb51 \u00b7 1 file(s): web/panel/header.js",
-  "10:39:21 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "10:40:25 update 6ddaeb51 \u2192 9afff2e1 \u00b7 1 file(s): web/panel/header.js",
+  "10:40:25 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
   "song": "Be\u00e9le x Farruko \u2013 Santorini",
-  "listeners": 6,
+  "listeners": 7,
   "obs": true,
-  "seg_age": 0.5,
+  "seg_age": 1.0,
   "problems": [],
   "ok": true
  },
