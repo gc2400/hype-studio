@@ -63,6 +63,22 @@ html:is(.wide,.vview):not(.ch-eng) #col2 .pads{grid-template-columns:repeat(auto
 #cueDlg .cdf .btn.sm{white-space:nowrap}
 #cGuests .gcard,#cGuests .gcard.on{border-color:var(--line);box-shadow:none}#cGuests .gcard.nopic{grid-template-columns:minmax(0,1fr)!important}#cGuests .gcard.nopic video{display:none}      /* 13 Dec: every LIVE panel – guest picture only with 👁 */
 #cInbox{display:none}
+/* 14 Dec: the station's Reports box (Hype Ambiente / Latina only) */
+#cRep{display:none}html.ch-eng:not(.ch-tv) body.onair #cRep:not([hidden]),html.wide:not(.ch-eng) body:is(.live,.dj) #col2>#cRep:not([hidden]){display:flex;flex-direction:column;gap:12px}
+html.wide:not(.ch-eng) body:is(.live,.dj) #col2>#cRep{grid-column:1/-1;grid-row:3}      /* Hype Radio: only the wide LIVE / DJ panel, under the video part */
+.rpk span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}#cRep a.btn{text-decoration:none}
+.rpk{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px}
+.rpk>div{background:var(--deep);border:1px solid var(--line2);border-radius:10px;padding:8px 10px;min-width:0}.rpk b{display:block;white-space:nowrap;font:800 20px Inter,system-ui,sans-serif;color:var(--txt,#F2F6FA)}.rpk span{font-size:9.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.rpk small{display:block;font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rpch{background:var(--deep);border:1px solid var(--line2);border-radius:10px;padding:8px 10px}.rpch svg{display:block;width:100%;height:64px}
+.rplg{display:flex;gap:14px;font-size:11px;color:var(--mut);margin-top:4px;flex-wrap:wrap}.rplg i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}.rplg i.a{background:var(--c,#05A9C6)}.rplg i.b{background:#55697D}#rpBest{margin-left:auto}
+.rp2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.rph{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-bottom:5px}.rph small{text-transform:none;letter-spacing:0;font-weight:500}
+#cRep ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:3px}#cRep li{display:flex;gap:8px;align-items:baseline;font-size:12.5px;min-width:0}
+#cRep li .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#cRep li .n{font:700 11.5px 'JetBrains Mono',monospace;white-space:nowrap}#cRep li .n.up{color:#3DDC97}#cRep li .n.dn{color:#FF8A95}#cRep li .n.m{color:var(--mut)}
+.rpw{display:flex;flex-wrap:wrap;gap:5px}.rpw span{background:var(--deep);border:1px solid var(--line2);border-radius:8px;padding:3px 8px;font-size:12px}.rpw b{font-weight:800}
+#rpOften{margin-top:8px;font-size:12px;color:#FFE95C}
+#cRep .empty{font-size:12px;color:var(--mut)}
 html:is(.wide,.vview):not(.ch-eng) body.live #col4>#liveCard{display:flex!important}
 html:is(.wide,.vview):not(.ch-eng) body.live #col4>#cGuests{display:flex!important}
 html:is(.wide,.vview):not(.ch-eng) body.live #col4>#cInbox{display:flex}
@@ -221,6 +237,13 @@ html:is(.wide,.vview):not(.ch-eng) body.live #cGuests>.row.between{flex-wrap:wra
         <div class="row between"><span class="lab">Inbox <span class="muted" id="inSum" style="letter-spacing:0;text-transform:none;font-weight:600"></span></span>
           <span class="row" style="gap:6px"><button class="btn sm" id="inAll" title="Mark everything as seen">ALL SEEN</button><button class="btn sm" id="inSnd" title="A short sound when something new comes in">SOUND OFF</button></span></div>
         <div id="inList"></div>
+      </div>
+      <div class="card" id="cRep" hidden>      <!-- 14 Dec: Hype Ambiente / Latina – the most important of Reports, where Hype Radio has its video -->
+        <div class="row between"><span class="lab">Today · Reports</span><a class="btn sm" href="/panel/history.html" title="The full reports of this station">Reports →</a></div>
+        <div class="rpk" id="rpKpi"></div>
+        <div class="rpch"><svg id="rpChart" viewBox="0 0 288 60" preserveAspectRatio="none" aria-label="Listeners today"></svg><div class="rplg"><span><i class="a"></i><span id="rpLa">today</span></span><span><i class="b"></i>a normal day</span><span id="rpBest"></span></div></div>
+        <div class="rp2"><div><div class="rph">Best · last 24 h <small>listeners gained while it played</small></div><ol id="rpUp"></ol></div><div><div class="rph">Worst · last 24 h <small>listeners lost</small></div><ol id="rpDn"></ol></div></div>
+        <div class="rp2"><div><div class="rph">This week <small id="rpWkS"></small></div><ol id="rpTop"></ol></div><div><div class="rph">Where they listen <small>today</small></div><div id="rpWhere" class="rpw"></div><div id="rpOften"></div></div></div>
       </div>
       <div class="card" id="cPads">
         <div class="row between"><span class="lab pmlab">Pads</span><span class="bjoin pmtab" role="tablist" aria-label="Pads or media"><button class="btn sm" data-pm="pads" role="tab">PADS</button><button class="btn sm" data-pm="media" role="tab">MEDIA</button></span><span class="row" style="gap:6px"><span class="muted" id="padSum" style="font-size:11px"></span><button class="btn sm ic" id="padGear" aria-expanded="false" aria-label="Pad settings" title="Duck, video, loop, edit pads">⚙︎</button><button class="btn sm red ic" id="bPadStop" aria-label="Stop pads" title="Stop pads (and media)"><svg viewBox="0 0 24 24" aria-hidden="true" width="14" height="14"><rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor"/></svg></button></span></div>
@@ -1455,12 +1478,12 @@ $('#tpSel').onchange = () => { if (!SEL) return; const it = SEL, v = +$('#tpSel'
 // ---------- modes: ON AIR · DJ MODE · LIVE · GUESTS ----------
 let MODE = 'onair'; try { MODE = localStorage.getItem('hypeMode') || 'onair'; } catch (e) {}
 const LAYOUT = {
-  onair: {col1: ['cPlayer', 'cTabs', 'cFixed', 'cLog', 'auxCard'], col2: ['cScenes', 'cTvm', 'cPads'], col3: ['cLib'], deckA: [], deckB: [], bottom: []},
+  onair: {col1: ['cPlayer', 'cTabs', 'cFixed', 'cLog', 'auxCard'], col2: ['cScenes', 'cTvm', 'cRep', 'cPads'], col3: ['cLib'], deckA: [], deckB: [], bottom: []},
   dj:    {deckA: ['dkA', 'cScenes'], col2: ['cXfade', 'cLib'], deckB: ['dkB', 'cTvm', 'cPads'], col1: [], col3: [], bottom: []},
   live:  {col1: ['cPlayer', 'cTabs', 'cFixed', 'cLog', 'auxCard'], col2: ['cScenes', 'cGuests'], col3: ['cTvm', 'cPads', 'cLib'], deckA: [], deckB: [], bottom: []}};
 // 11 Dec: wide screen / video window – LIVE keeps media + pads in the video half and the library in the audio half
-const LAYOUT_WDJ = {deckA: ['dkA'], col3: ['cXfade', 'cLib'], deckB: ['dkB'], col2: ['cScenes', 'cTvm', 'cPads'], col1: [], col4: [], bottom: []};      // 14 Dec: wide DJ
-const LAYOUT_WLIVE = {col1: ['cPlayer', 'cTabs', 'cFixed', 'cLog', 'auxCard'], col2: ['cScenes', 'cTvm', 'cPads'], col3: ['cLib'], col4: ['liveCard', 'cGuests', 'cInbox'], deckA: [], deckB: [], bottom: []};
+const LAYOUT_WDJ = {deckA: ['dkA'], col3: ['cXfade', 'cLib'], deckB: ['dkB'], col2: ['cScenes', 'cTvm', 'cPads', 'cRep'], col1: [], col4: [], bottom: []};      // 14 Dec: wide DJ
+const LAYOUT_WLIVE = {col1: ['cPlayer', 'cTabs', 'cFixed', 'cLog', 'auxCard'], col2: ['cScenes', 'cTvm', 'cPads', 'cRep'], col3: ['cLib'], col4: ['liveCard', 'cGuests', 'cInbox'], deckA: [], deckB: [], bottom: []};
 const VVIEW = false;      // 11 Dec: the POP OUT window was removed (Gianno)
 var WIDE = false, VPOP = false;     // (var: pvLive can run before this line)
 const HIDE = {onair: ['cXfade', 'cGuests', 'dkA', 'dkB', 'liveCard'], dj: ['cGuests', 'cLog', 'auxCard', 'cPlayer', 'liveCard', 'cTabs', 'cFixed'], live: ['cXfade', 'dkA', 'dkB', 'liveCard']};
@@ -1619,6 +1642,7 @@ function applyMode(m) {
   $('#cInbox').hidden = !wl_;      // (14 Dec: only in the wide LIVE panel – elsewhere the INBOX dot in the header)
   if (m !== 'live') { Object.keys(GV).forEach(s => { GV[s].close(); delete GV[s]; }); $('#gList').dataset.sig = ''; }      // guest pictures only in LIVE mode
   ['col1', 'col3', 'col4', 'deckA', 'deckB'].forEach(c => { const el = document.getElementById(c); const cards = [...el.children].filter(x => x.classList.contains('card')); el.hidden = !cards.length || cards.every(x => x.hidden); });
+  $('#cRep').hidden = !REP_ON(); if (REP_ON()) setTimeout(repLoad, 50);
   if (S) render();
   if (typeof lib === 'function' && $('#res')) lib();       // library rows: AUX 1/2 ↔ deck A/B
 }
@@ -1735,6 +1759,43 @@ ${true ? `      <div class="row" style="gap:6px;flex-wrap:nowrap"><button class=
 }
 $('#gnAdd').onclick = () => api('live/guest_add', {name: $('#gnName').value, mode: $('#gnMode').value}).then(d => { if (d.error) return toast(d.error, 1); $('#gnName').value = ''; navigator.clipboard && navigator.clipboard.writeText(location.origin + '/guest/?t=' + encodeURIComponent(d.token)).catch(() => {}); toast('Guest invited – link copied, send it by WhatsApp'); lvLoad(); });
 // 11 Dec: WIDE layout on an ultrawide screen, and the video half in its own window (POP OUT) – both windows are one Studio
+// 14 Dec: Hype Ambiente / Latina – the Reports box (today's listeners, best / worst songs, this week, where). Every minute.
+function REP_MAIN() { return !document.documentElement.classList.contains('ch-eng') && WIDE && (MODE === 'live' || MODE === 'dj'); }      // Hype Radio: wide LIVE / DJ only
+function REP_ON() { return REP_MAIN() || (document.documentElement.classList.contains('ch-eng') && !document.documentElement.classList.contains('ch-tv') && MODE === 'onair'); }
+function repEsc(t) { return String(t ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]); }
+function repLoad() {
+  if (!REP_ON() || document.hidden) return; $('#cRep').hidden = false; const MAIN = REP_MAIN();
+  const J = p => api(p).then(r => r && r.json ? r.json() : r).catch(() => null);
+  Promise.all([J('audstats?days=1&kind=all'), J('audtime?view=today'), J('aud24?by=song'), J('weekreport?w=0'), (window.__mainFetch || fetch)('/api/channels').then(r => r.json()).catch(() => null)]).then(([st, tm, b24, wk, chs]) => {
+    const tot = (st && st.totals && st.totals.radio) || {}, chId = (localStorage.getItem('hypeCh') || ''), ch = chs && (chs.channels || []).find(c => c.id === chId), L = (ch && ch.listeners) || {};
+    const now = L.current ?? ((L.mp3 || 0) + (L.hls || 0)), pk = tm && tm.peak_r, hm = t => new Date(t * 1000).toTimeString().slice(0, 5);
+    const k = (v, l, sub) => `<div><b>${v ?? '–'}</b><span>${l}</span>${sub ? `<small>${sub}</small>` : ''}</div>`, tv = (st && st.totals && st.totals.tv) || {};
+    if (MAIN) $('#rpKpi').innerHTML = k((tot.now || 0) + (tv.now || 0), 'now', 'radio ' + (tot.now || 0) + ' · TV ' + (tv.now || 0)) + k(tot.devices, 'radio today', (tot.sessions || 0) + ' sessions') +
+      k(tv.devices, 'TV today', (tv.sessions || 0) + ' sessions') + k(pk ? pk.n : null, 'radio peak', pk && pk.n ? 'at ' + hm(pk.at) : '') + k(tot.avg_min != null ? Math.round(tot.avg_min) + ' min' : null, 'average listen', tv.avg_min ? 'TV ' + Math.round(tv.avg_min) + ' min' : '');
+    else $('#rpKpi').innerHTML = k(now, 'listening now') + k(tot.devices, 'listeners today', (tot.sessions || 0) + ' sessions') + k(pk ? pk.n : null, 'peak today', pk && pk.n ? 'at ' + hm(pk.at) : '') +
+      k(tot.hours != null ? tot.hours + ' h' : null, 'listened in all') + k(tot.avg_min != null ? Math.round(tot.avg_min) + ' min' : null, 'average listen');
+    // the chart: today against a normal day (average of the last 30 days)
+    const sv = $('#rpChart'), S = (tm && tm.series) || [], N = (tm && tm.normal) || [], n = Math.max(144, S.length, N.length);
+    const V = x => (x.r || 0) + (MAIN ? x.tv || 0 : 0), mx = Math.max(1, ...S.map(V), ...N.map(V)), X = i => (i / (n - 1) * 288).toFixed(1), Y = v => (58 - (v || 0) / mx * 54).toFixed(1);
+    const line = (a, col, dash) => a.length ? `<polyline fill="none" stroke="${col}" stroke-width="1.6" ${dash ? 'stroke-dasharray="3 3"' : ''} vector-effect="non-scaling-stroke" points="${a.map(x => X(x.i) + ',' + Y(V(x))).join(' ')}"/>` : '';
+    const area = S.length ? `<polygon fill="var(--c,#05A9C6)" fill-opacity=".14" points="${X(S[0].i)},58 ${S.map(x => X(x.i) + ',' + Y(V(x))).join(' ')} ${X(S[S.length - 1].i)},58"/>` : '';
+    sv.innerHTML = area + line(N, '#55697D', true) + line(S, 'var(--c,#05A9C6)');
+    $('#rpLa').textContent = MAIN ? 'today · radio + TV' : 'today';
+    $('#rpBest').textContent = tm && tm.best_hour != null ? 'best hour on a normal day: ' + tm.best_hour + ':00' : '';
+    const row = (x, up) => { const d = (x.r1 || 0) - (x.r0 || 0); return `<li><span class="t" title="${repEsc(x.artist + ' – ' + x.title)}">${repEsc((x.artist ? x.artist + ' – ' : '') + x.title)}</span><span class="n ${up ? 'up' : 'dn'}">${d > 0 ? '+' : ''}${+d.toFixed(1)}</span></li>`; };
+    const best = ((b24 && b24.best) || []).filter(x => (x.r1 || 0) > (x.r0 || 0)).slice(0, 3), worst = ((b24 && b24.worst) || []).filter(x => (x.r1 || 0) < (x.r0 || 0)).slice(0, 3);
+    $('#rpUp').innerHTML = best.length ? best.map(x => row(x, true)).join('') : '<li class="empty">nothing yet</li>';
+    $('#rpDn').innerHTML = worst.length ? worst.map(x => row(x, false)).join('') : '<li class="empty">nothing yet</li>';
+    const T = (wk && wk.totals) || {};
+    $('#rpWkS').textContent = wk ? (T.songs || 0) + ' songs played · ' + (T.unique_songs || 0) + ' different' : '';
+    $('#rpTop').innerHTML = ((wk && wk.top_artists) || []).slice(0, 4).map(([a, c]) => `<li><span class="t">${repEsc(a)}</span><span class="n m">${c}×</span></li>`).join('') || '<li class="empty">nothing yet</li>';
+    const cs = ((st && st.countries) || []).slice(0, 5);
+    $('#rpWhere').innerHTML = cs.length ? cs.map(c => `<span title="${repEsc((c.cities || []).map(x => x[0]).join(', '))}"><b>${repEsc(c.name)}</b> ${c.devices}</span>`).join('') : '<span class="empty">nobody yet</span>';
+    const often = (wk && wk.too_often) || [];
+    $('#rpOften').textContent = often.length ? '⚠ played too often this week: ' + often.slice(0, 2).map(x => Array.isArray(x) ? x[0] : x).join(', ') + (often.length > 2 ? ' +' + (often.length - 2) : '') : '';
+  });
+}
+setTimeout(repLoad, 800); setInterval(repLoad, 60000); document.addEventListener('visibilitychange', () => { if (!document.hidden) repLoad(); });
 function wideSet() {      // the wide layout is the LIVE panel on a wide screen (ON AIR and DJ stay as they were)
   const w = !VVIEW && innerWidth >= 2400 && (MODE === 'live' || MODE === 'dj'); WIDE = w;      // (14 Dec: DJ too)
   document.documentElement.classList.toggle('wide', w); document.documentElement.classList.toggle('vview', VVIEW && MODE === 'live');
