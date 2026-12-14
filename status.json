@@ -1,17 +1,17 @@
 {
- "time": "2026-12-14T11:33:05",
+ "time": "2026-12-14T11:35:11",
  "result": "ok",
- "commit": "0969191a0b817fb4c6e775ab85ab558c9067f63f",
- "subject": "Panel: wide ON AIR for Hype Radio with the Reports box; Reports box redesigned; not in wide LIVE / DJ",
+ "commit": "319a3d17a8c773e2ba328368542f2315a9a94cae",
+ "subject": "Header: streams as rows (TV the same), health in the Status tab; Reports box without its button",
  "log": [
-  "11:33:05 update 2e394a84 \u2192 0969191a \u00b7 1 file(s): web/panel/index.html",
-  "11:33:05 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "11:35:11 update 0969191a \u2192 319a3d17 \u00b7 2 file(s): web/panel/header.js, web/panel/index.html",
+  "11:35:11 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
   "song": "DENNIS x MC Kevin o Chris x Maluma x Karol G \u2013 Ta OK (Remix)",
   "listeners": 6,
   "obs": true,
-  "seg_age": 1.5,
+  "seg_age": 1.9,
   "problems": [],
   "ok": true
  },
