@@ -1,19 +1,21 @@
 {
- "time": "2026-12-15T14:05:58",
+ "time": "2026-12-15T14:16:00",
  "result": "ok",
- "commit": "51a2383e0a732d90c689f7b940975feaaf33a644",
- "subject": "Crowd Control: no votes -> the song that fits the hour plan best (same folder > genre > level), not always A",
+ "commit": "9123f0b4130e839180d43cc0ddd56337df880a43",
+ "subject": "Mixes on every station like Hype Radio's: LATINA/MIXES/\u2026 need no artist (indexer), are mix slots in the planner (one per hour, week view, warnings) and get no overlap in the channel",
  "log": [
-  "14:05:13 update 5435971d \u2192 51a2383e \u00b7 2 file(s): engine/engine.py, web/panel/index.html",
-  "14:05:13 restart hype-engine@*",
-  "14:05:13 restart hype-engine",
-  "14:05:58 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "14:15:15 update 51a2383e \u2192 9123f0b4 \u00b7 4 file(s): engine/chan.py, engine/engine.py, engine/indexer.py, engine/planner.py",
+  "14:15:15 restart hype-channels",
+  "14:15:15 restart hype-engine@*",
+  "14:15:15 restart hype-indexer",
+  "14:15:15 restart hype-engine",
+  "14:16:00 installed OK \u00b7 restarted: hype-channels, hype-engine, hype-engine@*, hype-indexer"
  ],
  "guard": {
-  "song": "Davido x Mayorkun x FOLA \u2013 B4 B4",
+  "song": "Ozuna x Be\u00e9le x Ovy On The Drums \u2013 Enemigos",
   "listeners": 4,
   "obs": true,
-  "seg_age": 1.6,
+  "seg_age": 0.8,
   "problems": [],
   "ok": true
  },
