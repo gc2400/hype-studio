@@ -1,19 +1,18 @@
 {
- "time": "2026-12-15T20:29:24",
+ "time": "2026-12-15T20:39:26",
  "result": "ok",
- "commit": "ac1a7ed98bf4a60b7dfac6f36cd4fa8fc6a6d2df",
- "subject": "Fix: ad box slides + camera pages use the TV's OBS client; live.py no longer forces camera pages on",
+ "commit": "cb45ef0b3f185939f282957e8f42f7b9311181ef",
+ "subject": "TV ladder: 1080p = OBS's own 4.5 Mbps picture passed through, keyframes follow OBS, preview + guest view one 360p video (7 \u2192 5 videos on the graphics chip)",
  "log": [
-  "20:28:39 update dc83dc1b \u2192 ac1a7ed9 \u00b7 2 file(s): engine/engine.py, engine/live.py",
-  "20:28:39 restart hype-engine@*",
-  "20:28:39 restart hype-engine",
-  "20:29:24 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "20:38:41 update ac1a7ed9 \u2192 cb45ef0b \u00b7 1 file(s): tv/ladder.sh",
+  "20:38:41 restart hype-ladder",
+  "20:39:26 installed OK \u00b7 restarted: hype-ladder"
  ],
  "guard": {
-  "song": "bees & honey x Omah Lay x BEAM x Gyptian \u2013 As We Get High",
-  "listeners": 4,
+  "song": "Ryan Castro x Feid \u2013 MENTIRA",
+  "listeners": 3,
   "obs": true,
-  "seg_age": 1.1,
+  "seg_age": 0.8,
   "problems": [],
   "ok": true
  },
