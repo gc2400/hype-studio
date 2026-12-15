@@ -1,17 +1,19 @@
 {
- "time": "2026-12-15T20:04:40",
- "result": "waiting",
- "commit": "c0a9e0904019da3284876c87ff9de2324eca12fb",
- "subject": "[night] Show loop / intro / pad / slideshow videos follow the clip hardware-decoding switch (off since 15 Dec: less load on the graphics chip)",
+ "time": "2026-12-15T20:12:39",
+ "result": "ok",
+ "commit": "72db474846f42fe7e09ff8af22b4edcbd7a94240",
+ "subject": "Install now (Gianno): video hardware decoding off for all OBS videos",
  "log": [
-  "20:04:40 update 3d41457a \u2192 c0a9e090 \u00b7 2 file(s): engine/engine.py, engine/slideshow.py",
-  "20:04:40 waits for the night (04:00\u201305:00) \u2013 [night] in the commit message"
+  "20:11:54 update 3d41457a \u2192 72db4748 \u00b7 2 file(s): engine/engine.py, engine/slideshow.py",
+  "20:11:54 restart hype-engine@*",
+  "20:11:54 restart hype-engine",
+  "20:12:39 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
  ],
  "guard": {
-  "song": "Jaido \u2013 Solo tei Sali (Jenneth Quinn, Domiprinz & Donavan Dorrell Kompa Remix)",
-  "listeners": 4,
+  "song": "Be\u00e9le \u2013 no tiene sentido",
+  "listeners": 3,
   "obs": true,
-  "seg_age": 1.4,
+  "seg_age": 1.0,
   "problems": [],
   "ok": true
  },
