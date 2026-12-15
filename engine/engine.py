@@ -608,7 +608,8 @@ def adbox_obs(slides):
     _ADBOX_SIG[0] = sig
     def run():
         try:
-            cl = E.client()
+          with E.tv.olock:
+            cl = E.tv.client()
             cl.set_input_settings("Ad box slides", {"files": [{"value": os.path.join(ADBOX, f), "hidden": False, "selected": False} for f in slides],
                                                     "slide_time": int(ADBOX_S * 1000), "transition": "fade", "transition_speed": 800,
                                                     "randomize": True, "loop": True, "use_custom_size": False,
@@ -618,21 +619,24 @@ def adbox_obs(slides):
 
 # 15 Dec (less load on the graphics chip): a camera feed page runs only while that camera really sends something (MediaMTX path
 # ready), so it is connected BEFORE its scene goes on air (no 1–2 s wait on a cut). No camera sending = the page is stopped.
-CAM_PATHS = {"Cam 1 feed": "cam1", "Cam 2 feed": "guest1", "Cam 3 feed": "cam2", "Cam 4 feed": "screen"}
+CAM_FEEDS = ("Cam 1 feed", "Cam 2 feed", "Cam 3 feed", "Cam 4 feed")
 def cam_feeds_loop():
     state, seen = {}, {}
     while True:
         try:
             paths = live.mtx_paths()
             if paths:
-                cl = E.client(); now = time.time()
-                for src, path in CAM_PATHS.items():
+              with E.tv.olock:
+                cl = E.tv.client(); now = time.time()
+                for src in CAM_FEEDS:
+                    st_ = cl.get_input_settings(src).input_settings
+                    path = urllib.parse.parse_qs(urllib.parse.urlparse(st_.get("url") or "").query).get("path", [""])[0]   # the camera this feed shows (Settings → cameras)
                     if (paths.get(path) or {}).get("ready"): seen[src] = now
                     want_off = now - seen.get(src, 0) > 120      # stopped only after 2 min without a camera (a short drop keeps it running)
-                    if state.get(src) != want_off:
-                        cl.set_input_settings(src, {"shutdown": want_off}, True); state[src] = want_off
+                    if bool(st_.get("shutdown")) != want_off:
+                        cl.set_input_settings(src, {"shutdown": want_off}, True)
                         log.info("camera page %s: %s", src, "stopped (no camera)" if want_off else "running (camera sends)")
-        except Exception as e: state.clear(); log.debug("cam feeds: %s", e)
+        except Exception as e: log.warning("cam feeds: %s", e); E.tv.cl = None; time.sleep(30)
         time.sleep(3)
 
 COVERS = "/srv/hype-data/covers"; COVER_IDX = os.path.join(COVERS, "index.json")

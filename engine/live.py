@@ -293,7 +293,7 @@ class Live:
                     try: cur = cl.get_input_settings(name).input_settings.get("url")
                     except Exception as e: log.warning("input %s: %s", name, e); continue
                     if cur != url:
-                        cl.set_input_settings(name, {"url": url, "is_local_file": False, "reroute_audio": True, "shutdown": False,
+                        cl.set_input_settings(name, {"url": url, "is_local_file": False, "reroute_audio": True, **({"shutdown": False} if name == "Studio audio" else {}),
                                                      "restart_when_active": False, "fps_custom": True, "fps": 25}, True)
                 for cam in self.st["cams"]: self.cam_delay(cl, feed(cam))
                 self.sync_audio(cl)
