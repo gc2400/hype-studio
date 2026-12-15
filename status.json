@@ -1,17 +1,19 @@
 {
- "time": "2026-12-15T13:04:36",
+ "time": "2026-12-15T14:05:58",
  "result": "ok",
- "commit": "5435971d25fcef4a90ca73a73545abfff7b2d291",
- "subject": "Vote card in the playlist: never squeezed (flex-shrink 0)",
+ "commit": "51a2383e0a732d90c689f7b940975feaaf33a644",
+ "subject": "Crowd Control: no votes -> the song that fits the hour plan best (same folder > genre > level), not always A",
  "log": [
-  "13:04:36 update 20137bdd \u2192 5435971d \u00b7 1 file(s): web/panel/index.html",
-  "13:04:36 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "14:05:13 update 5435971d \u2192 51a2383e \u00b7 2 file(s): engine/engine.py, web/panel/index.html",
+  "14:05:13 restart hype-engine@*",
+  "14:05:13 restart hype-engine",
+  "14:05:58 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
  ],
  "guard": {
-  "song": "B'Jay x Jaido \u2013 Monaco",
+  "song": "Davido x Mayorkun x FOLA \u2013 B4 B4",
   "listeners": 4,
   "obs": true,
-  "seg_age": 1.8,
+  "seg_age": 1.6,
   "problems": [],
   "ok": true
  },

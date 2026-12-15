@@ -788,3 +788,4 @@
 2026-12-15T11:00:35 ok e42f7bb5 Crowd Control hour = its own show on TV (ON AIR box + loop) while the hour runs
 2026-12-15T12:49:10 ok 20137bdd Crowd Control: Lunchtime (midday) / Happy Hour (evening) as show names; a sub-show uses the main show's intro loop
 2026-12-15T13:04:36 ok 5435971d Vote card in the playlist: never squeezed (flex-shrink 0)
+2026-12-15T14:05:58 ok 51a2383e Crowd Control: no votes -> the song that fits the hour plan best (same folder > genre > level), not always A
