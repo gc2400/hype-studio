@@ -1886,7 +1886,7 @@ function voteCard() {
   if (v && v.shown !== false) {
     const n = v.votes || {}, a = +n.a || 0, b = +n.b || 0, tot = a + b;
     const row = (x, k, c, lead) => `<div class="vo ${k}${lead ? ' lead' : ''}"><i class="bar" style="width:${tot ? Math.round(c / tot * 100) : 0}%"></i>${cov(x)}<span class="k">${k.toUpperCase()}</span><div class="t"><b>${esc(x.title)}</b><span>${esc(x.artist)}</span></div><span class="n">${tot ? c : '–'}${tot ? `<small>${Math.round(c / tot * 100)}%</small>` : ''}</span></div>`;
-    return `<div class="vcard" data-vote="${esc(v.id)}"><div class="vh"><span>🗳</span><span class="tt">What plays next?${v.title ? ` · <span>${esc(v.title)}</span>` : ''}</span><span class="cd">${v.shown ? '' : '…'}</span><button class="x" data-vstop title="Stop this vote – the next song plays as planned">✕ STOP</button></div>`
+    return `<div class="vcard" data-vote="${esc(v.id)}"><div class="vh"><span class="tt">What plays next?${v.title ? ` · <span>${esc(v.title)}</span>` : ''}</span><span class="cd">${v.shown ? '' : '…'}</span><button class="x" data-vstop title="Stop this vote – the next song plays as planned">✕ STOP</button></div>`
       + row(v.a, 'a', a, tot && a >= b) + row(v.b, 'b', b, tot && b > a)
       + `<div class="vf">${tot ? tot + (tot === 1 ? ' vote' : ' votes') + ' so far' : 'No votes yet'} · closes 23 s before the song ends · tie = coin flip · no votes = A</div></div>`;
   }
