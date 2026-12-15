@@ -27,8 +27,8 @@ def _st():
     return st if re.fullmatch(r"[a-z0-9_]{1,24}", st) else ""
 def _db_path(): st = _st(); return DB if not st else "/srv/hype-data/stats_%s.db" % st
 def _live_file(): st = _st(); return LIVE_FILE if not st else LIVE_FILE.replace(".json", "_%s.json" % st)
-def _live():
-    st = _st()
+def _live(st=None):
+    st = _st() if st is None else st
     if st not in LIVES:
         LIVES[st] = {}
         try:
@@ -36,6 +36,19 @@ def _live():
                 if time.time() - v["last"] <= GAP: LIVES[st][tuple(k)] = v
         except Exception: pass
     return LIVES[st]
+
+# 15 Dec: only REAL listeners / viewers count – a device that stayed at least a minute, and no scanner / link checker.
+# (Since the TV is in a public IPTV list, hundreds of checkers and zappers open it for a few seconds; they are left out of
+#  the reports, the "now" numbers, the peaks and the songs' audience.)
+MIN_REAL = 60
+BOT_APP = re.compile(r"scanner|validator|health|checker|corpus|mediapartners|titlereader|urlsearcher|discovery|orchestrator|epg-|crawler|probe", re.I)
+def is_real(length, app):
+    return length >= MIN_REAL and not BOT_APP.search(app or "")
+def settled(kind, keys, st=""):
+    """The devices among `keys` ("ip|ua") whose running session is a real one: there 1 minute or longer, not a scanner."""
+    now = time.time()
+    with LOCK: L = _live(st); ss = {k: L.get((kind, k)) for k in keys}
+    return {k for k, s in ss.items() if s and is_real(now - s["start"], s.get("app"))}
 _geo = {"r": None, "m": 0}
 
 
@@ -168,10 +181,11 @@ def update(mp3_keys, is_player):
 LAG = {"Radio MP3": 4.0}
 def heard(kind, t0, t1):
     """The sessions (radio / tv) as (start, end) on the ON-AIR clock: when the moments they heard went on air."""
-    c = db(); rows = c.execute("SELECT start, end, stream FROM sessions WHERE kind=? AND end >= ? AND start <= ?", (kind, t0 - 120, t1 + 120)).fetchall(); c.close()
-    with LOCK: rows += [(v["start"], v["last"], v["stream"]) for v in _live().values() if v["kind"] == kind and v["last"] >= t0 - 120]
+    c = db(); rows = c.execute("SELECT start, end, stream, app FROM sessions WHERE kind=? AND end >= ? AND start <= ?", (kind, t0 - 120, t1 + 120)).fetchall(); c.close()
+    with LOCK: rows += [(v["start"], v["last"], v["stream"], v.get("app")) for v in _live().values() if v["kind"] == kind and v["last"] >= t0 - 120]
     out = []
-    for st, en, stream in rows:
+    for st, en, stream, app in rows:
+        if not is_real(en - st + 15, app): continue           # 15 Dec: only real listeners / viewers
         lag = LAG.get(stream, 15.0); out.append((st - lag, en - lag))
     return out
 def count_at(sess, x):
@@ -208,6 +222,8 @@ def report(days=1, kind="", t0=None, t1=None):
     rows = [dict(zip(("kind", "start", "end", "stream", "dev", "app", "cc", "city", "dk"), r)) for r in rows]
     rows += [dict(s, end=s["last"], live=True) for s in live]
     if kind in ("radio", "tv"): rows = [r for r in rows if r["kind"] == kind]
+    skipped = {kd: sum(1 for r in rows if r["kind"] == kd and not is_real(r["end"] - r["start"] + 15, r["app"])) for kd in ("radio", "tv")}
+    rows = [r for r in rows if is_real(r["end"] - r["start"] + 15, r["app"])]        # 15 Dec: only real ones (1 min+, no scanners)
     for r in rows: r["dur"] = max(0.0, min(r["end"], t1) - max(r["start"], t0)) + 15      # seen every 15 s: count the last interval too
 
     def group(key):
@@ -226,7 +242,7 @@ def report(days=1, kind="", t0=None, t1=None):
         real = [r for r in rs if r["dur"] >= 60]        # a "visit" = stayed at least a minute (skips quick taps / bots)
         tot[kd] = {"devices": len({r["dk"] for r in rs}), "sessions": len(rs), "hours": round(sum(r["dur"] for r in rs) / 3600, 1),
                    "avg_min": round(sum(r["dur"] for r in real) / len(real) / 60, 1) if real else 0,
-                   "now": sum(1 for r in rs if r.get("live"))}
+                   "now": sum(1 for r in rs if r.get("live")), "skipped": skipped[kd]}
     buckets = [{"name": n, "sessions": 0} for _, n in BUCKETS]
     for r in rows:
         for i, (lim, _) in enumerate(BUCKETS):
@@ -237,7 +253,7 @@ def report(days=1, kind="", t0=None, t1=None):
     ctry = group("cc")
     for x in ctry: x["cities"] = sorted(cities.get(x["name"], {}).items(), key=lambda kv: -kv[1])[:5]
     nowl = sorted(({"kind": s["kind"], "stream": s["stream"], "dev": s["dev"], "app": s["app"], "cc": s["cc"], "city": s["city"],
-                    "since": int(s["start"])} for s in live if not kind or s["kind"] == kind), key=lambda s: s["since"])
+                    "since": int(s["start"])} for s in live if (not kind or s["kind"] == kind) and is_real(now - s["start"], s.get("app"))), key=lambda s: s["since"])
     return {"from": int(t0), "totals": tot, "now": nowl, "length": buckets, "devices": group("dev"), "apps": group("app"),
             "countries": ctry, "streams": group("stream")}
 

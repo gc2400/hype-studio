@@ -360,7 +360,7 @@ input[type=date]{background:var(--deep,#071A2B);color:var(--txt,#F2F6FA);border:
         <label class="muted" style="display:flex;flex-direction:column;gap:6px">Colour<input type="color" id="ckColor" style="width:60px;height:40px;border:0;background:none;padding:0"></label>
       </div>
       <label class="row" style="gap:8px;font-size:13px"><input type="checkbox" id="ckResume" style="width:20px;height:20px;accent-color:var(--y)"><span><b>Continue where it left off</b>: the next hour continues with the next slot. Off = the clock starts at slot 1 every hour.</span></label>
-      <label class="row" style="gap:8px;font-size:13px"><input type="checkbox" id="ckVote" style="width:20px;height:20px;accent-color:var(--y)"><span><b>Listeners decide</b>: every song, listeners vote on the website, in the app and on TV which of the next 2 songs plays. The winner plays; with no votes or a tie, the first one plays.</span></label>
+      <label class="row" style="gap:8px;font-size:13px"><input type="checkbox" id="ckVote" style="width:20px;height:20px;accent-color:var(--y)"><span><b>Crowd Control</b>: every song, listeners vote on the website, in the app and on TV which of the next 2 songs plays. The winner plays; with no votes or a tie, the first one plays.</span></label>
       <div style="overflow-x:auto">
       <table class="slots">
         <thead><tr><th>#</th><th>Type</th><th>Which</th><th>How many</th><th>Start</th><th></th></tr></thead>
@@ -707,7 +707,7 @@ const KINDS = [['playlist', 'Playlist'], ['folder', 'Folder'], ['showjingle', 'S
 const STARTS = [['continue', 'Where it left off'], ['start', 'From the start'], ['random', 'Random place']];
 function renderCK() {
   const cq = nf($('#ckQ').value);
-  $('#ckList').innerHTML = CK.filter(c => !cq || nf(c.name).includes(cq)).map(c => `<button class="li ${ck && ck.id === c.id ? 'sel' : ''}" data-id="${c.id}"><span class="dot" style="background:${esc(c.color)}"></span><div style="flex:1"><b>${esc(c.name)}</b><br><span>${c.slots.length} slots${c.resume ? ' · continues' : ' · from the top'}${VOTECL.includes(c.id) ? ' · <b style="color:var(--y)">listeners decide</b>' : ''}</span></div></button>`).join('') || '<span class="muted">No clocks yet.</span>';
+  $('#ckList').innerHTML = CK.filter(c => !cq || nf(c.name).includes(cq)).map(c => `<button class="li ${ck && ck.id === c.id ? 'sel' : ''}" data-id="${c.id}"><span class="dot" style="background:${esc(c.color)}"></span><div style="flex:1"><b>${esc(c.name)}</b><br><span>${c.slots.length} slots${c.resume ? ' · continues' : ' · from the top'}${VOTECL.includes(c.id) ? ' · <b style="color:var(--y)">Crowd Control</b>' : ''}</span></div></button>`).join('') || '<span class="muted">No clocks yet.</span>';
   $$('#ckList [data-id]').forEach(b => b.onclick = () => openCK(CK.find(c => c.id == b.dataset.id)));
 }
 function openCK(c) {

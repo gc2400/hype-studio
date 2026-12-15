@@ -5861,7 +5861,7 @@ def mp3_devices(mount="/radio.mp3"):
 def tv_viewer_ips(window=40):
     """Different devices (address + player) that fetched TV stream pieces in the last `window` s (test link + stream.hyperadio.nl/tv/)."""
     return log_devices("/var/log/nginx/stream.access.log", lambda ln: " /tv/" in ln and ".ts" in ln, window)
-def hls_viewers(window=40): return len(tv_viewer_ips(window))
+def hls_viewers(window=40): return len(audstats.settled("tv", tv_viewer_ips(window)))     # 15 Dec: real viewers only
 VIEW = {"t": 0, "d": None}; VSTATS_FILE = SP("/var/lib/hype/viewers.json")
 VIEW_LOCK = threading.Lock(); LISTEN_LOCK = threading.Lock()   # one request at a time recounts (public /nowplaying: many at once)
 def viewers():
@@ -5871,7 +5871,7 @@ def viewers():
         if VIEW["d"] and time.time() - VIEW["t"] < 4: return VIEW["d"]     # another request just counted
         return _viewers()
 def _viewers():
-    ips = tv_viewer_ips(); now_n = len(ips); day = time.strftime("%Y-%m-%d")
+    ips = audstats.settled("tv", tv_viewer_ips()); now_n = len(ips); day = time.strftime("%Y-%m-%d")     # 15 Dec: only real viewers (1 min+, no scanners / IPTV checkers)
     try: st = json.load(open(VSTATS_FILE))
     except Exception: st = {}
     if st.get("day") != day: aud_archive("tv", st); st = {"day": day, "peak": 0, "peak_t": 0, "uniq": []}
@@ -6017,7 +6017,9 @@ def _listeners():
             n = sum(int(x.get("listeners", 0)) for x in ice if str(x.get("listenurl", "")).endswith("/radio.mp3"))
             mp3s = {f"conn{i}|" for i in range(n)}
         except Exception: pass
-    hls = hls_radio_ips(); devs = mp3s | hls; now_n = len(devs); LISTEN["mp3keys"] = set(mp3s)
+    hls = hls_radio_ips(); LISTEN["mp3keys"] = set(mp3s)
+    devs = audstats.settled("radio", mp3s | hls); now_n = len(devs)        # 15 Dec: only real listeners (1 min+, no scanners)
+    mp3s = {k for k in mp3s if k in devs}; hls = {k for k in hls if k in devs}
     day = time.strftime("%Y-%m-%d")
     try: st = json.load(open(LSTATS_FILE))
     except Exception: st = {}
@@ -6060,7 +6062,8 @@ def ch_listeners(cfg):
             mp3s = {f"conn{i}|" for i in range(n)}
         except Exception: pass
     hls = log_devices("/var/log/nginx/stream.access.log", lambda ln: (" /ch/%s/c" % cid) in ln and ".ts " in ln, 30)
-    devs = mp3s | hls; now_n = len(devs); day = time.strftime("%Y-%m-%d"); f = "/var/lib/hype/listeners_%s.json" % cid
+    mp3k = sorted(mp3s); devs = audstats.settled("radio", mp3s | hls, cid); mp3s = {k for k in mp3s if k in devs}; hls = {k for k in hls if k in devs}     # 15 Dec: only real listeners
+    now_n = len(devs); day = time.strftime("%Y-%m-%d"); f = "/var/lib/hype/listeners_%s.json" % cid
     try: st = json.load(open(f))
     except Exception: st = {}
     if st.get("day") != day: st = {"day": day, "peak": 0, "peak_t": 0, "uniq": []}
@@ -6072,7 +6075,7 @@ def ch_listeners(cfg):
     try: jdump(st, f)
     except Exception: pass
     d = {"current": now_n, "mp3": len(mp3s), "hls": len(hls), "peak_today": st["peak"], "peak_time": st["peak_t"], "unique_today": max(len(u), st["peak"]),
-         "counts": "devices", "t": int(time.time()), "mp3keys": sorted(mp3s)}
+         "counts": "devices", "t": int(time.time()), "mp3keys": mp3k}
     CHL[cid] = d; return d
 def nowplaying_api():
     """AzuraCast-style /api/nowplaying/hype_radio, so Hype Live (and others) only need a different link."""

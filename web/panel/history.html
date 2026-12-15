@@ -258,7 +258,7 @@ function aLoad() {
     const k = [], T_ = d.totals;
     for (const [kd, n] of [['radio', 'RADIO'], ['tv', 'TV']]) {
       if (AK && AK !== kd) continue; const t = T_[kd];
-      k.push(`<div class="kpi"><i>${n}</i><b>${t.now}</b><span>now</span></div>`, `<div class="kpi"><i>${n}</i><b>${t.devices}</b><span>different devices</span></div>`,
+      k.push(`<div class="kpi"><i>${n}</i><b>${t.now}</b><span>now</span></div>`, `<div class="kpi"><i>${n}</i><b>${t.devices}</b><span>different devices${t.skipped ? ` <small title="Under 1 minute, or a link checker / scanner – not counted">(+${t.skipped} quick visits / scanners left out)</small>` : ''}</span></div>`,
              `<div class="kpi"><i>${n}</i><b>${hrs(t.hours)}</b><span>${kd === 'tv' ? 'watched' : 'listened'} in total</span></div>`, `<div class="kpi"><i>${n}</i><b>${t.avg_min} min</b><span>average visit (1 min +)</span></div>`);
     }
     $('#aKpi').innerHTML = k.join('');
