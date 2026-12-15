@@ -784,3 +784,4 @@
 2026-12-15T01:23:20 ok a869c3fa Listeners decide: one artist, two songs -> the title is just the artist's name
 2026-12-15T01:31:19 ok 44f0cb4d Listeners decide: the vote card in the playlist under the song on air (covers, A/B, votes, %, countdown, STOP, the result), the song it replaces dimmed
 2026-12-15T01:34:27 ok 15569202 Vote card: no emoji before the title
+2026-12-15T10:32:04 ok faddf630 Reports count only real listeners/viewers (1 min+, no scanners/IPTV checkers): now, peaks, unique, sessions, songs; Crowd Control name in Planning

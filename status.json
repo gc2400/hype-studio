@@ -1,17 +1,19 @@
 {
- "time": "2026-12-15T01:34:27",
+ "time": "2026-12-15T10:32:04",
  "result": "ok",
- "commit": "15569202d91e8629ab8fab04932e4cc953dbc9d1",
- "subject": "Vote card: no emoji before the title",
+ "commit": "faddf6303c557e493def8bc0085d758de64eced9",
+ "subject": "Reports count only real listeners/viewers (1 min+, no scanners/IPTV checkers): now, peaks, unique, sessions, songs; Crowd Control name in Planning",
  "log": [
-  "01:34:27 update 44f0cb4d \u2192 15569202 \u00b7 1 file(s): web/panel/index.html",
-  "01:34:27 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "10:31:19 update 15569202 \u2192 faddf630 \u00b7 4 file(s): engine/audstats.py, engine/engine.py, web/panel/history.html, web/panel/plan.html",
+  "10:31:19 restart hype-engine@*",
+  "10:31:19 restart hype-engine",
+  "10:32:04 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
  ],
  "guard": {
-  "song": "Frenna x 3DDY \u2013 DJ",
-  "listeners": 6,
+  "song": "Flow 28 \u2013 Tambora",
+  "listeners": 3,
   "obs": true,
-  "seg_age": 1.4,
+  "seg_age": 0.6,
   "problems": [],
   "ok": true
  },
