@@ -2172,6 +2172,10 @@ class Engine:
         for x in rows: ART.setdefault(x["a"], []).append(x)
         name = lambda g: VOTE_GENRES.get(g, g.title())
         old_ = lambda x: x["lvl"] in ("GOLD", "CLASSICS"); new_ = lambda x: x["lvl"] in ("POWER", "CURRENT")
+        # 15 Dec: variety – no genre of the last 2 matchups, nor the genre on air (3 × Hip-hop in a row in the first test)
+        avoid_g = set((VOTE.get("recent_g") or [])[-4:]) | {vote_gl((self.now or {}).get("folder"))[0]}
+        G = {g: L for g, L in G.items() if g not in avoid_g} if len([g for g in G if g not in avoid_g and g != "CLASSICS"]) >= 2 else G
+        ART = {a_: L for a_, L in ART.items() if L[0]["g"] not in avoid_g} or ART
         kinds = []
         if len([g for g in G if g != "CLASSICS"]) >= 2: kinds.append("genres")
         if any(len({vote_base(x["r"][2]) for x in L}) >= 2 for L in ART.values()): kinds.append("artist")
@@ -2200,6 +2204,9 @@ class Engine:
                 o, n_ = pick([x for x in G[g] if old_(x)])[0], pick([x for x in G[g] if new_(x)])[0]
                 if not (o["ak"] & n_["ak"]): res = (o, n_, "Throwback vs New · %s" % name(g)) if random.random() < .5 else (n_, o, "New vs Throwback · %s" % name(g))
             if res:
+                VOTE["recent_g"] = ((VOTE.get("recent_g") or []) + [res[0]["g"], res[1]["g"]])[-6:]; VOTE["kind"] = kind
+                try: jdump({"kind": kind, "recent_g": VOTE["recent_g"]}, VOTE_MEM)
+                except Exception: pass
                 A, B = row_item(res[0]["r"], "clock"), row_item(res[1]["r"], "clock")
                 log.info("listeners decide: %s – %s – %s vs %s – %s", res[2], A["artist"], A["title"], B["artist"], B["title"])
                 return A, B, kind, res[2]
@@ -6351,6 +6358,9 @@ def hl_ip_log(url):
     except Exception: pass
 # 14 Dec: "Listeners decide" – the vote lives in Hype Live (website, app, Live Layer on TV); Studio opens it, reads the count, closes it
 VOTE = {"cur": None, "song": None, "last": None, "ok": None, "error": ""}
+VOTE_MEM = SP("/var/lib/hype/vote_recent.json")     # 15 Dec: the last matchups' kind + genres survive an engine restart (no 3× Hip-hop in a row)
+try: VOTE.update({k: v for k, v in json.load(open(VOTE_MEM)).items() if k in ("kind", "recent_g")})
+except Exception: pass
 VOTE_CLOSE_LEAD = PUSH_LEAD + 8.0      # it closes 23 s before the song ends (the next one is queued 15 s before)
 VOTE_MIN_OPEN = 40.0                    # at least 40 s to vote, else no vote for this song
 VOTE_STATION = CH or "radio"
