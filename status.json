@@ -1,19 +1,19 @@
 {
- "time": "2026-12-15T20:12:39",
+ "time": "2026-12-15T20:15:30",
  "result": "ok",
- "commit": "72db474846f42fe7e09ff8af22b4edcbd7a94240",
- "subject": "Install now (Gianno): video hardware decoding off for all OBS videos",
+ "commit": "6df68f732c1b511cdfe188e9fe1ed6a49d120d1b",
+ "subject": "Ad box on the Hype Screen = OBS's own Image Slide Show (random, fade, time from Settings), the engine keeps its picture list; the browser ad box page is hidden and stopped",
  "log": [
-  "20:11:54 update 3d41457a \u2192 72db4748 \u00b7 2 file(s): engine/engine.py, engine/slideshow.py",
-  "20:11:54 restart hype-engine@*",
-  "20:11:54 restart hype-engine",
-  "20:12:39 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "20:14:45 update 72db4748 \u2192 6df68f73 \u00b7 1 file(s): engine/engine.py",
+  "20:14:45 restart hype-engine@*",
+  "20:14:45 restart hype-engine",
+  "20:15:30 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
  ],
  "guard": {
-  "song": "Be\u00e9le \u2013 no tiene sentido",
+  "song": "PAPERA x YOAN RETRO \u2013 EN BLUSA",
   "listeners": 3,
   "obs": true,
-  "seg_age": 1.0,
+  "seg_age": 1.4,
   "problems": [],
   "ok": true
  },

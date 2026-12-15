@@ -794,3 +794,4 @@
 2026-12-15T19:08:09 ok 3d41457a Crowd Control: classics only as often as the hour plan has them (a classic only in a classic spot, or none in the last 20 min), never two classics in one matchup
 2026-12-15T20:04:40 waiting c0a9e090 [night] Show loop / intro / pad / slideshow videos follow the clip hardware-decoding switch (off since 15 Dec: less load on the graphics chip)
 2026-12-15T20:12:39 ok 72db4748 Install now (Gianno): video hardware decoding off for all OBS videos
+2026-12-15T20:15:30 ok 6df68f73 Ad box on the Hype Screen = OBS's own Image Slide Show (random, fade, time from Settings), the engine keeps its picture list; the browser ad box page is hidden and stopped
