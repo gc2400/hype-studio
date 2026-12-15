@@ -612,7 +612,7 @@ def adbox_obs(slides):
             cl = E.tv.client()
             cl.set_input_settings("Ad box slides", {"files": [{"value": os.path.join(ADBOX, f), "hidden": False, "selected": False} for f in slides],
                                                     "slide_time": int(ADBOX_S * 1000), "transition": "fade", "transition_speed": 800,
-                                                    "randomize": True, "loop": True, "use_custom_size": False,
+                                                    "randomize": True, "loop": True, "use_custom_size": "1920x1080", "slide_mode": "mode_auto", "playback_mode": "random",
                                                     "playback_behavior": "pause_unpause"}, True)
         except Exception as e: _ADBOX_SIG[0] = None; log.warning("ad box slides: %s", e)
     threading.Thread(target=run, daemon=True).start()
