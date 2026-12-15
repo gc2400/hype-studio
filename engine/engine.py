@@ -616,6 +616,25 @@ def adbox_obs(slides):
         except Exception as e: _ADBOX_SIG[0] = None; log.warning("ad box slides: %s", e)
     threading.Thread(target=run, daemon=True).start()
 
+# 15 Dec (less load on the graphics chip): a camera feed page runs only while that camera really sends something (MediaMTX path
+# ready), so it is connected BEFORE its scene goes on air (no 1–2 s wait on a cut). No camera sending = the page is stopped.
+CAM_PATHS = {"Cam 1 feed": "cam1", "Cam 2 feed": "guest1", "Cam 3 feed": "cam2", "Cam 4 feed": "screen"}
+def cam_feeds_loop():
+    state, seen = {}, {}
+    while True:
+        try:
+            paths = live.mtx_paths()
+            if paths:
+                cl = E.client(); now = time.time()
+                for src, path in CAM_PATHS.items():
+                    if (paths.get(path) or {}).get("ready"): seen[src] = now
+                    want_off = now - seen.get(src, 0) > 120      # stopped only after 2 min without a camera (a short drop keeps it running)
+                    if state.get(src) != want_off:
+                        cl.set_input_settings(src, {"shutdown": want_off}, True); state[src] = want_off
+                        log.info("camera page %s: %s", src, "stopped (no camera)" if want_off else "running (camera sends)")
+        except Exception as e: state.clear(); log.debug("cam feeds: %s", e)
+        time.sleep(3)
+
 COVERS = "/srv/hype-data/covers"; COVER_IDX = os.path.join(COVERS, "index.json")
 COVER_Q = []; COVER_LOCK = threading.Lock(); COVER_MISS = {}
 def cover_key(artist, title): return hashlib.sha1(("%s|%s" % ((artist or "").lower().strip(), (title or "").lower().strip())).encode()).hexdigest()[:16]
@@ -7213,6 +7232,7 @@ if __name__ == "__main__":
     threading.Timer(5, lambda: E.live.apply_cams()).start()
     threading.Timer(7, ensure_adbox).start()
     tickers.start()
+    if not CH: threading.Thread(target=cam_feeds_loop, daemon=True).start()
     threading.Thread(target=meter_loop, daemon=True).start()
     threading.Thread(target=agc_loop, daemon=True).start()
     threading.Thread(target=voice_loop, daemon=True).start()
