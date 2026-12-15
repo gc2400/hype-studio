@@ -799,3 +799,4 @@
 2026-12-15T20:29:24 ok ac1a7ed9 Fix: ad box slides + camera pages use the TV's OBS client; live.py no longer forces camera pages on
 2026-12-15T20:39:26 ok cb45ef0b TV ladder: 1080p = OBS's own 4.5 Mbps picture passed through, keyframes follow OBS, preview + guest view one 360p video (7 → 5 videos on the graphics chip)
 2026-12-15T20:42:17 ok a92e8deb TV ladder: add the passed-through 1080p to master.m3u8 (ffmpeg leaves it out without a bitrate)
+2026-12-15T21:10:48 ok 63f0dbe8 Ambiente + Latina: the switched-off multiband no longer computed; internal mount lossless (FLAC) so the web stream (AAC) and recordings are one lossy step

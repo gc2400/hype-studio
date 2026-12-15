@@ -1,18 +1,20 @@
 {
- "time": "2026-12-15T20:42:17",
+ "time": "2026-12-15T21:10:48",
  "result": "ok",
- "commit": "a92e8deb2420b9ff7b4b5c3405804328f5ec4a46",
- "subject": "TV ladder: add the passed-through 1080p to master.m3u8 (ffmpeg leaves it out without a bitrate)",
+ "commit": "63f0dbe88a7193c80fec5286e2c2226c95c29b25",
+ "subject": "Ambiente + Latina: the switched-off multiband no longer computed; internal mount lossless (FLAC) so the web stream (AAC) and recordings are one lossy step",
  "log": [
-  "20:41:31 update cb45ef0b \u2192 a92e8deb \u00b7 1 file(s): tv/ladder.sh",
-  "20:41:31 restart hype-ladder",
-  "20:42:17 installed OK \u00b7 restarted: hype-ladder"
+  "21:10:02 update a92e8deb \u2192 63f0dbe8 \u00b7 5 file(s): engine/chan.py, engine/chancfg.py, engine/live.py, radio/channel.liq, tv/chan_hls.sh",
+  "21:10:02 restart hype-channels",
+  "21:10:02 restart hype-engine@*",
+  "21:10:02 restart hype-engine",
+  "21:10:48 installed OK \u00b7 restarted: hype-channels, hype-engine, hype-engine@*"
  ],
  "guard": {
-  "song": "Sarz x Asake x Wizkid x Skillibeng \u2013 Getting Paid",
-  "listeners": 2,
+  "song": "Drake \u2013 2 Hard 4 The Radio",
+  "listeners": 5,
   "obs": true,
-  "seg_age": 1.0,
+  "seg_age": 0.6,
   "problems": [],
   "ok": true
  },
