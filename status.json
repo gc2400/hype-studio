@@ -1,19 +1,19 @@
 {
- "time": "2026-12-15T22:38:02",
+ "time": "2026-12-15T22:55:16",
  "result": "ok",
- "commit": "32104cb666f58ff09b9b2a15337826f5f2788518",
- "subject": "Crowd Control: about half the votes keep the hour plan's own song as one option (random side) with a themed opponent (genre vs genre at its level, battle, same artist, throwback vs new); more POWER, fewer classics in the weights",
+ "commit": "3389e5445f0924626c0e1765843f91e83cf7ee40",
+ "subject": "Crowd Control: at most 3 classics per hour (a classic spot whose classic would be the 4th gets a fresh matchup)",
  "log": [
-  "22:37:17 update da812121 \u2192 32104cb6 \u00b7 1 file(s): engine/engine.py",
-  "22:37:17 restart hype-engine@*",
-  "22:37:17 restart hype-engine",
-  "22:38:02 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "22:54:31 update 32104cb6 \u2192 3389e544 \u00b7 1 file(s): engine/engine.py",
+  "22:54:31 restart hype-engine@*",
+  "22:54:31 restart hype-engine",
+  "22:55:16 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
  ],
  "guard": {
-  "song": "Davido x Victony x Musa Keys \u2013 Holy Water",
+  "song": "Young Miko x Rauw Alejandro \u2013 Aquel Diciembre",
   "listeners": 2,
   "obs": true,
-  "seg_age": 1.6,
+  "seg_age": 0.7,
   "problems": [],
   "ok": true
  },
