@@ -1,20 +1,23 @@
 {
- "time": "2026-12-15T22:00:36",
+ "time": "2026-12-15T22:08:19",
  "result": "ok",
- "commit": "ec9f05f32add7dcc39ee440462b1ee6231c540b6",
- "subject": "Hype Radio: the switched-off 3-band multiband is no longer computed (sound unchanged, less CPU)",
+ "commit": "56fb928bc1dac46d23a4365bc40b0c4132ade35f",
+ "subject": "Hype Radio: internal mount lossless (FLAC rec.ogg) \u2013 web stream, recordings and the stations' join-live one lossy step",
  "log": [
-  "21:59:05 update 63f0dbe8 \u2192 ec9f05f3 \u00b7 1 file(s): radio/radio.liq",
-  "21:59:50 lab: PASS (6/6 good readings)",
-  "21:59:50 restart hype-channels",
-  "21:59:50 restart hype-radio",
-  "22:00:36 installed OK \u00b7 restarted: hype-radio, hype-channels"
+  "22:06:48 update ec9f05f3 \u2192 56fb928b \u00b7 5 file(s): engine/chan.py, engine/live.py, radio/channel.liq, radio/radio.liq, tv/radio_hls.sh",
+  "22:07:33 lab: PASS (6/6 good readings)",
+  "22:07:33 restart hype-channels",
+  "22:07:33 restart hype-engine@*",
+  "22:07:33 restart hype-radio-hls",
+  "22:07:34 restart hype-engine",
+  "22:07:34 restart hype-radio",
+  "22:08:19 installed OK \u00b7 restarted: hype-channels, hype-engine, hype-engine@*, hype-radio, hype-radio-hls"
  ],
  "guard": {
-  "song": "Fireboy DML \u2013 ONE MAN REGIMENT",
+  "song": "Rich Kalashh \u2013 Taurus",
   "listeners": 2,
   "obs": true,
-  "seg_age": 1.9,
+  "seg_age": 1.0,
   "problems": [],
   "ok": true
  },
