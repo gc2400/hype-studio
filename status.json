@@ -1,19 +1,19 @@
 {
- "time": "2026-12-15T01:12:17",
+ "time": "2026-12-15T01:23:20",
  "result": "ok",
- "commit": "288a4155a34718fe33a5d1fcd00ddea75367cf97",
- "subject": "Listeners decide: genre variety (no genre of the last 2 matchups or the song on air), remembered across a restart",
+ "commit": "a869c3fac7d2c887480826b655bff7b746dbef7b",
+ "subject": "Listeners decide: one artist, two songs -> the title is just the artist's name",
  "log": [
-  "01:11:32 update 6c15848a \u2192 288a4155 \u00b7 1 file(s): engine/engine.py",
-  "01:11:32 restart hype-engine@*",
-  "01:11:32 restart hype-engine",
-  "01:12:17 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "01:22:35 update 288a4155 \u2192 a869c3fa \u00b7 1 file(s): engine/engine.py",
+  "01:22:35 restart hype-engine@*",
+  "01:22:35 restart hype-engine",
+  "01:23:20 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
  ],
  "guard": {
-  "song": "Jaido \u2013 Solo Tei Sali",
+  "song": "Davido x NO11 \u2013 Gimme Dat Ting",
   "listeners": 6,
   "obs": true,
-  "seg_age": 1.6,
+  "seg_age": 1.0,
   "problems": [],
   "ok": true
  },
