@@ -2134,7 +2134,7 @@ class Engine:
         ib = next((j for j in range(ia + 1, len(self.plan)) if ok(self.plan[j])), None)
         if ib is None or ib > ia + 3: return None
         return ia, ib
-    def vote_pair(self, c, cid):
+    def vote_pair(self, c, cid, slot=None):
         """A matchup that makes sense and is fun to vote on, from the music this hour plan plays (its folders and playlists):
         genre vs genre · one artist, two songs · a battle within one genre (two artists) · throwback vs new (one genre).
         Only well-known songs (POWER / CURRENT / GOLD / CLASSICS / UP), never one that played in the last 3 h, is planned,
@@ -2158,6 +2158,13 @@ class Engine:
                 ak = artist_key(r[1])
                 if not ak or set(ak) & arts: continue
                 by[r[0]] = 1; rows.append({"r": r, "g": g, "lvl": lvl, "a": ak[0], "ak": set(ak), "base": vote_base(r[2])})
+        # 15 Dec (Gianno: "too many classics" – 4 in the last 15 min of the test): classics only as often as the hour plan has them.
+        # A classic may be in a matchup only when the hour plan has a classic in that spot, or no classic played in the last 20 min
+        # and no matchup with a classic in the last 20 min; never two classics in one matchup.
+        is_cl = lambda f: vote_gl(f)[1] == "CLASSICS"
+        cl_played = any(now - t < 1200 and "/CLASSICS/" in (p_ or "").upper() for t, p_, aa in self.picker.recent)
+        cl_ok = bool(slot and is_cl(slot.get("folder"))) or (not cl_played and now - VOTE.get("classic_t", 0) > 1200)
+        if not cl_ok: rows = [x for x in rows if x["lvl"] != "CLASSICS"]
         if len(rows) < 2: return None
         w = lambda x: VOTE_LEVELS.get(x["lvl"], 1)
         def pick(L, n=1): return random.choices(L, weights=[w(x) for x in L], k=n)
@@ -2206,7 +2213,9 @@ class Engine:
                 n_ = pick(same or [x for x in ALL if new_(x)])[0]
                 tail = " · %s" % name(o["g"]) if same else ""         # the genre only when both are of it (most classics have no genre)
                 if not (o["ak"] & n_["ak"]): res = (o, n_, "Throwback vs New" + tail) if random.random() < .5 else (n_, o, "New vs Throwback" + tail)
+            if res and res[0]["lvl"] == "CLASSICS" and res[1]["lvl"] == "CLASSICS": res = None      # never two classics
             if res:
+                if "CLASSICS" in (res[0]["lvl"], res[1]["lvl"]): VOTE["classic_t"] = now
                 VOTE["recent_g"] = ((VOTE.get("recent_g") or []) + [res[0]["g"], res[1]["g"]])[-6:]; VOTE["kind"] = kind
                 try: jdump({"kind": kind, "recent_g": VOTE["recent_g"]}, VOTE_MEM)
                 except Exception: pass
@@ -2254,7 +2263,7 @@ class Engine:
         if not clocks or planner.clock_for(c, end + 1) not in clocks: return
         ab = self.vote_cands()
         if not ab: return
-        m = self.vote_pair(c, planner.clock_for(c, end + 1))
+        m = self.vote_pair(c, planner.clock_for(c, end + 1), self.plan[ab[0]])
         if not m: return                                           # no matchup that makes sense right now: this song plays as planned
         A, B, kind, label = m
         opt = lambda it, k: {"key": k, "id": it["id"], "artist": it.get("artist") or "", "title": it.get("title") or "", "art": vote_art(it)}
