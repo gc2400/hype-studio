@@ -139,7 +139,7 @@ def sync(cl, sec=8.0, fade=1.0, rnd=True):
                 iid = cl.create_input(sc, src, "slideshow_v2", photo_settings(d, sec, fade, rnd), True).scene_item_id
             else:
                 iid = cl.create_input(sc, src, "ffmpeg_source", {"is_local_file": True, "local_file": "", "looping": False, "restart_on_activate": False,
-                                                                  "close_when_inactive": True, "clear_on_media_end": False, "hw_decode": True}, True).scene_item_id
+                                                                  "close_when_inactive": True, "clear_on_media_end": False, "hw_decode": os.path.exists("/var/lib/hype/clip_hw_on")}, True).scene_item_id
                 cl.set_input_mute(src, True)
             fit(cl, sc, iid)
             for it in tmpl:        # graphics, logo, clock, show intro, ticker / lower third, audio, Live Layer … as on the Hype Screen

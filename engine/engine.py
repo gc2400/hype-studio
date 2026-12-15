@@ -1214,7 +1214,7 @@ class TV:
         if not f or os.path.basename(f) == "default.mp4" or not self.first_show_seen: self.first_show_seen = True; return
         try:
             cl = self.client()
-            cl.set_input_settings("Show intro", {"local_file": f, "looping": False, "hw_decode": True}, True)
+            cl.set_input_settings("Show intro", {"local_file": f, "looping": False, "hw_decode": CLIP_HW()}, True)
             cl.trigger_media_input_action("Show intro", "OBS_WEBSOCKET_MEDIA_INPUT_ACTION_RESTART")
             ids = []
             for sc in self.SCENES:
@@ -1241,7 +1241,7 @@ class TV:
                 # same name, new file (uploaded again): OBS only reopens a file when the path text changes –
                 # "…/intros/./Intro_x.mp4" is the same file under another spelling
                 tgt = f if cur != f else os.path.join(os.path.dirname(f), ".", os.path.basename(f))
-                self.client().set_input_settings("Show loop", {"local_file": tgt, "looping": True, "hw_decode": True}, True)
+                self.client().set_input_settings("Show loop", {"local_file": tgt, "looping": True, "hw_decode": CLIP_HW()}, True)
                 self.client().trigger_media_input_action("Show loop", "OBS_WEBSOCKET_MEDIA_INPUT_ACTION_RESTART")
             self._loop_mt = (f, mt)
             self.loop_file = f
@@ -5617,7 +5617,7 @@ class Media:
                 cl.set_scene_item_enabled("Media window", pic, True); cl.set_scene_item_enabled("Media window", vid, False)
             else:
                 cl.set_input_settings("Media video", {"is_local_file": True, "local_file": full, "looping": loop, "restart_on_activate": False,
-                                                      "close_when_inactive": False, "clear_on_media_end": False, "hw_decode": True}, True)
+                                                      "close_when_inactive": False, "clear_on_media_end": False, "hw_decode": CLIP_HW()}, True)
                 cl.set_input_mute("Media video", True)
                 # its sound goes through the radio: the picture waits until the sound gets to the TV (27 Nov: while LIVE the
                 # video ran ahead – the sound then also goes through the studio: laptop -> Mixcast -> laptop -> server)
@@ -5688,7 +5688,7 @@ class Media:
             cl = tv.client()
             vid = cl.get_scene_item_id("Media window", "Media video").scene_item_id; pic = cl.get_scene_item_id("Media window", "Media picture").scene_item_id
             cl.set_input_settings("Media video", {"is_local_file": False, "input": url, "input_format": "", "looping": False, "restart_on_activate": False,
-                                                  "close_when_inactive": False, "clear_on_media_end": False, "hw_decode": True,
+                                                  "close_when_inactive": False, "clear_on_media_end": False, "hw_decode": CLIP_HW(),
                                                   "reconnect_delay_sec": 2, "buffering_mb": 4}, True)
             cl.set_input_mute("Media video", True)
             cl.trigger_media_input_action("Media video", "OBS_WEBSOCKET_MEDIA_INPUT_ACTION_RESTART")
