@@ -1,16 +1,16 @@
 {
- "time": "2026-12-15T00:48:21",
+ "time": "2026-12-15T01:02:29",
  "result": "ok",
- "commit": "b44a3551328acfe834dacd208091ec5c3b28390f",
- "subject": "Listeners decide: no votes -> cancel instead of close (no 'You chose' when nobody voted)",
+ "commit": "5381a580ef47ee74a47a46178e28c0889d6f261b",
+ "subject": "Listeners decide hour: no planned scenes / PiPs (Up next, Hype Stations), elements or tickers on TV \u2013 only your own elements stay",
  "log": [
-  "00:47:35 update 545d4a90 \u2192 b44a3551 \u00b7 1 file(s): engine/engine.py",
-  "00:47:35 restart hype-engine@*",
-  "00:47:35 restart hype-engine",
-  "00:48:21 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "01:01:44 update b44a3551 \u2192 5381a580 \u00b7 1 file(s): engine/engine.py",
+  "01:01:44 restart hype-engine@*",
+  "01:01:44 restart hype-engine",
+  "01:02:29 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
  ],
  "guard": {
-  "song": "Plan B \u2013 Guatauba",
+  "song": "ARIA VEGA \u2013 COMPA COLETO",
   "listeners": 5,
   "obs": true,
   "seg_age": 0.3,
