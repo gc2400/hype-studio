@@ -802,3 +802,4 @@
 2026-12-15T21:10:48 ok 63f0dbe8 Ambiente + Latina: the switched-off multiband no longer computed; internal mount lossless (FLAC) so the web stream (AAC) and recordings are one lossy step
 2026-12-15T22:00:36 ok ec9f05f3 Hype Radio: the switched-off 3-band multiband is no longer computed (sound unchanged, less CPU)
 2026-12-15T22:08:19 ok 56fb928b Hype Radio: internal mount lossless (FLAC rec.ogg) – web stream, recordings and the stations' join-live one lossy step
+2026-12-15T22:29:01 ok da812121 Ad box slides: OBS slideshow size 1920x1080 (False gave size 0 = nothing on screen after a restart)

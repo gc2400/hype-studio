@@ -1,23 +1,19 @@
 {
- "time": "2026-12-15T22:08:19",
+ "time": "2026-12-15T22:29:01",
  "result": "ok",
- "commit": "56fb928bc1dac46d23a4365bc40b0c4132ade35f",
- "subject": "Hype Radio: internal mount lossless (FLAC rec.ogg) \u2013 web stream, recordings and the stations' join-live one lossy step",
+ "commit": "da812121560c8642a28b3c8a0c0ae147a8005fa6",
+ "subject": "Ad box slides: OBS slideshow size 1920x1080 (False gave size 0 = nothing on screen after a restart)",
  "log": [
-  "22:06:48 update ec9f05f3 \u2192 56fb928b \u00b7 5 file(s): engine/chan.py, engine/live.py, radio/channel.liq, radio/radio.liq, tv/radio_hls.sh",
-  "22:07:33 lab: PASS (6/6 good readings)",
-  "22:07:33 restart hype-channels",
-  "22:07:33 restart hype-engine@*",
-  "22:07:33 restart hype-radio-hls",
-  "22:07:34 restart hype-engine",
-  "22:07:34 restart hype-radio",
-  "22:08:19 installed OK \u00b7 restarted: hype-channels, hype-engine, hype-engine@*, hype-radio, hype-radio-hls"
+  "22:28:15 update 56fb928b \u2192 da812121 \u00b7 1 file(s): engine/engine.py",
+  "22:28:16 restart hype-engine@*",
+  "22:28:16 restart hype-engine",
+  "22:29:01 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
  ],
  "guard": {
-  "song": "Rich Kalashh \u2013 Taurus",
-  "listeners": 2,
+  "song": "Jeon x Ir Sais \u2013 Diki",
+  "listeners": 5,
   "obs": true,
-  "seg_age": 1.0,
+  "seg_age": 1.7,
   "problems": [],
   "ok": true
  },
