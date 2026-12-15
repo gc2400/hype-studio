@@ -1,19 +1,19 @@
 {
- "time": "2026-12-15T11:00:35",
+ "time": "2026-12-15T12:49:10",
  "result": "ok",
- "commit": "e42f7bb51f695024e2b273f535ac50b881a5e951",
- "subject": "Crowd Control hour = its own show on TV (ON AIR box + loop) while the hour runs",
+ "commit": "20137bdd95d3a453a2ad529e4dc7a6d5c128a748",
+ "subject": "Crowd Control: Lunchtime (midday) / Happy Hour (evening) as show names; a sub-show uses the main show's intro loop",
  "log": [
-  "10:59:49 update faddf630 \u2192 e42f7bb5 \u00b7 1 file(s): engine/engine.py",
-  "10:59:50 restart hype-engine@*",
-  "10:59:50 restart hype-engine",
-  "11:00:35 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "12:48:24 update e42f7bb5 \u2192 20137bdd \u00b7 1 file(s): engine/engine.py",
+  "12:48:25 restart hype-engine@*",
+  "12:48:25 restart hype-engine",
+  "12:49:10 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
  ],
  "guard": {
-  "song": "Wizkid \u2013 Bad To Me",
+  "song": "Frsh x KM \u2013 Bare Minimum (Starboy)",
   "listeners": 3,
   "obs": true,
-  "seg_age": 0.7,
+  "seg_age": 1.5,
   "problems": [],
   "ok": true
  },
