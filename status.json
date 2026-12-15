@@ -1,21 +1,20 @@
 {
- "time": "2026-12-15T14:16:00",
+ "time": "2026-12-15T16:34:22",
  "result": "ok",
- "commit": "9123f0b4130e839180d43cc0ddd56337df880a43",
- "subject": "Mixes on every station like Hype Radio's: LATINA/MIXES/\u2026 need no artist (indexer), are mix slots in the planner (one per hour, week view, warnings) and get no overlap in the channel",
+ "commit": "04ace18064a7c1abe4f7e5efedba91dbfa8c17a3",
+ "subject": "Hour grid follows the programming on every station: a grid hour plan of another show is replaced by the hour plan named like the show on air (also in the Planning week view)",
  "log": [
-  "14:15:15 update 51a2383e \u2192 9123f0b4 \u00b7 4 file(s): engine/chan.py, engine/engine.py, engine/indexer.py, engine/planner.py",
-  "14:15:15 restart hype-channels",
-  "14:15:15 restart hype-engine@*",
-  "14:15:15 restart hype-indexer",
-  "14:15:15 restart hype-engine",
-  "14:16:00 installed OK \u00b7 restarted: hype-channels, hype-engine, hype-engine@*, hype-indexer"
+  "16:33:37 update 9123f0b4 \u2192 04ace180 \u00b7 1 file(s): engine/planner.py",
+  "16:33:37 restart hype-channels",
+  "16:33:37 restart hype-engine@*",
+  "16:33:37 restart hype-engine",
+  "16:34:22 installed OK \u00b7 restarted: hype-engine, hype-channels, hype-engine@*"
  ],
  "guard": {
-  "song": "Ozuna x Be\u00e9le x Ovy On The Drums \u2013 Enemigos",
-  "listeners": 4,
+  "song": "Jorja Smith x Wizkid \u2013 Alive",
+  "listeners": 6,
   "obs": true,
-  "seg_age": 0.8,
+  "seg_age": 0.4,
   "problems": [],
   "ok": true
  },

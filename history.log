@@ -790,3 +790,4 @@
 2026-12-15T13:04:36 ok 5435971d Vote card in the playlist: never squeezed (flex-shrink 0)
 2026-12-15T14:05:58 ok 51a2383e Crowd Control: no votes -> the song that fits the hour plan best (same folder > genre > level), not always A
 2026-12-15T14:16:00 ok 9123f0b4 Mixes on every station like Hype Radio's: LATINA/MIXES/… need no artist (indexer), are mix slots in the planner (one per hour, week view, warnings) and get no overlap in the channel
+2026-12-15T16:34:22 ok 04ace180 Hour grid follows the programming on every station: a grid hour plan of another show is replaced by the hour plan named like the show on air (also in the Planning week view)
