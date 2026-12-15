@@ -795,3 +795,4 @@
 2026-12-15T20:04:40 waiting c0a9e090 [night] Show loop / intro / pad / slideshow videos follow the clip hardware-decoding switch (off since 15 Dec: less load on the graphics chip)
 2026-12-15T20:12:39 ok 72db4748 Install now (Gianno): video hardware decoding off for all OBS videos
 2026-12-15T20:15:30 ok 6df68f73 Ad box on the Hype Screen = OBS's own Image Slide Show (random, fade, time from Settings), the engine keeps its picture list; the browser ad box page is hidden and stopped
+2026-12-15T20:24:30 ok dc83dc1b Camera feed pages run while their camera sends (connected before the scene goes on air), stopped 2 min after it stops
