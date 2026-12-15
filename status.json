@@ -1,19 +1,17 @@
 {
- "time": "2026-12-15T01:31:19",
+ "time": "2026-12-15T01:34:27",
  "result": "ok",
- "commit": "44f0cb4d069a7305899061df9677bf540db6009c",
- "subject": "Listeners decide: the vote card in the playlist under the song on air (covers, A/B, votes, %, countdown, STOP, the result), the song it replaces dimmed",
+ "commit": "15569202d91e8629ab8fab04932e4cc953dbc9d1",
+ "subject": "Vote card: no emoji before the title",
  "log": [
-  "01:30:34 update a869c3fa \u2192 44f0cb4d \u00b7 2 file(s): engine/engine.py, web/panel/index.html",
-  "01:30:34 restart hype-engine@*",
-  "01:30:34 restart hype-engine",
-  "01:31:19 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "01:34:27 update 44f0cb4d \u2192 15569202 \u00b7 1 file(s): web/panel/index.html",
+  "01:34:27 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
-  "song": "Triangle des bermudes x Aya Nakamura \u2013 Balek",
+  "song": "Frenna x 3DDY \u2013 DJ",
   "listeners": 6,
   "obs": true,
-  "seg_age": 0.0,
+  "seg_age": 1.4,
   "problems": [],
   "ok": true
  },
