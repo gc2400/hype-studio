@@ -355,7 +355,7 @@ def index_file(c, path, st):
                 row["lead"] = ld
                 new_s = round(ld - 0.02, 2)
                 if ld < 12 and new_s > (cs or 0) + 0.03 and (cm is None or new_s < cm - 2): row["cue_start"] = new_s
-        if section == "music" and not row["artist"] and not folder.upper().startswith(("MIXES", "RECORDINGS")):   # a mix / recording needs no artist
+        if section == "music" and not row["artist"] and not re.match(r"(?:[A-Z0-9_-]+/)?(?:MIXES|RECORDINGS)(?:/|$)", folder.upper()):   # a mix / recording needs no artist (15 Dec: on every station – LATINA/MIXES/… too)
             row["problem"] = row["problem"] or "no artist (name the file 'Artist - Title')"
     if section == "music" and not row["problem"]:
         row["mode"] = "clip" if row["has_video"] else "audio"

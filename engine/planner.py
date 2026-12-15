@@ -9,6 +9,11 @@ log = logging.getLogger("planner")
 ROOT = "/srv/hype"
 COLS = "path, artist, title, folder, mode, clip_path, duration, lufs, cue_start, cue_mix, cue_end, section, has_video"
 
+# 14 Dec: a mix / recording folder on any station: Hype Radio's "MIXES/…" and a theme station's "LATINA/MIXES/…"
+_MIXF = re.compile(r"(?:[A-Z0-9_-]+/)?(?:MIXES|RECORDINGS)(?:/|$)"); _MIXESF = re.compile(r"(?:[A-Z0-9_-]+/)?MIXES(?:/|$)")
+def is_mixf(f): return bool(_MIXF.match((f or "").upper()))
+def is_mixesf(f): return bool(_MIXESF.match((f or "").upper()))
+
 def init(c):
     c.executescript("""
     CREATE TABLE IF NOT EXISTS playlists(id INTEGER PRIMARY KEY, name TEXT UNIQUE, loop INT DEFAULT 1, shuffle INT DEFAULT 1, updated REAL);
@@ -408,7 +413,7 @@ class ClockRunner:
                 r_b = c.execute("SELECT brand FROM ad_spots WHERE path=?", (path,)).fetchone()
                 if r_b and r_b[0]: brands.add(r_b[0].strip().lower())
         st[2] = False
-        if path and kind in ("playlist", "folder") and c.execute("SELECT 1 FROM items WHERE path=? AND (folder LIKE 'MIXES%' OR folder LIKE 'RECORDINGS%')", (path,)).fetchone():
+        if path and kind in ("playlist", "folder") and is_mixf((c.execute("SELECT folder FROM items WHERE path=?", (path,)).fetchone() or [""])[0]):
             if self.mix_key == key: st[0] += 1; st[1] = 0; return "_SKIP_"   # only 1 mixtape per hour
             self.mix_key = key
         return path
@@ -1123,7 +1128,7 @@ def api_week(c, w=0):
                          shows=[dict(start=s["start"], end=s["end"], title=s["title"]) for s in week_of(c) if s["day"] == d]))
     clocks = {}
     for cid, name, color in c.execute("SELECT id, name, color FROM clocks"):
-        mix = [r for k, r, a in c.execute("SELECT kind, ref, amount FROM clock_slots WHERE clock_id=? ORDER BY pos", (cid,)) if k == "folder" and (r or "").upper().startswith("MIXES/")]
+        mix = [r for k, r, a in c.execute("SELECT kind, ref, amount FROM clock_slots WHERE clock_id=? ORDER BY pos", (cid,)) if k == "folder" and is_mixesf(r) and "/" in (r or "")]
         clocks[cid] = dict(id=cid, name=name, color=color, mix=mix[0] if mix else None)
     # ---- warnings for the next 7 days ----
     names = "Mon Tue Wed Thu Fri Sat Sun".split()
@@ -1153,7 +1158,7 @@ def api_week(c, w=0):
                 if pid not in pl_empty: pl_empty[pid] = not playlist_songs(c, pid)
                 if pl_empty[pid]: add(("pl", cid, pid), "warn", f'Hour plan {cn}: playlist "{plname(pid)}" is empty – that slot is skipped.', t, cid)
             elif kind == "folder":
-                rows = frows(ref); dated = (ref or "").upper().startswith("MIXES/") and "MIXTAPES" not in (ref or "").upper()
+                rows = frows(ref); dated = is_mixesf(ref) and "/" in (ref or "") and "MIXTAPES" not in (ref or "").upper()
                 if not rows:
                     if dated: add(("mix", ref, time.strftime("%Y-%m-%d", time.localtime(t))), "bad", f"No mix uploaded in {ref} – the rest of the hour plan plays instead.", t, cid)
                     else: add(("fold", cid, ref), "warn", f"Hour plan {cn}: folder {ref} is empty – that slot is skipped.", t, cid)

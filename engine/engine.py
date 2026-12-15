@@ -1279,7 +1279,7 @@ class Engine:
         planner.init_pads(c0); planner.init_screen(c0); self.screen = Screen()
         try: c0.execute("ALTER TABLE items ADD COLUMN mix_set INT DEFAULT 0"); c0.commit()    # 1 = MIX set by hand (smart mix leaves it alone)
         except sqlite3.OperationalError: pass
-        if not CH: c0.execute("UPDATE items SET mtime=0 WHERE (folder LIKE 'MIXES%' OR folder LIKE 'RECORDINGS%') AND problem LIKE 'no artist%'"); c0.commit()   # mixes need no artist: index again
+        if not CH: c0.execute("UPDATE items SET mtime=0 WHERE (folder LIKE 'MIXES%' OR folder LIKE '%/MIXES' OR folder LIKE '%/MIXES/%' OR folder LIKE 'RECORDINGS%') AND problem LIKE 'no artist%'"); c0.commit()   # mixes need no artist: index again
         self.live = NullLive() if CH else live.Live(self.liq, self.tv, lambda: SHOW.get("title") or "show")
         if not CH:      # LIVE on a theme station (Broadcast → station): its radio engine, its studio input port
             self.live.liq_for = lambda cid: Liq(int(chancfg.get(cid)["telnet"]))
@@ -3233,7 +3233,7 @@ def library(qs):
             if rel == ".": continue
             if rel.count(os.sep) >= 2: dn[:] = []
             f = rel.replace(os.sep, "/"); U = f.upper()
-            if sec == "music" and (U.startswith("MIXES") != mixes or (U.startswith("RECORDINGS") != recs)): continue
+            if sec == "music" and (is_mixesf(U) != mixes or (U.startswith("RECORDINGS") != recs)): continue
             if f not in folders: folders.append(f)
         folders.sort()
     all_folders = list(folders)

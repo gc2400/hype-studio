@@ -20,6 +20,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import planner, chancfg, smartmix, agcloop
+is_mixf = planner.is_mixf      # 14 Dec: mixes on every station
 
 ROOT = "/srv/hype"
 TEMPLATE = "/etc/hype/channel.liq"
@@ -463,7 +464,7 @@ class Channel:
         if it.get("section") != "music": return
         prev = getattr(self, "prev", None) or {}
         if prev.get("section") != "music": return
-        if any((x.get("folder") or "").upper().startswith(("MIXES", "RECORDINGS")) for x in (it, prev)): return
+        if any(is_mixf(x.get("folder")) for x in (it, prev)): return
         now = time.time()
         if now - getattr(self, "ov_last", 0) < 180: return
         nl = smartmix.intro_len(it)
