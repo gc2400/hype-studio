@@ -780,3 +780,4 @@
 2026-12-15T00:48:21 ok b44a3551 Listeners decide: no votes -> cancel instead of close (no 'You chose' when nobody voted)
 2026-12-15T01:02:29 ok 5381a580 Listeners decide hour: no planned scenes / PiPs (Up next, Hype Stations), elements or tickers on TV – only your own elements stay
 2026-12-15T01:07:23 ok 6c15848a Listeners decide: a tie = coin flip, sent as tie:true; 0 votes -> close again (Hype Live shows UP NEXT)
+2026-12-15T01:12:17 ok 288a4155 Listeners decide: genre variety (no genre of the last 2 matchups or the song on air), remembered across a restart

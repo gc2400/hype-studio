@@ -1,19 +1,19 @@
 {
- "time": "2026-12-15T01:07:23",
+ "time": "2026-12-15T01:12:17",
  "result": "ok",
- "commit": "6c15848ae1a180f7b1adfcbfceac10efe629ab4e",
- "subject": "Listeners decide: a tie = coin flip, sent as tie:true; 0 votes -> close again (Hype Live shows UP NEXT)",
+ "commit": "288a4155a34718fe33a5d1fcd00ddea75367cf97",
+ "subject": "Listeners decide: genre variety (no genre of the last 2 matchups or the song on air), remembered across a restart",
  "log": [
-  "01:06:38 update 5381a580 \u2192 6c15848a \u00b7 1 file(s): engine/engine.py",
-  "01:06:38 restart hype-engine@*",
-  "01:06:38 restart hype-engine",
-  "01:07:23 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "01:11:32 update 6c15848a \u2192 288a4155 \u00b7 1 file(s): engine/engine.py",
+  "01:11:32 restart hype-engine@*",
+  "01:11:32 restart hype-engine",
+  "01:12:17 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
  ],
  "guard": {
-  "song": "Tion Wayne \u2013 Old Dilemma",
-  "listeners": 5,
+  "song": "Jaido \u2013 Solo Tei Sali",
+  "listeners": 6,
   "obs": true,
-  "seg_age": 0.4,
+  "seg_age": 1.6,
   "problems": [],
   "ok": true
  },
