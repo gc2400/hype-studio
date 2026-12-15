@@ -2221,6 +2221,11 @@ class Engine:
         for x in rows: ART.setdefault(x["a"], []).append(x)
         name = lambda g: VOTE_GENRES.get(g, g.title())
         old_ = lambda x: x["lvl"] == "CLASSICS"; new_ = lambda x: x["lvl"] in ("POWER", "CURRENT")    # 15 Dec: a throwback is a CLASSICS song only – GOLD is not
+        # 15 Dec (Gianno): about half the votes keep the song the hour plan put here as one of the two options (random side), so the
+        # hour plan's own mix of genres and levels stays (fewer classics, more POWER). Its opponent makes a themed matchup:
+        # genre vs genre (a song of the same level), the same artist, a battle in its genre, or throwback vs new.
+        res = self.vote_anchor(c, slot, rows, name, pick, old_, new_, cl_ok) if slot and random.random() < float(planner.get_setting(c, "vote_anchor", 0.5)) else None
+        if res: return self.vote_done(res, now)
         # 15 Dec: variety – no genre of the last 2 matchups, nor the genre on air (3 × Hip-hop in a row in the first test)
         avoid_g = set((VOTE.get("recent_g") or [])[-4:]) | {vote_gl((self.now or {}).get("folder"))[0]}
         G = {g: L for g, L in G.items() if g not in avoid_g} if len([g for g in G if g not in avoid_g and g != "CLASSICS"]) >= 2 else G
@@ -2256,15 +2261,59 @@ class Engine:
                 tail = " · %s" % name(o["g"]) if same else ""         # the genre only when both are of it (most classics have no genre)
                 if not (o["ak"] & n_["ak"]): res = (o, n_, "Throwback vs New" + tail) if random.random() < .5 else (n_, o, "New vs Throwback" + tail)
             if res and res[0]["lvl"] == "CLASSICS" and res[1]["lvl"] == "CLASSICS": res = None      # never two classics
-            if res:
-                if "CLASSICS" in (res[0]["lvl"], res[1]["lvl"]): VOTE["classic_t"] = now
-                VOTE["recent_g"] = ((VOTE.get("recent_g") or []) + [res[0]["g"], res[1]["g"]])[-6:]; VOTE["kind"] = kind
-                try: jdump({"kind": kind, "recent_g": VOTE["recent_g"]}, VOTE_MEM)
-                except Exception: pass
-                A, B = row_item(res[0]["r"], "clock"), row_item(res[1]["r"], "clock")
-                log.info("listeners decide: %s – %s – %s vs %s – %s", res[2], A["artist"], A["title"], B["artist"], B["title"])
-                return A, B, kind, res[2]
+            if res: return self.vote_done(res + (kind,), now)
         return None
+    def vote_done(self, res, now):
+        """Remember the matchup (kind, genres, classic time) and give back (A, B, kind, title)."""
+        a, b, title, kind = res
+        if "CLASSICS" in (a["lvl"], b["lvl"]): VOTE["classic_t"] = now
+        VOTE["recent_g"] = ((VOTE.get("recent_g") or []) + [a["g"], b["g"]])[-6:]; VOTE["kind"] = kind
+        try: jdump({"kind": kind, "recent_g": VOTE["recent_g"]}, VOTE_MEM)
+        except Exception: pass
+        A, B = row_item(a["r"], "clock"), row_item(b["r"], "clock")
+        log.info("listeners decide: %s – %s – %s vs %s – %s%s", title, A["artist"], A["title"], B["artist"], B["title"], " (the hour plan's song in it)" if a.get("planned") or b.get("planned") else "")
+        return A, B, kind, title
+    def vote_anchor(self, c, slot, rows, name, pick, old_, new_, cl_ok):
+        """A matchup WITH the hour plan's own song (slot) on a random side, or None (then two fresh songs)."""
+        try:
+            r_ = c.execute(f"SELECT {COLS} FROM items WHERE path=? AND problem IS NULL", (slot.get("path"),)).fetchone()
+        except Exception: return None
+        if not r_ or is_mixf(r_[3]) or not (90 <= (r_[6] or 0) <= 420): return None
+        g, lvl = vote_gl(r_[3])
+        if not g or not lvl: return None
+        ak = artist_key(r_[1])
+        S = {"r": r_, "g": g, "lvl": lvl, "a": (ak or [""])[0], "ak": set(ak), "base": vote_base(r_[2]), "planned": True}
+        opp = [x for x in rows if x["base"] != S["base"] and x["r"][0] != r_[0]]
+        other = [x for x in opp if not (x["ak"] & S["ak"])]
+        # a fair opponent: about the same level (POWER/CURRENT together, GOLD with GOLD/CURRENT, UP with UP/POWER)
+        near = {"POWER": ("POWER", "CURRENT"), "CURRENT": ("POWER", "CURRENT"), "GOLD": ("GOLD", "CURRENT"), "UP": ("UP", "POWER", "CURRENT"), "CLASSICS": ("CLASSICS",)}.get(lvl, (lvl,))
+        avoid = set((VOTE.get("recent_g") or [])[-4:])
+        cand = {}
+        if g != "CLASSICS":
+            L = [x for x in other if x["g"] not in (g, "CLASSICS") and x["lvl"] in near]
+            L = [x for x in L if x["g"] not in avoid] or L
+            if L: cand["genres"] = L
+            L = [x for x in other if x["g"] == g and x["lvl"] in near]
+            if L: cand["battle"] = L
+        L = [x for x in opp if x["a"] == S["a"] and S["a"]]
+        if L: cand["artist"] = L
+        if old_(S): L = [x for x in other if new_(x) and (x["g"] == g or g == "CLASSICS")] or [x for x in other if new_(x)]
+        elif new_(S) and cl_ok: L = [x for x in other if old_(x) and (x["g"] == g or x["g"] == "CLASSICS")] or [x for x in other if old_(x)]
+        else: L = []
+        if L: cand["oldnew"] = L
+        kinds = [k for k in cand if k != VOTE.get("kind")] or list(cand)
+        if not kinds: return None
+        kind = random.choice(kinds); o = pick(cand[kind])[0]
+        a, b = (S, o) if random.random() < .5 else (o, S)
+        if kind == "genres": title = "%s vs %s" % (name(a["g"]), name(b["g"]))
+        elif kind == "battle": title = "%s battle" % name(g)
+        elif kind == "artist":
+            nm = re.split(r"\s+(?:x|ft\.?|feat\.?|featuring|vs\.?|&|en)\s+|,", r_[1] or "", flags=re.I)[0].strip()
+            title = nm.title() if nm.isupper() and len(nm) > 4 else nm
+        else:
+            old_side = a if old_(a) else b; tail = " · %s" % name(old_side["g"]) if old_side["g"] != "CLASSICS" and a["g"] == b["g"] else ""
+            title = ("Throwback vs New" if old_(a) else "New vs Throwback") + tail
+        return a, b, title, kind
     def vote_step(self, c):
         v = VOTE.get("cur"); now = time.time()
         live_ = getattr(self.live, "live", False) if hasattr(self, "live") else False
@@ -6441,7 +6490,7 @@ VOTE_STATION = CH or "radio"
 VOTE_GENRES = {"LAT": "Latin", "LATIN": "Latin", "AFRO": "Afro", "CARIB": "Caribbean", "DUTCH": "Dutch", "HIPHOP": "Hip-hop", "ABC": "ABC",
                "BACHATA": "Bachata", "MER": "Merengue", "MERENGUE": "Merengue", "SALSA": "Salsa", "URBANO": "Urbano", "RITMO": "Ritmo",
                "FIRE": "Fire", "KAYA": "Kaya", "TUMBA": "Tumba", "VARIA": "Varia", "JAMZ": "Jamz", "PASKU": "Pasku", "CLASSICS": "Classics"}
-VOTE_LEVELS = {"POWER": 3, "CURRENT": 2, "GOLD": 2, "CLASSICS": 2, "UP": 2}      # well-known songs only (no NEW, LIGHT, CHILL, archive, mixes)
+VOTE_LEVELS = {"POWER": 4, "CURRENT": 3, "GOLD": 2, "CLASSICS": 1, "UP": 2}   # 15 Dec: more POWER, fewer classics (was 3/2/2/2/2)      # well-known songs only (no NEW, LIGHT, CHILL, archive, mixes)
 def vote_gl(folder):
     """A song's genre + level from its folder: LAT/LAT-POWER -> (LAT, POWER), UP/UP-LAT -> (LAT, UP), CLASSICS/CLASSICS-LATIN -> (LAT, CLASSICS),
     LATINA/MERENGUE/MER-CURRENT -> (MER, CURRENT), AMBIENTE/RITMO/KAYA-CURRENT -> (KAYA, CURRENT)."""
