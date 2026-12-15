@@ -1,19 +1,19 @@
 {
- "time": "2026-12-15T22:29:01",
+ "time": "2026-12-15T22:38:02",
  "result": "ok",
- "commit": "da812121560c8642a28b3c8a0c0ae147a8005fa6",
- "subject": "Ad box slides: OBS slideshow size 1920x1080 (False gave size 0 = nothing on screen after a restart)",
+ "commit": "32104cb666f58ff09b9b2a15337826f5f2788518",
+ "subject": "Crowd Control: about half the votes keep the hour plan's own song as one option (random side) with a themed opponent (genre vs genre at its level, battle, same artist, throwback vs new); more POWER, fewer classics in the weights",
  "log": [
-  "22:28:15 update 56fb928b \u2192 da812121 \u00b7 1 file(s): engine/engine.py",
-  "22:28:16 restart hype-engine@*",
-  "22:28:16 restart hype-engine",
-  "22:29:01 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "22:37:17 update da812121 \u2192 32104cb6 \u00b7 1 file(s): engine/engine.py",
+  "22:37:17 restart hype-engine@*",
+  "22:37:17 restart hype-engine",
+  "22:38:02 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
  ],
  "guard": {
-  "song": "Jeon x Ir Sais \u2013 Diki",
-  "listeners": 5,
+  "song": "Davido x Victony x Musa Keys \u2013 Holy Water",
+  "listeners": 2,
   "obs": true,
-  "seg_age": 1.7,
+  "seg_age": 1.6,
   "problems": [],
   "ok": true
  },
