@@ -272,10 +272,8 @@ def process(~meter=false, ~light=false, x) =
   x = r1
   cb = compress(attack=snd_attack, release=snd_release, threshold=snd_thresh, ratio={if mb() or not con() then 1. else snd_ratio() end}, knee=6., x)
   x = cb
-  x = hype_multiband(limit=false, wet={if mb() and con() then 1. else 0. end}, x, [
-    {frequency=120., attack=25., release=220., ratio=3., threshold=-20., gain=4.},
-    {frequency=4000., attack=12., release=160., ratio=2.5, threshold=-22., gain=5.},
-    {frequency=20000., attack=5., release=100., ratio=2., threshold=-26., gain=5.}])
+  # (15 Dec: the old 3-band multiband is no longer built – it was off (wet 0) but still computed for every chain: 3 filters +
+  #  3 compressors on every sample, for nothing. Sound unchanged.)
   # compressor off: about the same loudness as on (measured in the lab), so you compare the sound, not the volume
   x = amplify(override=null(), {if con() then 1. else if mb() then lin_of_dB(3.4) else lin_of_dB(-3.8) end end}, x)
   r2 = rms(duration=0.3, x)
