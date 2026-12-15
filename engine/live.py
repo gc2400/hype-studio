@@ -10,7 +10,7 @@ RESTREAM = "/etc/hype/restream.json"          # destinations with stream keys (6
 REC_DIR = "/srv/hype/music/RECORDINGS"   # in the library (Library → Recordings, its own folder next to MIXES): watch again, schedule like a mix
 REC_STATE = "/var/lib/hype/rec_state.json"     # the recording that is running (survives an engine restart)
 PROGRAM = "rtmp://127.0.0.1:1935/live/program"
-RADIO = "http://127.0.0.1:8000/rec.mp3"     # the on-air sound at 256k, for the recordings (internal)
+RADIO = "http://127.0.0.1:8000/rec.ogg"     # the on-air sound, lossless (internal; was MP3 256k until 15 Dec) – recordings are made from it
 SOURCES = ["cam1", "cam2", "cam3", "screen"] + [f"guest{i}" for i in range(1, 7)]
 CAMS = ("CAM 1", "CAM 2", "CAM 3", "CAM 4")
 FEED_JB = 200                                # ms, steady WebRTC playout delay in the OBS inputs
@@ -406,7 +406,7 @@ class Live:
             jobs.append(("hype-rec-video", "mp4", ["-i", PROGRAM, "-c", "copy", "-f", "mp4", "-movflags", "+frag_keyframe+empty_moov+default_base_moof"]))
         if what in ("both", "audio"):
             jobs.append(("hype-rec-audio", "mp3", ["-reconnect", "1", "-reconnect_streamed", "1", "-reconnect_at_eof", "1", "-reconnect_delay_max", "2",
-                                                   "-i", radio] + (["-c:a", "libmp3lame", "-b:a", "256k", "-ar", "44100"] if t else ["-c", "copy"]) + ["-f", "mp3"]))
+                                                   "-i", radio, "-c:a", "libmp3lame", "-b:a", "256k", "-ar", "44100", "-f", "mp3"]))
         # if the input stops (radio or OBS restarted) ffmpeg ends: the loop goes on in "<name> part2", part3 … – never cut off.
         # RuntimeMaxSec: a forgotten recording stops by itself after 8 hours.
         loop = ('B="$1"; X="$2"; shift 2; n=1; while :; do f="$B.$X"; [ $n -gt 1 ] && f="$B part$n.$X"; '

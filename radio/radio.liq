@@ -386,8 +386,10 @@ server.register(namespace="radio", "clear", fun (_) -> begin q.set_queue([]) "OK
 server.register(namespace="pads", "stop", fun (_) -> begin padq.set_queue([]) padq.skip() overq.set_queue([]) overq.skip() "OK" end)
 server.register(namespace="over", "duck", fun (v) -> begin duck := float_of_string(v) "OK" end)
 
-output.icecast(%mp3(bitrate=256, samplerate=44100, stereo=true), host="127.0.0.1", port=8000,
-  password=conf.icecast_source, mount="rec.mp3", name="Hype Radio TV - recording", description="internal: 256k for the recordings", public=false, s)
+# 15 Dec: lossless (FLAC in Ogg, 48 kHz) instead of MP3 256k: the web stream (radio HLS, AAC), recordings (MP3) and the stations'
+# "join Hype Radio's live show" are made from the clean sound in ONE lossy step. Same number of Icecast mounts.
+output.icecast(%ogg(%flac(samplerate=48000, channels=2, compression=2, bits_per_sample=16)), host="127.0.0.1", port=8000,
+  password=conf.icecast_source, mount="rec.ogg", name="Hype Radio TV - internal", description="internal: lossless for the web stream, recordings and stations", public=false, s)
 # the public radio stream (https://stream.hyperadio.nl/radio.mp3 via nginx): MP3 128 kbps, with song titles
 output.icecast(%mp3(bitrate=128, samplerate=44100, stereo=true), host="127.0.0.1", port=8000,
   password=conf.icecast_source, mount="radio.mp3", name="Hype Radio TV", description="Hype your life!", genre="Afro · Latin · Caribbean · Dutch · Hip-hop",

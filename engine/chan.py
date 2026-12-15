@@ -715,7 +715,7 @@ def engine_liq(cfg, port):
     # "joins Hype Radio's live show" (Broadcast → Live on Hype Radio + this station): Hype Radio's on-air sound (its internal
     # 256k, already processed: not processed again) comes in where Hype Radio has its live streams; while it plays, this
     # station's own automation waits (not pulled) and goes on with the next song afterwards. ext_on = on (hype-channels sets it).
-    sub('input.harbor("ext", port=8006, password=live.harbor_pw, buffer=2., max=8.)', 'buffer(buffer=2., max=10., input.http(max_buffer=10., "http://127.0.0.1:8000/rec.mp3"))')
+    sub('input.harbor("ext", port=8006, password=live.harbor_pw, buffer=2., max=8.)', 'buffer(buffer=2., max=10., input.http(max_buffer=10., "http://127.0.0.1:8000/rec.ogg"))')
     sub("ext = process(ext)", "ext = ext")
     # 15 Dec: the switched-off old 3-band multiband is not built for the stations (it was computed for nothing; sound unchanged)
     t = re.sub(r"\n  x = hype_multiband\(limit=false, wet=\{if mb\(\) and con\(\) then 1\. else 0\. end\}, x, \[.*?\}\]\)", "\n  # (old 3-band multiband not built)", t, count=1, flags=re.S)
