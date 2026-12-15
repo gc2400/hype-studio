@@ -3,7 +3,7 @@
 # Every quality carries the SAME sound IN it (a copy of OBS's AAC 192k). A separate audio track (EXT-X-MEDIA group) was
 # smoother for Safari's quality switches, but IPTV partners (Xyfe) got no sound with it – so the sound stays in (5 Nov).
 # + a small 360p picture for the guests ("guestview", 600 kbps, no sound: guests hear the mix-minus) – since 15 Dec the same 360p video as the preview
-# 1080p (15 Dec): OBS's own 4.5 Mbps picture passed through; ffmpeg only knows its bitrate from the pieces, so BANDWIDTH is set fixed below
+# 1080p (15 Dec): OBS's own 4.5 Mbps picture passed through; ffmpeg doesn't know its bitrate and leaves it out of master.m3u8 ("Bandwidth info not available"), so it is added below, after 720p
 find /dev/shm/hls -name '*.ts' -mmin +10 -delete 2>/dev/null    # pieces left over from an earlier run
 # 15 pieces (30 s) in each playlist, and a piece that leaves it stays ~30 s more (RFC 8216 6.2.2): an iPhone switching quality
 # on a slow line asks for a piece just behind the window – with 6 pieces and instant delete that was already 404 (13 Nov).
@@ -13,7 +13,9 @@ rm -rf /dev/shm/hls/vaudio      # (the separate audio track of 5 Nov is no longe
 # (OBS AAC 192k ≈ 212 kbps with overhead), so a player on a slow line doesn't pick a quality it can't keep up with
 rm -f /dev/shm/hls/master.m3u8      # (wait for the NEW one ffmpeg writes)
 ( for i in $(seq 1 30); do sleep 1; [ -s /dev/shm/hls/master.m3u8 ] && grep -q BANDWIDTH /dev/shm/hls/master.m3u8 && break; done; sleep 1
-  awk -F'BANDWIDTH=' 'NF>1 { split($2, r, ","); $0 = $1 "BANDWIDTH=" (r[1] + 212000) substr($2, length(r[1]) + 1) } { print }' /dev/shm/hls/master.m3u8 | sed '/BANDWIDTH=/{/FRAME-RATE/!s/$/,FRAME-RATE=25.000/}' | sed -E '/RESOLUTION=1920x1080/s/BANDWIDTH=[0-9]+/BANDWIDTH=5162000/' > /dev/shm/hls/master.tmp && mv /dev/shm/hls/master.tmp /dev/shm/hls/master.m3u8 ) &
+  awk -F'BANDWIDTH=' 'NF>1 { split($2, r, ","); $0 = $1 "BANDWIDTH=" (r[1] + 212000) substr($2, length(r[1]) + 1) } { print }' /dev/shm/hls/master.m3u8 | sed '/BANDWIDTH=/{/FRAME-RATE/!s/$/,FRAME-RATE=25.000/}' | sed -E '/RESOLUTION=1920x1080/s/BANDWIDTH=[0-9]+/BANDWIDTH=5162000/' \
+    | awk '{ print } /^v0\/index.m3u8/ && !done { print ""; print "#EXT-X-STREAM-INF:BANDWIDTH=5162000,RESOLUTION=1920x1080,CODECS=\"avc1.640028,mp4a.40.2\",FRAME-RATE=25.000"; print "v1/index.m3u8"; done = 1 }' \
+    | awk 'BEGIN { n = 0 } /RESOLUTION=1920x1080/ { n++; if (n > 1) { getline; next } } { print }' > /dev/shm/hls/master.tmp && mv /dev/shm/hls/master.tmp /dev/shm/hls/master.m3u8 ) &
 # piece numbers: the same for every quality AND the audio track (players pair them by number) – "epoch" numbering gave the
 # audio track other numbers than the pictures (3 s apart, sound out of sync, 5 Nov); START in the name keeps names unique per run
 START=$(date +%s)
