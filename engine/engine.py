@@ -2206,6 +2206,11 @@ class Engine:
         is_cl = lambda f: vote_gl(f)[1] == "CLASSICS"
         cl_played = any(now - t < 1200 and "/CLASSICS/" in (p_ or "").upper() for t, p_, aa in self.picker.recent)
         cl_ok = bool(slot and is_cl(slot.get("folder"))) or (not cl_played and now - VOTE.get("classic_t", 0) > 1200)
+        # 15 Dec (Gianno): at most 3 classics in a Crowd Control hour – counted from the top of the hour (played + on air)
+        h0 = now - (now % 3600)
+        n_cl = sum(1 for t, p_, aa in self.picker.recent if t >= h0 and "/CLASSICS/" in (p_ or "").upper())
+        self._cl_hour = n_cl
+        if n_cl >= VOTE_MAX_CLASSICS: cl_ok = False
         if not cl_ok: rows = [x for x in rows if x["lvl"] != "CLASSICS"]
         if len(rows) < 2: return None
         w = lambda x: VOTE_LEVELS.get(x["lvl"], 1)
@@ -2281,6 +2286,7 @@ class Engine:
         if not r_ or is_mixf(r_[3]) or not (90 <= (r_[6] or 0) <= 420): return None
         g, lvl = vote_gl(r_[3])
         if not g or not lvl: return None
+        if lvl == "CLASSICS" and not cl_ok: return None          # the hour's 3 classics are used up: a fresh matchup replaces this one
         ak = artist_key(r_[1])
         S = {"r": r_, "g": g, "lvl": lvl, "a": (ak or [""])[0], "ak": set(ak), "base": vote_base(r_[2]), "planned": True}
         opp = [x for x in rows if x["base"] != S["base"] and x["r"][0] != r_[0]]
@@ -6490,6 +6496,7 @@ VOTE_STATION = CH or "radio"
 VOTE_GENRES = {"LAT": "Latin", "LATIN": "Latin", "AFRO": "Afro", "CARIB": "Caribbean", "DUTCH": "Dutch", "HIPHOP": "Hip-hop", "ABC": "ABC",
                "BACHATA": "Bachata", "MER": "Merengue", "MERENGUE": "Merengue", "SALSA": "Salsa", "URBANO": "Urbano", "RITMO": "Ritmo",
                "FIRE": "Fire", "KAYA": "Kaya", "TUMBA": "Tumba", "VARIA": "Varia", "JAMZ": "Jamz", "PASKU": "Pasku", "CLASSICS": "Classics"}
+VOTE_MAX_CLASSICS = 3      # classics per Crowd Control hour at most (Gianno, 15 Dec)
 VOTE_LEVELS = {"POWER": 4, "CURRENT": 3, "GOLD": 2, "CLASSICS": 1, "UP": 2}   # 15 Dec: more POWER, fewer classics (was 3/2/2/2/2)      # well-known songs only (no NEW, LIGHT, CHILL, archive, mixes)
 def vote_gl(folder):
     """A song's genre + level from its folder: LAT/LAT-POWER -> (LAT, POWER), UP/UP-LAT -> (LAT, UP), CLASSICS/CLASSICS-LATIN -> (LAT, CLASSICS),
