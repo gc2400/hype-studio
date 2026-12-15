@@ -2195,7 +2195,7 @@ class Engine:
                 if p_:
                     nm = re.split(r"\s+(?:x|ft\.?|feat\.?|featuring|vs\.?|&|en)\s+|,", p_[0]["r"][1] or "", flags=re.I)[0].strip()
                     nm = nm.title() if nm.isupper() and len(nm) > 4 else nm       # "WILFRIDO VARGAS" -> "Wilfrido Vargas" (short names like B4E stay)
-                    res = (p_[0], p_[1], "%s vs %s" % (nm, nm))
+                    res = (p_[0], p_[1], nm)      # (15 Dec, Gianno: one artist = just the name, not "X vs X")
             elif kind == "battle":
                 g = random.choice([g for g, L in G.items() if g != "CLASSICS" and len({x["a"] for x in L}) >= 2]); p_ = two(G[g], lambda a, b: not (a["ak"] & b["ak"]))
                 if p_: res = (p_[0], p_[1], "%s battle" % name(g))
