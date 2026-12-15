@@ -1,19 +1,17 @@
 {
- "time": "2026-12-15T12:49:10",
+ "time": "2026-12-15T13:04:36",
  "result": "ok",
- "commit": "20137bdd95d3a453a2ad529e4dc7a6d5c128a748",
- "subject": "Crowd Control: Lunchtime (midday) / Happy Hour (evening) as show names; a sub-show uses the main show's intro loop",
+ "commit": "5435971d25fcef4a90ca73a73545abfff7b2d291",
+ "subject": "Vote card in the playlist: never squeezed (flex-shrink 0)",
  "log": [
-  "12:48:24 update e42f7bb5 \u2192 20137bdd \u00b7 1 file(s): engine/engine.py",
-  "12:48:25 restart hype-engine@*",
-  "12:48:25 restart hype-engine",
-  "12:49:10 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "13:04:36 update 20137bdd \u2192 5435971d \u00b7 1 file(s): web/panel/index.html",
+  "13:04:36 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
-  "song": "Frsh x KM \u2013 Bare Minimum (Starboy)",
-  "listeners": 3,
+  "song": "B'Jay x Jaido \u2013 Monaco",
+  "listeners": 4,
   "obs": true,
-  "seg_age": 1.5,
+  "seg_age": 1.8,
   "problems": [],
   "ok": true
  },
