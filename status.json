@@ -1,19 +1,19 @@
 {
- "time": "2026-12-15T01:02:29",
+ "time": "2026-12-15T01:07:23",
  "result": "ok",
- "commit": "5381a580ef47ee74a47a46178e28c0889d6f261b",
- "subject": "Listeners decide hour: no planned scenes / PiPs (Up next, Hype Stations), elements or tickers on TV \u2013 only your own elements stay",
+ "commit": "6c15848ae1a180f7b1adfcbfceac10efe629ab4e",
+ "subject": "Listeners decide: a tie = coin flip, sent as tie:true; 0 votes -> close again (Hype Live shows UP NEXT)",
  "log": [
-  "01:01:44 update b44a3551 \u2192 5381a580 \u00b7 1 file(s): engine/engine.py",
-  "01:01:44 restart hype-engine@*",
-  "01:01:44 restart hype-engine",
-  "01:02:29 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "01:06:38 update 5381a580 \u2192 6c15848a \u00b7 1 file(s): engine/engine.py",
+  "01:06:38 restart hype-engine@*",
+  "01:06:38 restart hype-engine",
+  "01:07:23 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
  ],
  "guard": {
-  "song": "ARIA VEGA \u2013 COMPA COLETO",
+  "song": "Tion Wayne \u2013 Old Dilemma",
   "listeners": 5,
   "obs": true,
-  "seg_age": 0.3,
+  "seg_age": 0.4,
   "problems": [],
   "ok": true
  },
