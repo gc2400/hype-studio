@@ -5107,7 +5107,7 @@ def _gfx_fade(hide, at):
                 for src in GFX_SRC: cl.set_source_filter_settings(src, "JHide", {"opacity": round(op, 3)}, True)
             time.sleep(0.05)
     except Exception as e: log.warning("graphics fade: %s", e)
-def CLIP_HW():
+def CLIP_HW():          # 15 Dec: OFF again (flag removed) – less load on the graphics chip after the 3rd freeze; show loops, intros, pads and slideshows follow it too
     """Hardware decoding for the music video players (Clip A/B) and the pad / ID video layer: OFF since 26 Nov (test) –
     every video start with the graphics chip's decoder (shared with the TV encoding) came with a ~0.1 s gap in the TV
     sound. Back on: touch /var/lib/hype/clip_hw_on (no restart needed)."""
