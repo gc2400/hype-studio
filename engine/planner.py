@@ -698,13 +698,32 @@ def show_at(t, c=None):
     return None
 
 _old_clock_for = clock_for
+def _nm(x): return re.sub(r"[^a-z0-9]", "", (x or "").lower())
+def follow_show(c, s, cid):
+    """15 Dec (Gianno: "it must follow automatically"): the hour grid follows the programming.
+    A grid hour plan that belongs to ANOTHER show (its name holds that show's name, e.g. "Ora Kayente" or "20:00 REWIND RADIO (Thu)")
+    is replaced by the hour plan of the show on air (named like it). Hour plans named after no show ("17:00 WEEKEND (Sat)",
+    "NON-STOP WEEKEND", "AFTERNOON") and the show's own variants ("17:00 TRAFFIC JAMZ (Thu, Fri)") stay as the grid has them."""
+    cur = _nm(s["title"])
+    names = {i: _nm(n) for i, n in c.execute("SELECT id, name FROM clocks")}
+    g = names.get(cid, "")
+    if not cur or not g or cur in g: return cid
+    others = {_nm(x["title"]) for x in week_of(c) if _nm(x["title"]) != cur}
+    if not any(o and len(o) >= 4 and o in g for o in others): return cid
+    own = [i for i, n in names.items() if n == cur] or sorted((i for i, n in names.items() if cur in n), key=lambda i: len(names[i]))
+    return own[0] if own else cid
+
 def clock_for(c, t):
-    """1) the clock chosen for the website show at that time, 2) the hour grid, 3) the first clock."""
+    """1) the clock chosen for the website show at that time, 2) the hour grid (following the programming), 3) the first clock."""
     s = show_at(t, c)
     if s:
         r = c.execute("SELECT clock_id FROM show_clocks WHERE title=?", (s["title"],)).fetchone()
         if r and r[0] and c.execute("SELECT 1 FROM clocks WHERE id=?", (r[0],)).fetchone(): return r[0]
-    return _old_clock_for(c, t)
+    cid = _old_clock_for(c, t)
+    if s and cid:
+        try: cid = follow_show(c, s, cid)
+        except Exception as e: log.warning("follow_show: %s", e)
+    return cid
 
 def repeated_hour(t):
     """True in the 2nd run of the hour that repeats when the clocks go back (e.g. the 2nd 02:00-03:00)."""
@@ -1099,7 +1118,11 @@ def _clock_of(c, t):
     if s:
         r = c.execute("SELECT clock_id FROM show_clocks WHERE title=?", (s["title"],)).fetchone()
         if r and r[0] and c.execute("SELECT 1 FROM clocks WHERE id=?", (r[0],)).fetchone(): return r[0], "show"
-    return _old_clock_for(c, t), "grid"
+    g = _old_clock_for(c, t)
+    if s and g:
+        f = follow_show(c, s, g)
+        if f != g: return f, "show"          # the grid followed the programming (15 Dec)
+    return g, "grid"
 
 def api_week(c, w=0):
     """The week Mon–Sun (w = weeks from now): per hour the show and clock, the clocks' mix folders, fixed times,
