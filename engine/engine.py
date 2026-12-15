@@ -6419,7 +6419,7 @@ def vote_open(v):
         time.sleep(3)
 def vote_end(v, op, win=None):
     if VOTE.get("cur") is v: VOTE["cur"] = None
-    VOTE["last"] = {"id": v["id"], "op": op, "win": win, "votes": v.get("votes"), "a": v["a"], "b": v["b"], "title": v.get("title"), "t": time.time()}
+    VOTE["last"] = {"id": v["id"], "op": op, "win": win, "votes": v.get("votes"), "a": v["a"], "b": v["b"], "title": v.get("title"), "tie": bool(v.get("tie")), "t": time.time()}
     if not v.get("shown"): return
     body = {"op": op, "id": v["id"], "station": VOTE_STATION}
     if op == "close": body.update(winner=win, votes=v.get("votes") or {}, tie=bool(v.get("tie")))
@@ -6429,7 +6429,7 @@ def vote_end(v, op, win=None):
     threading.Thread(target=send_, daemon=True).start()
 def vote_state():
     v = VOTE.get("cur")
-    cur = {k: v.get(k) for k in ("id", "closes", "a", "b", "votes", "shown", "kind", "title")} if v else None
+    cur = {k: v.get(k) for k in ("id", "closes", "a", "b", "votes", "shown", "kind", "title", "slot")} if v else None
     return {"cur": cur, "last": VOTE.get("last"), "ok": VOTE.get("ok"), "error": VOTE.get("error")}
 def hl_call(param, extra="", data=None, timeout=20):
     """GET (or POST data) https://hyperadio.nl/?<param>=KEY<extra>: the write key for sending / acks, else the read key."""

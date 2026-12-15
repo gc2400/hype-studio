@@ -75,10 +75,21 @@ html:is(.wide,.vview):not(.ch-eng) #col2 .pads{grid-template-columns:repeat(auto
 #cueDlg .cdf{flex-wrap:wrap;row-gap:8px}#cueDlg .cdf .cdkeys{flex-basis:100%;order:10}#cueDlg .cdf #tpBox .lab{white-space:nowrap}#cueDlg .cdf #tpSel{min-width:110px}
 #cueDlg .cdf .btn.sm{white-space:nowrap}
 #cGuests .gcard,#cGuests .gcard.on{border-color:var(--line);box-shadow:none}#cGuests .gcard.nopic{grid-template-columns:minmax(0,1fr)!important}#cGuests .gcard.nopic video{display:none}      /* 13 Dec: every LIVE panel – guest picture only with 👁 */
-#npVote{display:flex;align-items:center;gap:8px;background:#0B2236;border:1px solid #23496B;border-radius:9px;padding:6px 10px;font-size:12.5px;min-width:0}
-#npVote b{color:var(--y);font-weight:800;white-space:nowrap}#npVote .o{flex:1;min-width:0;display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#npVote .o.w{color:#fff}#npVote .n{font:800 13px 'JetBrains Mono',monospace;color:var(--y)}#npVote .x{background:none;border:0;color:var(--mut);cursor:pointer;font-size:14px;padding:0 2px}
-#npVote .t{font:700 11px 'JetBrains Mono',monospace;color:var(--mut);white-space:nowrap}
+/* 15 Dec: Listeners decide – the vote card in the playlist, right under the song on air */
+.vcard{margin:4px 0 6px;border:1px solid #3B3200;background:linear-gradient(180deg,#141A06,#0B1A2A);border-radius:12px;padding:9px 10px;display:flex;flex-direction:column;gap:7px}
+.vcard .vh{display:flex;align-items:center;gap:8px;font:800 10.5px Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--y);min-width:0}
+.vcard .vh .tt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vcard .vh .tt span{color:#E9EEF3}
+.vcard .vh .cd{font:800 13px 'JetBrains Mono',monospace;color:#fff;letter-spacing:0}.vcard .vh .x{background:none;border:1px solid var(--line2);color:var(--mut);border-radius:7px;cursor:pointer;font-size:11px;padding:2px 7px}
+.vcard .vh .x:hover{color:#fff;border-color:var(--r)}
+.vcard .vo{position:relative;display:flex;align-items:center;gap:9px;padding:5px 8px 5px 5px;border-radius:9px;background:#0A1624;border:1px solid #17344F;overflow:hidden;min-width:0}
+.vcard .vo i.bar{position:absolute;left:0;top:0;bottom:0;background:rgba(255,224,0,.12);transition:width .6s}.vcard .vo.b i.bar{background:rgba(5,169,198,.16)}
+.vcard .vo.lead{border-color:var(--y)}.vcard .vo.b.lead{border-color:#05A9C6}
+.vcard .vo img{position:relative;width:34px;height:34px;border-radius:6px;object-fit:cover;flex:none;background:#123}
+.vcard .vo .k{position:relative;font:900 13px Inter,system-ui,sans-serif;color:#061423;background:var(--y);border-radius:6px;width:22px;height:22px;display:grid;place-items:center;flex:none}.vcard .vo.b .k{background:#05A9C6}
+.vcard .vo .t{position:relative;flex:1;min-width:0;line-height:1.2}.vcard .vo .t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}.vcard .vo .t span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11.5px;color:var(--mut)}
+.vcard .vo .n{position:relative;font:800 15px 'JetBrains Mono',monospace;color:var(--y);min-width:42px;text-align:right}.vcard .vo.b .n{color:#05A9C6}.vcard .vo .n small{display:block;font:600 10px Inter,system-ui,sans-serif;color:var(--mut)}
+.vcard .vf{font-size:11px;color:var(--mut)}.vcard.res{border-color:#23496B;background:#0B1A2A}.vcard.res .vh{color:#3DDC97}
+.log .li.voted{opacity:.45}.log .li.voted .tx b::after{content:'  · the vote decides';font-weight:600;color:var(--y);font-size:11px}
 #cInbox{display:none}
 /* 14 Dec: the station's Reports box (Hype Ambiente / Latina only) */
 /* 14 Dec: the Reports box – Hype Ambiente / Latina: above the pads; Hype Radio: the wide ON AIR panel, under the video part */
@@ -157,7 +168,6 @@ html:is(.wide,.vview):not(.ch-eng) body.live #cGuests>.row.between{flex-wrap:wra
           </div>
         </div>
         <div class="row" style="flex-wrap:nowrap;gap:5px;overflow:hidden"><span class="chip" id="npOnair" style="background:var(--r);color:#1A0207;white-space:nowrap">● ON AIR</span><span class="chip" id="npFolder" style="background:#2B2500;color:var(--y);overflow:hidden;text-overflow:ellipsis">–</span><span class="chip" id="npMode">–</span><span class="chip" id="npFire" hidden title="🔥 votes for this song (Hype Live, updated about every minute)" style="background:#3A1A00;color:#FFB54D;white-space:nowrap"></span></div>
-        <div class="vote" id="npVote" hidden></div>      <!-- 14 Dec: Listeners decide – the vote on the next song -->
         <div class="wwrap" id="waveWrap"><canvas class="wave" id="wave" width="800" height="96" style="height:46px" aria-label="Waveform of the song on air"></canvas><button class="wlock" id="waveLock" title="Locked – click to unlock, then click in the waveform to jump (locks again by itself)" aria-label="Unlock jumping in the song"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div>
         <div class="tp">
           <button class="btn ib" id="bPlay" aria-label="Play" title="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7z" fill="currentColor"/></svg></button>
@@ -498,13 +508,16 @@ function renderLog() {
   const hist = (S.history || []).slice(1, 3).reverse().map(h => `<div class="li played"><span class="tm mono">${new Date(h.started * 1000).toTimeString().slice(0, 5)}</span><span class="ic">✓</span><div class="tx"><b>${h.artist ? esc(h.artist) + ' – ' : ''}${esc(h.title)}</b><span>${esc(h.folder)}</span></div></div>`).join('');
   let html = hist;
   if (now.path) html += `<div class="li next" style="border-color:var(--r)"><span class="tm mono">${new Date(now.started * 1000).toTimeString().slice(0, 5)}</span><span class="ic" style="color:var(--r)">●</span><div class="tx"><b>${now.artist ? esc(now.artist) + ' – ' : ''}${esc(now.title)}</b><span>ON AIR · ${esc(now.folder)}</span></div><span class="du mono">${fmt(now.air || now.duration)}</span></div>`;
+  html += voteCard();      // 15 Dec: Listeners decide – the vote card right under the song on air
+  const vslot = VOTED && VOTED.cur && VOTED.cur.shown !== false ? VOTED.cur.slot : null;
   S.upcoming.forEach((u, i) => {
     const start = new Date(t * 1000).toTimeString().slice(0, 5); t += u.air || ((u.cue_mix || u.duration || 0) - (u.cue_start || 0));
     const [bt] = badge(u.mode), jg = (u.mode || '').startsWith('jingle');
-    html += `<div class="li ${jg ? 'jg' : ''}" draggable="true" data-id="${u.id}" data-i="${i}"><span class="tm mono">${start}</span><span class="ic">${jg ? '◆' : u.mode === 'audio' ? '♪' : '▶'}</span><div class="tx"><b>${u.artist ? esc(u.artist) + ' – ' : ''}${esc(u.title)}</b><span>${esc(u.folder)} · ${bt}${u.src === 'you' ? ' · added by you' : ''}${u.id_over ? ' · <span style="color:var(--y);font-weight:800">+ ' + (u.id_over.startsWith('jingles/VOICE/') ? 'Listener voice' : 'ID') + ' over intro</span>' : ''}${S.stop_at_end && i === 0 ? ' · waits (STOP AT END)' : ''}</span></div><span class="du mono">${fmt(u.air || u.duration)}</span><span class="lacts">${u.locked ? '' : `<button data-mv="${u.id}" data-to="${i - 1 - ((S.upcoming[0] || {}).locked ? 1 : 0)}" title="Earlier" aria-label="Move ${esc(u.title)} up" ${i === 0 || (S.upcoming[0] || {}).locked && i === 1 ? 'disabled' : ''}>↑</button><button data-mv="${u.id}" data-to="${i + 1 - ((S.upcoming[0] || {}).locked ? 1 : 0)}" title="Later" aria-label="Move ${esc(u.title)} down" ${i === S.upcoming.length - 1 ? 'disabled' : ''}>↓</button>`}<button class="rm" title="Remove from Up next" aria-label="Remove ${esc(u.title)} from Up next" data-rm="${u.id}">×</button></span></div>`;
+    html += `<div class="li ${jg ? 'jg' : ''}${u.id === vslot ? ' voted' : ''}" draggable="true" data-id="${u.id}" data-i="${i}"><span class="tm mono">${start}</span><span class="ic">${jg ? '◆' : u.mode === 'audio' ? '♪' : '▶'}</span><div class="tx"><b>${u.artist ? esc(u.artist) + ' – ' : ''}${esc(u.title)}</b><span>${esc(u.folder)} · ${bt}${u.src === 'you' ? ' · added by you' : ''}${u.id_over ? ' · <span style="color:var(--y);font-weight:800">+ ' + (u.id_over.startsWith('jingles/VOICE/') ? 'Listener voice' : 'ID') + ' over intro</span>' : ''}${S.stop_at_end && i === 0 ? ' · waits (STOP AT END)' : ''}</span></div><span class="du mono">${fmt(u.air || u.duration)}</span><span class="lacts">${u.locked ? '' : `<button data-mv="${u.id}" data-to="${i - 1 - ((S.upcoming[0] || {}).locked ? 1 : 0)}" title="Earlier" aria-label="Move ${esc(u.title)} up" ${i === 0 || (S.upcoming[0] || {}).locked && i === 1 ? 'disabled' : ''}>↑</button><button data-mv="${u.id}" data-to="${i + 1 - ((S.upcoming[0] || {}).locked ? 1 : 0)}" title="Later" aria-label="Move ${esc(u.title)} down" ${i === S.upcoming.length - 1 ? 'disabled' : ''}>↓</button>`}<button class="rm" title="Remove from Up next" aria-label="Remove ${esc(u.title)} from Up next" data-rm="${u.id}">×</button></span></div>`;
   });
   const lt = S.upcoming.reduce((n, u) => n + (u.air || ((u.cue_mix || u.duration || 0) - (u.cue_start || 0))), 0); $('#logInfo').textContent = S.upcoming.length + ' · ' + fmt(lt);
-  if (L.dataset.h === html) return; L.dataset.h = html; L.innerHTML = html;      // unchanged: keep the rows (a click is never lost to a redraw)
+  if (L.dataset.h === html) return; L.dataset.h = html; L.innerHTML = html; if (typeof tickVote === 'function') tickVote();      // unchanged: keep the rows (a click is never lost to a redraw)
+  L.querySelectorAll('[data-vstop]').forEach(b => b.onclick = e => { e.stopPropagation(); if (confirm('Stop this vote? The next song plays as planned.')) cmd('vote_cancel', {}).then(voteLoad); });
   L.querySelectorAll('[data-rm]').forEach(b => b.onclick = e => { e.stopPropagation(); cmd('remove', {id: b.dataset.rm}); });
   L.querySelectorAll('[data-mv]').forEach(b => b.onclick = e => { e.stopPropagation(); cmd('move', {id: b.dataset.mv, to: +b.dataset.to}); });
   L.querySelectorAll('.li[draggable]').forEach(el => el.addEventListener('click', e => { if (e.target.closest('.lacts')) return;     // phones: tap a row = its buttons
@@ -1861,21 +1874,32 @@ function repLoad() {
   });
 }
 setTimeout(repLoad, 800); setInterval(repLoad, 60000); document.addEventListener('visibilitychange', () => { if (!document.hidden) repLoad(); });
-// 14 Dec: Listeners decide – the running vote under the song (A : B, time left), every 3 s while one runs, else every 15 s
-let VOTEP = 0;
+// 15 Dec: Listeners decide – the vote card in the playlist under the song on air (every 3 s while a vote runs, else every 15 s)
+let VOTED = null, VOTEP = 0;
 function voteLoad() {
   if (document.hidden) return;
-  api('vote').then(d => {
-    const v = d && d.cur, el = $('#npVote');
-    if (!v || v.shown === false) { el.hidden = true; return; }
-    const n = v.votes || {}, a = +n.a || 0, b = +n.b || 0, left = Math.max(0, Math.round(v.closes - Date.now() / 1000));
-    const o = (x, k, c) => `<span class="o${c ? ' w' : ''}" title="${esc(x.artist + ' – ' + x.title)}">${k} · ${esc(x.title)} <span class="n">${k === 'A' ? a : b}</span></span>`;
-    el.innerHTML = `<b title="${esc(v.title || '')}">VOTE${v.title ? ' · ' + esc(v.title) : ''}</b>${o(v.a, 'A', a >= b)}${o(v.b, 'B', b > a)}<span class="t">${v.shown ? Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0') : 'opening…'}</span><button class="x" title="Stop this vote – the next song plays as planned">✕</button>`;
-    el.querySelector('.x').onclick = () => cmd('vote_cancel', {}).then(voteLoad);
-    el.hidden = false;
-  }).catch(() => {});
+  api('vote').then(d => { const k = JSON.stringify([d && d.cur, d && d.last && d.last.id]); if (k === voteLoad.k && !(d && d.cur)) return; voteLoad.k = k; VOTED = d; try { renderLog(); } catch (e) {} tickVote(); }).catch(() => {});
 }
-setInterval(() => { VOTEP++; if (!$('#npVote').hidden || VOTEP % 5 === 0) voteLoad(); }, 3000); setTimeout(voteLoad, 1500);
+function voteCard() {
+  const d = VOTED || {}, v = d.cur, l = d.last, now = Date.now() / 1000;
+  const cov = x => `<img src="${esc(x.art || '/no-cover.png')}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`;
+  if (v && v.shown !== false) {
+    const n = v.votes || {}, a = +n.a || 0, b = +n.b || 0, tot = a + b;
+    const row = (x, k, c, lead) => `<div class="vo ${k}${lead ? ' lead' : ''}"><i class="bar" style="width:${tot ? Math.round(c / tot * 100) : 0}%"></i>${cov(x)}<span class="k">${k.toUpperCase()}</span><div class="t"><b>${esc(x.title)}</b><span>${esc(x.artist)}</span></div><span class="n">${tot ? c : '–'}${tot ? `<small>${Math.round(c / tot * 100)}%</small>` : ''}</span></div>`;
+    return `<div class="vcard" data-vote="${esc(v.id)}"><div class="vh"><span>🗳</span><span class="tt">What plays next?${v.title ? ` · <span>${esc(v.title)}</span>` : ''}</span><span class="cd">${v.shown ? '' : '…'}</span><button class="x" data-vstop title="Stop this vote – the next song plays as planned">✕ STOP</button></div>`
+      + row(v.a, 'a', a, tot && a >= b) + row(v.b, 'b', b, tot && b > a)
+      + `<div class="vf">${tot ? tot + (tot === 1 ? ' vote' : ' votes') + ' so far' : 'No votes yet'} · closes 23 s before the song ends · tie = coin flip · no votes = A</div></div>`;
+  }
+  if (l && l.op === 'close' && now - l.t < 20) {
+    const w = l[l.win] || {}, n = l.votes || {}, tot = (+n.a || 0) + (+n.b || 0);
+    const what = !tot ? 'No votes – A plays' : l.tie ? `It's a tie (${n.a} – ${n.b}) – coin flip` : `Listeners chose ${String(l.win).toUpperCase()} (${n.a} – ${n.b})`;
+    return `<div class="vcard res"><div class="vh"><span>✓</span><span class="tt">${esc(what)}${l.title ? ` · <span>${esc(l.title)}</span>` : ''}</span></div><div class="vo ${l.win === 'b' ? 'b' : ''} lead">${cov(w)}<span class="k">${String(l.win || 'a').toUpperCase()}</span><div class="t"><b>${esc(w.title || '')}</b><span>${esc(w.artist || '')}</span></div></div></div>`;
+  }
+  return '';
+}
+setInterval(() => { VOTEP++; if ((VOTED && VOTED.cur) || VOTEP % 5 === 0) voteLoad(); }, 3000); setTimeout(voteLoad, 1200);
+function tickVote() { if (VOTED && VOTED.cur && VOTED.cur.shown) { const el = document.querySelector('.vcard .cd'); if (el) { const left = Math.max(0, Math.round(VOTED.cur.closes - Date.now() / 1000)); el.textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0'); } } }
+setInterval(tickVote, 1000);
 function wideSet() {      // the wide layout is the LIVE panel on a wide screen (ON AIR and DJ stay as they were)
   const w = !VVIEW && innerWidth >= 2400 && (MODE === 'live' || MODE === 'dj' || (MODE === 'onair' && !document.documentElement.classList.contains('ch-eng'))); WIDE = w;      // (stations: ON AIR stays normal)      // (14 Dec: DJ too)
   document.documentElement.classList.toggle('wide', w); document.documentElement.classList.toggle('vview', VVIEW && MODE === 'live');
