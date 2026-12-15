@@ -717,12 +717,16 @@ def engine_liq(cfg, port):
     # station's own automation waits (not pulled) and goes on with the next song afterwards. ext_on = on (hype-channels sets it).
     sub('input.harbor("ext", port=8006, password=live.harbor_pw, buffer=2., max=8.)', 'buffer(buffer=2., max=10., input.http(max_buffer=10., "http://127.0.0.1:8000/rec.mp3"))')
     sub("ext = process(ext)", "ext = ext")
+    # 15 Dec: the switched-off old 3-band multiband is not built for the stations (it was computed for nothing; sound unchanged)
+    t = re.sub(r"\n  x = hype_multiband\(limit=false, wet=\{if mb\(\) and con\(\) then 1\. else 0\. end\}, x, \[.*?\}\]\)", "\n  # (old 3-band multiband not built)", t, count=1, flags=re.S)
     sub('interactive.persistent("/var/lib/hype/sound.json")', 'interactive.persistent("/var/lib/hype/sound-%s.json")' % cid)
     i = t.index("\noutput.icecast(")
     t = t[:i] + """
 # ---- %(name)s (theme station on Hype Radio's engine): internal 256k for the HLS stream + the public MP3 128k ----
-output.icecast(%%mp3(bitrate=256, samplerate=44100, stereo=true), host="127.0.0.1", port=8000,
-  password=conf.icecast_source, mount="%(id)s-rec.mp3", name="%(name)s - internal", description="internal: 256k for the HLS stream", public=false, s)
+# 15 Dec: lossless (FLAC in Ogg, 48 kHz) instead of MP3 256k: the HLS stream (AAC) and a recording are made from the clean sound
+# in ONE lossy step (before: MP3, then AAC on top). Same number of Icecast mounts.
+output.icecast(%%ogg(%%flac(samplerate=48000, channels=2, compression=2, bits_per_sample=16)), host="127.0.0.1", port=8000,
+  password=conf.icecast_source, mount="%(id)s-rec.ogg", name="%(name)s - internal", description="internal: lossless for the HLS stream and recordings", public=false, s)
 output.icecast(%%mp3(bitrate=128, samplerate=44100, stereo=true), host="127.0.0.1", port=8000,
   password=conf.icecast_source, mount="%(id)s.mp3", name="%(name)s", description="%(genre)s", genre="%(genre)s",
   url="https://www.hyperadio.nl", public=false, s)

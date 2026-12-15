@@ -400,13 +400,13 @@ class Live:
         t = self.target()          # LIVE on a theme station: its sound (its own 256k internal mount) and its name on the file
         tn = (self.name_for(t) if (t and self.name_for) else None) or t
         base = os.path.join(REC_DIR, time.strftime("%Y-%m-%d %H%M ") + safe_name(name or (tn + " live" if t else self.show_title())))
-        radio = "http://127.0.0.1:8000/%s-rec.mp3" % t if t else RADIO
+        radio = "http://127.0.0.1:8000/%s-rec.ogg" % t if t else RADIO        # (a station's internal mount is lossless since 15 Dec)
         jobs = []
         if what in ("both", "video"):
             jobs.append(("hype-rec-video", "mp4", ["-i", PROGRAM, "-c", "copy", "-f", "mp4", "-movflags", "+frag_keyframe+empty_moov+default_base_moof"]))
         if what in ("both", "audio"):
             jobs.append(("hype-rec-audio", "mp3", ["-reconnect", "1", "-reconnect_streamed", "1", "-reconnect_at_eof", "1", "-reconnect_delay_max", "2",
-                                                   "-i", radio, "-c", "copy", "-f", "mp3"]))
+                                                   "-i", radio] + (["-c:a", "libmp3lame", "-b:a", "256k", "-ar", "44100"] if t else ["-c", "copy"]) + ["-f", "mp3"]))
         # if the input stops (radio or OBS restarted) ffmpeg ends: the loop goes on in "<name> part2", part3 … – never cut off.
         # RuntimeMaxSec: a forgotten recording stops by itself after 8 hours.
         loop = ('B="$1"; X="$2"; shift 2; n=1; while :; do f="$B.$X"; [ $n -gt 1 ] && f="$B part$n.$X"; '

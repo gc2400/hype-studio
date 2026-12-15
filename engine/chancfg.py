@@ -37,7 +37,7 @@ def load():
         c.setdefault("telnet", 1301 + i); c.setdefault("color", "#05A9C6"); c.setdefault("name", "Hype " + c["id"].title())
         c.setdefault("enabled", False); c.setdefault("genre", ""); c.setdefault("join_live", False)
         c["logo"] = "/panel/ch-%s.png" % c["id"]
-        c["mount"] = c["id"] + ".mp3"; c["rec_mount"] = c["id"] + "-rec.mp3"; c["hls_dir"] = "/dev/shm/ch-" + c["id"]
+        c["mount"] = c["id"] + ".mp3"; c["rec_mount"] = c["id"] + "-rec.ogg"; c["hls_dir"] = "/dev/shm/ch-" + c["id"]
     return chs
 
 
