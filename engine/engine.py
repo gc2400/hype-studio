@@ -2218,13 +2218,14 @@ class Engine:
             if now < v["closes"]: return
             n = dict(v.get("votes") or {}); na, nb = int(n.get("a") or 0), int(n.get("b") or 0)
             if v.get("shown"):
-                win = "b" if nb > na else "a"                         # a tie or no votes: A
+                tie = na == nb and na > 0                              # 15 Dec: a tie -> a coin flip (Hype picks), shown as "It's a tie!"
+                win = random.choice("ab") if tie else "b" if nb > na else "a"     # no votes: A
                 W = dict(v["items"][win]); ia = ids.index(v["slot"])
                 self.plan[ia] = W; self.picker.note(W)                  # the winner takes the place of the song the hour plan had there
                 W["voted"] = {"a": na, "b": nb, "win": win}
-                log.info("listeners decide: %s – %s (A %d : B %d)", W.get("artist"), W.get("title"), na, nb)
-                # 15 Dec: no votes at all -> "cancel": the bar goes without "YOU CHOSE" (nobody chose); A simply plays
-                vote_end(v, "close" if na + nb > 0 else "cancel", win)
+                log.info("listeners decide: %s – %s (A %d : B %d%s)", W.get("artist"), W.get("title"), na, nb, ", a tie: coin flip" if tie else "")
+                v["tie"] = tie
+                vote_end(v, "close", win)      # (0 votes: Hype Live 2.71.5 shows "UP NEXT" itself, no "You chose")
             else: vote_end(v, "cancel")
             return
         if self.liq_next or VOTE.get("song") == self.now.get("id"): return
@@ -6411,7 +6412,7 @@ def vote_end(v, op, win=None):
     VOTE["last"] = {"id": v["id"], "op": op, "win": win, "votes": v.get("votes"), "a": v["a"], "b": v["b"], "title": v.get("title"), "t": time.time()}
     if not v.get("shown"): return
     body = {"op": op, "id": v["id"], "station": VOTE_STATION}
-    if op == "close": body.update(winner=win, votes=v.get("votes") or {})
+    if op == "close": body.update(winner=win, votes=v.get("votes") or {}, tie=bool(v.get("tie")))
     def send_():
         try: vote_post(body)
         except Exception as e: log.info("vote %s: Hype Live did not answer (%s)", op, e)
