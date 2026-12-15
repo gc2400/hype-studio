@@ -2171,7 +2171,7 @@ class Engine:
         ART = {}
         for x in rows: ART.setdefault(x["a"], []).append(x)
         name = lambda g: VOTE_GENRES.get(g, g.title())
-        old_ = lambda x: x["lvl"] in ("GOLD", "CLASSICS"); new_ = lambda x: x["lvl"] in ("POWER", "CURRENT")
+        old_ = lambda x: x["lvl"] == "CLASSICS"; new_ = lambda x: x["lvl"] in ("POWER", "CURRENT")    # 15 Dec: a throwback is a CLASSICS song only – GOLD is not
         # 15 Dec: variety – no genre of the last 2 matchups, nor the genre on air (3 × Hip-hop in a row in the first test)
         avoid_g = set((VOTE.get("recent_g") or [])[-4:]) | {vote_gl((self.now or {}).get("folder"))[0]}
         G = {g: L for g, L in G.items() if g not in avoid_g} if len([g for g in G if g not in avoid_g and g != "CLASSICS"]) >= 2 else G
@@ -2180,7 +2180,8 @@ class Engine:
         if len([g for g in G if g != "CLASSICS"]) >= 2: kinds.append("genres")
         if any(len({vote_base(x["r"][2]) for x in L}) >= 2 for L in ART.values()): kinds.append("artist")
         if any(len({x["a"] for x in L}) >= 2 for g, L in G.items() if g != "CLASSICS"): kinds.append("battle")
-        if any(any(old_(x) for x in L) and any(new_(x) for x in L) for g, L in G.items() if g != "CLASSICS"): kinds.append("oldnew")
+        ALL = [x for L in G.values() for x in L]
+        if any(old_(x) for x in ALL) and any(new_(x) for x in ALL): kinds.append("oldnew")
         last = VOTE.get("kind")
         kinds = [k for k in kinds if k != last] or kinds
         random.shuffle(kinds)
@@ -2200,9 +2201,11 @@ class Engine:
                 g = random.choice([g for g, L in G.items() if g != "CLASSICS" and len({x["a"] for x in L}) >= 2]); p_ = two(G[g], lambda a, b: not (a["ak"] & b["ak"]))
                 if p_: res = (p_[0], p_[1], "%s battle" % name(g))
             elif kind == "oldnew":
-                g = random.choice([g for g, L in G.items() if g != "CLASSICS" and any(old_(x) for x in L) and any(new_(x) for x in L)])
-                o, n_ = pick([x for x in G[g] if old_(x)])[0], pick([x for x in G[g] if new_(x)])[0]
-                if not (o["ak"] & n_["ak"]): res = (o, n_, "Throwback vs New · %s" % name(g)) if random.random() < .5 else (n_, o, "New vs Throwback · %s" % name(g))
+                o = pick([x for x in ALL if old_(x)])[0]
+                same = [x for x in ALL if new_(x) and x["g"] == o["g"]] if o["g"] != "CLASSICS" else []
+                n_ = pick(same or [x for x in ALL if new_(x)])[0]
+                tail = " · %s" % name(o["g"]) if same else ""         # the genre only when both are of it (most classics have no genre)
+                if not (o["ak"] & n_["ak"]): res = (o, n_, "Throwback vs New" + tail) if random.random() < .5 else (n_, o, "New vs Throwback" + tail)
             if res:
                 VOTE["recent_g"] = ((VOTE.get("recent_g") or []) + [res[0]["g"], res[1]["g"]])[-6:]; VOTE["kind"] = kind
                 try: jdump({"kind": kind, "recent_g": VOTE["recent_g"]}, VOTE_MEM)
@@ -2229,6 +2232,10 @@ class Engine:
                 win = random.choice("ab") if tie else "b" if nb > na else "a"     # no votes: A
                 W = dict(v["items"][win]); ia = ids.index(v["slot"])
                 self.plan[ia] = W; self.picker.note(W)                  # the winner takes the place of the song the hour plan had there
+                # 15 Dec: a New Music / Throwback sweeper that was put in front of the old song announces the wrong kind now
+                pj = self.plan[ia - 1] if ia > 0 else None
+                if pj and intro_kind(pj) and intro_kind(pj) != song_kind(W):
+                    self.plan.pop(ia - 1); log.info("listeners decide: %s sweeper dropped (the winner is not that kind)", intro_kind(pj))
                 W["voted"] = {"a": na, "b": nb, "win": win}
                 log.info("listeners decide: %s – %s (A %d : B %d%s)", W.get("artist"), W.get("title"), na, nb, ", a tie: coin flip" if tie else "")
                 v["tie"] = tie
