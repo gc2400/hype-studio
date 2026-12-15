@@ -785,3 +785,4 @@
 2026-12-15T01:31:19 ok 44f0cb4d Listeners decide: the vote card in the playlist under the song on air (covers, A/B, votes, %, countdown, STOP, the result), the song it replaces dimmed
 2026-12-15T01:34:27 ok 15569202 Vote card: no emoji before the title
 2026-12-15T10:32:04 ok faddf630 Reports count only real listeners/viewers (1 min+, no scanners/IPTV checkers): now, peaks, unique, sessions, songs; Crowd Control name in Planning
+2026-12-15T11:00:35 ok e42f7bb5 Crowd Control hour = its own show on TV (ON AIR box + loop) while the hour runs

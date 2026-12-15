@@ -1,19 +1,19 @@
 {
- "time": "2026-12-15T10:32:04",
+ "time": "2026-12-15T11:00:35",
  "result": "ok",
- "commit": "faddf6303c557e493def8bc0085d758de64eced9",
- "subject": "Reports count only real listeners/viewers (1 min+, no scanners/IPTV checkers): now, peaks, unique, sessions, songs; Crowd Control name in Planning",
+ "commit": "e42f7bb51f695024e2b273f535ac50b881a5e951",
+ "subject": "Crowd Control hour = its own show on TV (ON AIR box + loop) while the hour runs",
  "log": [
-  "10:31:19 update 15569202 \u2192 faddf630 \u00b7 4 file(s): engine/audstats.py, engine/engine.py, web/panel/history.html, web/panel/plan.html",
-  "10:31:19 restart hype-engine@*",
-  "10:31:19 restart hype-engine",
-  "10:32:04 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "10:59:49 update faddf630 \u2192 e42f7bb5 \u00b7 1 file(s): engine/engine.py",
+  "10:59:50 restart hype-engine@*",
+  "10:59:50 restart hype-engine",
+  "11:00:35 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
  ],
  "guard": {
-  "song": "Flow 28 \u2013 Tambora",
+  "song": "Wizkid \u2013 Bad To Me",
   "listeners": 3,
   "obs": true,
-  "seg_age": 0.6,
+  "seg_age": 0.7,
   "problems": [],
   "ok": true
  },
