@@ -2229,8 +2229,13 @@ class Engine:
             n = dict(v.get("votes") or {}); na, nb = int(n.get("a") or 0), int(n.get("b") or 0)
             if v.get("shown"):
                 tie = na == nb and na > 0                              # 15 Dec: a tie -> a coin flip (Hype picks), shown as "It's a tie!"
-                win = random.choice("ab") if tie else "b" if nb > na else "a"     # no votes: A
-                W = dict(v["items"][win]); ia = ids.index(v["slot"])
+                ia = ids.index(v["slot"])
+                if na == nb == 0:      # 15 Dec (Gianno): no votes -> the one that fits the hour plan best (closest to the song planned there)
+                    o_ = self.plan[ia]; og, ol = vote_gl(o_.get("folder"))
+                    fit = lambda x: 4 * (x.get("folder") == o_.get("folder")) + 2 * (vote_gl(x.get("folder"))[0] == og) + (vote_gl(x.get("folder"))[1] == ol)
+                    win = "b" if fit(v["items"]["b"]) > fit(v["items"]["a"]) else "a"
+                else: win = random.choice("ab") if tie else "b" if nb > na else "a"
+                W = dict(v["items"][win])
                 self.plan[ia] = W; self.picker.note(W)                  # the winner takes the place of the song the hour plan had there
                 # 15 Dec: a New Music / Throwback sweeper that was put in front of the old song announces the wrong kind now
                 pj = self.plan[ia - 1] if ia > 0 else None
