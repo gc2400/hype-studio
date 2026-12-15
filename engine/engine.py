@@ -580,6 +580,7 @@ class Screen:
         show_ad = ad_el or (scene == "Hype Screen" and ADBOX_ALWAYS)
         try: slides = sorted(f for f in os.listdir(ADBOX) if re.search(r"\.(png|jpe?g|webp)$", f, re.I)) if show_ad else []
         except OSError: slides = []
+        if scene == "Hype Screen" and not CH: adbox_obs(slides)    # 15 Dec: OBS's own slideshow there (not a browser page)
         if tick: tick = tick[1]
         elif not vh:      # no planned ticker: the one that is always on in this scene (e.g. News on the Hype Screen) – not in a Listeners decide hour
             g = tickers.always_for(scene); tick = dict(g, key="always-" + g["id"]) if g else None
@@ -596,6 +597,24 @@ class Screen:
         return {"also": also, "station": None if CH else TVF.get("ch"), "now": now, "items": out, "scene": scene, "np": self.np if scene == "Music video" else None, "chart": ch, "ticker": tick, "voice": voice, "upnext": upn, "jingle": bool(GFX["hide"]), "gfx": dict(GFX, hide=bool(GFX["hide"])),
                 "slides": ["/adbox/" + urllib.parse.quote(f) for f in slides], "slide_s": ADBOX_S,
                 "slides_layer": "adbox" if scene == "Hype Screen" else "graphics"}   # Hype Screen: its own source under the Live Layer
+
+# 15 Dec (after the 3rd freeze, less load on the graphics chip): the ad box on the Hype Screen is OBS's own "Image Slide Show"
+# ("Ad box slides": random order, 0.8 s fade, ADBOX_S per picture, keeps its place when the scene comes back) instead of the
+# "Ad box" browser page (kept, hidden, as a fallback). The engine gives it the picture list whenever that list or the time changes.
+_ADBOX_SIG = [None]
+def adbox_obs(slides):
+    sig = (tuple(slides), ADBOX_S)
+    if sig == _ADBOX_SIG[0]: return
+    _ADBOX_SIG[0] = sig
+    def run():
+        try:
+            cl = E.client()
+            cl.set_input_settings("Ad box slides", {"files": [{"value": os.path.join(ADBOX, f), "hidden": False, "selected": False} for f in slides],
+                                                    "slide_time": int(ADBOX_S * 1000), "transition": "fade", "transition_speed": 800,
+                                                    "randomize": True, "loop": True, "use_custom_size": False,
+                                                    "playback_behavior": "pause_unpause"}, True)
+        except Exception as e: _ADBOX_SIG[0] = None; log.warning("ad box slides: %s", e)
+    threading.Thread(target=run, daemon=True).start()
 
 COVERS = "/srv/hype-data/covers"; COVER_IDX = os.path.join(COVERS, "index.json")
 COVER_Q = []; COVER_LOCK = threading.Lock(); COVER_MISS = {}
