@@ -3950,6 +3950,12 @@ def watch_show():
         # the show switches EXACTLY at its start time from the week schedule (the website's "current show" answered up to
         # a minute late – the show name box changed late, Gianno 9 Nov); the website only decides when the schedule has no slot
         sched = week_slot()
+        try:      # 15 Dec: a Crowd Control hour (the listeners vote every song) is its own show: its ON AIR box + its loop
+            if vote_hour() and not E.live.live:
+                lt = time.localtime(); tz = time.strftime("%z", lt); tz = tz[:3] + ":" + tz[3:]
+                h0 = time.strftime("%Y-%m-%dT%H:00:00", lt); h1 = time.strftime("%Y-%m-%dT%H:00:00", time.localtime(time.time() + 3600))
+                sched = {"title": "Crowd Control", "start": h0 + tz, "end": h1 + tz}
+        except Exception as e: log.warning("crowd control show: %s", e)
         def switch(title, start, end, image, why):
             log.info("show is now: %s (%s)", title, why)
             SHOW.update(title=title, start=start, end=end, image=image)
@@ -3963,7 +3969,7 @@ def watch_show():
                 d = json.loads(r.read())
             title = (d.get("title") or "").strip() or None
             if title == SHOW["title"]: SHOW.update(start=d.get("start") or SHOW.get("start"), end=d.get("end") or SHOW.get("end"), image=d.get("image") or SHOW.get("image"))
-            elif not week_slot(): switch(title, d.get("start"), d.get("end"), d.get("image"), "website")
+            elif not sched: switch(title, d.get("start"), d.get("end"), d.get("image"), "website")
         except Exception as e: log.warning("show: %s", e)
         if time.time() - WEATHER["at"] > 600:
             try:
