@@ -1,19 +1,19 @@
 {
- "time": "2026-12-15T01:23:20",
+ "time": "2026-12-15T01:31:19",
  "result": "ok",
- "commit": "a869c3fac7d2c887480826b655bff7b746dbef7b",
- "subject": "Listeners decide: one artist, two songs -> the title is just the artist's name",
+ "commit": "44f0cb4d069a7305899061df9677bf540db6009c",
+ "subject": "Listeners decide: the vote card in the playlist under the song on air (covers, A/B, votes, %, countdown, STOP, the result), the song it replaces dimmed",
  "log": [
-  "01:22:35 update 288a4155 \u2192 a869c3fa \u00b7 1 file(s): engine/engine.py",
-  "01:22:35 restart hype-engine@*",
-  "01:22:35 restart hype-engine",
-  "01:23:20 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "01:30:34 update a869c3fa \u2192 44f0cb4d \u00b7 2 file(s): engine/engine.py, web/panel/index.html",
+  "01:30:34 restart hype-engine@*",
+  "01:30:34 restart hype-engine",
+  "01:31:19 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
  ],
  "guard": {
-  "song": "Davido x NO11 \u2013 Gimme Dat Ting",
+  "song": "Triangle des bermudes x Aya Nakamura \u2013 Balek",
   "listeners": 6,
   "obs": true,
-  "seg_age": 1.0,
+  "seg_age": 0.0,
   "problems": [],
   "ok": true
  },
