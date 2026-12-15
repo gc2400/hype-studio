@@ -3784,11 +3784,13 @@ SHOW = {"title": None, "start": None, "end": None, "image": None}; WEATHER = {"t
 def norm_name(t): return re.sub(r"[^a-z0-9]", "", (t or "").lower())
 def show_intro(title):
     """Intro_<show>.mp4 in /srv/hype/branding/intros (names compared without spaces/dashes), else default.mp4."""
-    d = os.path.join(ROOT, "branding", "intros"); key = norm_name(title)
-    try:
-        for f in os.listdir(d):
-            if norm_name(re.sub(r"^intro_?", "", f, flags=re.I).rsplit(".", 1)[0]) == key: return os.path.join(d, f)
-    except OSError: pass
+    d = os.path.join(ROOT, "branding", "intros")
+    # "Crowd Control: Happy Hour" without its own intro uses "Intro_Crowd Control" (15 Dec)
+    for key in dict.fromkeys([norm_name(title), norm_name((title or "").split(":")[0])]):
+        try:
+            for f in os.listdir(d):
+                if key and norm_name(re.sub(r"^intro_?", "", f, flags=re.I).rsplit(".", 1)[0]) == key: return os.path.join(d, f)
+        except OSError: pass
     f = os.path.join(ROOT, "branding", "default.mp4")
     return f if os.path.exists(f) else None
 def show_name_image(title):
@@ -3954,7 +3956,7 @@ def watch_show():
             if vote_hour() and not E.live.live:
                 lt = time.localtime(); tz = time.strftime("%z", lt); tz = tz[:3] + ":" + tz[3:]
                 h0 = time.strftime("%Y-%m-%dT%H:00:00", lt); h1 = time.strftime("%Y-%m-%dT%H:00:00", time.localtime(time.time() + 3600))
-                sched = {"title": "Crowd Control", "start": h0 + tz, "end": h1 + tz}
+                sched = {"title": "Crowd Control: Lunchtime" if lt.tm_hour < 16 else "Crowd Control: Happy Hour", "start": h0 + tz, "end": h1 + tz}   # Gianno 15 Dec
         except Exception as e: log.warning("crowd control show: %s", e)
         def switch(title, start, end, image, why):
             log.info("show is now: %s (%s)", title, why)
