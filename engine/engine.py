@@ -4286,12 +4286,7 @@ def aud_sampler():
     pub = {"t": 0, "n": None}; last_clean = 0; last_jobs = time.time() - 240
     while True:
         try:
-            if time.time() - pub["t"] > 30:
-                pub["t"] = time.time()
-                try:
-                    j = json.loads(urllib.request.urlopen("https://artemis.streamerr.co/api/nowplaying/hype_radio", timeout=5).read())
-                    pub["n"] = int((j.get("listeners") or {}).get("current", 0))
-                except Exception: pub["n"] = None
+            # (16 Dec: the Streamerr public stream was cancelled – no longer asked; pub["n"] stays None)
             r = listeners()["current"]; tv = viewers()["current"]
             try: jdump(MP3_HITS[-500:], MP3_HITS_FILE, mode=0o600)       # who started the MP3 when: kept over an engine restart (else running listeners lose their address)
             except Exception: pass
@@ -6104,14 +6099,7 @@ def streams_status(eng):
     try: rec = eng.live.status().get("rec")
     except Exception: pass
     d["rec"] = rec
-    if time.time() - _ST["pub_t"] > 20:      # the public radio (Streamerr / AzuraCast) – until our own streams take over
-        _ST["pub_t"] = time.time()
-        try:
-            j = json.loads(urllib.request.urlopen("https://artemis.streamerr.co/api/nowplaying/hype_radio", timeout=5).read())
-            _ST["pub"] = {"ok": True, "listeners": (j.get("listeners") or {}).get("current", 0), "unique": (j.get("listeners") or {}).get("unique", 0),
-                          "song": ((j.get("now_playing") or {}).get("song") or {}).get("text", "")}
-        except Exception as e: _ST["pub"] = {"ok": False, "error": str(e)[:80]}
-    d["public"] = _ST["pub"]
+    # (16 Dec: the Streamerr public radio check is removed – Streamerr was cancelled)
     try:
         la = os.getloadavg()[0]; du = shutil_disk("/srv")
         d["server"] = {"load": round(la, 2), "cpus": os.cpu_count(), "disk_free_gb": du}
