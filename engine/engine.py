@@ -2214,13 +2214,21 @@ class Engine:
         if n_cl >= VOTE_MAX_CLASSICS: cl_ok = False
         if not cl_ok: rows = [x for x in rows if x["lvl"] != "CLASSICS"]
         if len(rows) < 2: return None
-        w = lambda x: VOTE_LEVELS.get(x["lvl"], 1)
-        def pick(L, n=1): return random.choices(L, weights=[w(x) for x in L], k=n)
+        def pick(L, n=1):
+            # 16 Dec (Gianno: only 3 POWER of 42 options): the LEVEL is drawn first (POWER 5 : CURRENT 3 : GOLD 2 : UP 2 : CLASSICS 1),
+            # then a song of that level – per song weights let the big CURRENT / GOLD folders (240 songs) drown POWER (67, many just played)
+            out = []
+            for _ in range(n):
+                by_l = {}
+                for x in L: by_l.setdefault(x["lvl"], []).append(x)
+                ls = list(by_l); lv_ = random.choices(ls, weights=[VOTE_LEVELS.get(l_, 1) for l_ in ls])[0]
+                out.append(random.choice(by_l[lv_]))
+            return out
         fresh = self.vote_fresh
         def two(L, ok):
             for _ in range(40):
-                a, b = random.sample(L, 2)
-                if a["base"] != b["base"] and ok(a, b) and fresh(a, b): return a, b
+                a, b = pick(L)[0], pick(L)[0]               # (by level too: a battle is not two CURRENT songs most of the time)
+                if a is not b and a["base"] != b["base"] and ok(a, b) and fresh(a, b): return a, b
             return None
         G = {}
         for x in rows: G.setdefault(x["g"], []).append(x)
@@ -6502,7 +6510,7 @@ VOTE_GENRES = {"LAT": "Latin", "LATIN": "Latin", "AFRO": "Afro", "CARIB": "Carib
                "BACHATA": "Bachata", "MER": "Merengue", "MERENGUE": "Merengue", "SALSA": "Salsa", "URBANO": "Urbano", "RITMO": "Ritmo",
                "FIRE": "Fire", "KAYA": "Kaya", "TUMBA": "Tumba", "VARIA": "Varia", "JAMZ": "Jamz", "PASKU": "Pasku", "CLASSICS": "Classics"}
 VOTE_MAX_CLASSICS = 3      # classics per Crowd Control hour at most (Gianno, 15 Dec)
-VOTE_LEVELS = {"POWER": 4, "CURRENT": 3, "GOLD": 2, "CLASSICS": 1, "UP": 2}   # 15 Dec: more POWER, fewer classics (was 3/2/2/2/2)      # well-known songs only (no NEW, LIGHT, CHILL, archive, mixes)
+VOTE_LEVELS = {"POWER": 5, "CURRENT": 3, "GOLD": 2, "CLASSICS": 1, "UP": 2}   # 16 Dec: per LEVEL now (drawn first), POWER 5 (was 4, per song)   # 15 Dec: more POWER, fewer classics (was 3/2/2/2/2)      # well-known songs only (no NEW, LIGHT, CHILL, archive, mixes)
 def vote_gl(folder):
     """A song's genre + level from its folder: LAT/LAT-POWER -> (LAT, POWER), UP/UP-LAT -> (LAT, UP), CLASSICS/CLASSICS-LATIN -> (LAT, CLASSICS),
     LATINA/MERENGUE/MER-CURRENT -> (MER, CURRENT), AMBIENTE/RITMO/KAYA-CURRENT -> (KAYA, CURRENT)."""
