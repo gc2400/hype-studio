@@ -2224,7 +2224,8 @@ class Engine:
         G = {}
         for x in rows: G.setdefault(x["g"], []).append(x)
         ART = {}
-        for x in rows: ART.setdefault(x["a"], []).append(x)
+        for x in rows:                       # 16 Dec: every artist in the credits ("Jeon x Area 51 – Yoga" is an Area 51 song too, not only Jeon's)
+            for a_ in x["ak"]: ART.setdefault(a_, []).append(x)
         name = lambda g: VOTE_GENRES.get(g, g.title())
         old_ = lambda x: x["lvl"] == "CLASSICS"; new_ = lambda x: x["lvl"] in ("POWER", "CURRENT")    # 15 Dec: a throwback is a CLASSICS song only – GOLD is not
         # 15 Dec (Gianno): about half the votes keep the song the hour plan put here as one of the two options (random side), so the
@@ -2235,7 +2236,7 @@ class Engine:
         # 15 Dec: variety – no genre of the last 2 matchups, nor the genre on air (3 × Hip-hop in a row in the first test)
         avoid_g = set((VOTE.get("recent_g") or [])[-4:]) | {vote_gl((self.now or {}).get("folder"))[0]}
         G = {g: L for g, L in G.items() if g not in avoid_g} if len([g for g in G if g not in avoid_g and g != "CLASSICS"]) >= 2 else G
-        ART = {a_: L for a_, L in ART.items() if L[0]["g"] not in avoid_g} or ART
+        ART = {a_: L for a_, L in ART.items() if not all(x["g"] in avoid_g for x in L)} or ART
         kinds = []
         if len([g for g in G if g != "CLASSICS"]) >= 2: kinds.append("genres")
         if any(len({vote_base(x["r"][2]) for x in L}) >= 2 for L in ART.values()): kinds.append("artist")
@@ -2252,11 +2253,8 @@ class Engine:
                 a, b = pick(G[g1])[0], pick(G[g2])[0]
                 if not (a["ak"] & b["ak"]) and a["base"] != b["base"] and fresh(a, b): res = (a, b, "%s vs %s" % (name(g1), name(g2)))
             elif kind == "artist":
-                L = random.choice([L for L in ART.values() if len({vote_base(x["r"][2]) for x in L}) >= 2]); p_ = two(L, lambda a, b: True)
-                if p_:
-                    nm = re.split(r"\s+(?:x|ft\.?|feat\.?|featuring|vs\.?|&|en)\s+|,", p_[0]["r"][1] or "", flags=re.I)[0].strip()
-                    nm = nm.title() if nm.isupper() and len(nm) > 4 else nm       # "WILFRIDO VARGAS" -> "Wilfrido Vargas" (short names like B4E stay)
-                    res = (p_[0], p_[1], nm)      # (15 Dec, Gianno: one artist = just the name, not "X vs X")
+                ak_ = random.choice([k for k, L in ART.items() if len({vote_base(x["r"][2]) for x in L}) >= 2]); p_ = two(ART[ak_], lambda a, b: True)
+                if p_: res = (p_[0], p_[1], vote_artist_name(p_[0]["r"][1], ak_))      # (15 Dec, Gianno: one artist = just the name, not "X vs X")
             elif kind == "battle":
                 g = random.choice([g for g, L in G.items() if g != "CLASSICS" and len({x["a"] for x in L}) >= 2]); p_ = two(G[g], lambda a, b: not (a["ak"] & b["ak"]))
                 if p_: res = (p_[0], p_[1], "%s battle" % name(g))
@@ -2307,7 +2305,7 @@ class Engine:
             if L: cand["genres"] = L
             L = [x for x in other if x["g"] == g and x["lvl"] in near]
             if L: cand["battle"] = L
-        L = [x for x in opp if x["a"] == S["a"] and S["a"]]
+        L = [x for x in opp if x["ak"] & S["ak"]]          # 16 Dec: shares an artist (any one in the credits)
         if L: cand["artist"] = L
         if old_(S): L = [x for x in other if new_(x) and (x["g"] == g or g == "CLASSICS")] or [x for x in other if new_(x)]
         elif new_(S) and cl_ok: L = [x for x in other if old_(x) and (x["g"] == g or x["g"] == "CLASSICS")] or [x for x in other if old_(x)]
@@ -2320,8 +2318,7 @@ class Engine:
         if kind == "genres": title = "%s vs %s" % (name(a["g"]), name(b["g"]))
         elif kind == "battle": title = "%s battle" % name(g)
         elif kind == "artist":
-            nm = re.split(r"\s+(?:x|ft\.?|feat\.?|featuring|vs\.?|&|en)\s+|,", r_[1] or "", flags=re.I)[0].strip()
-            title = nm.title() if nm.isupper() and len(nm) > 4 else nm
+            title = vote_artist_name(r_[1], sorted(S["ak"] & o["ak"])[0])
         else:
             old_side = a if old_(a) else b; tail = " · %s" % name(old_side["g"]) if old_side["g"] != "CLASSICS" and a["g"] == b["g"] else ""
             title = ("Throwback vs New" if old_(a) else "New vs Throwback") + tail
@@ -6489,6 +6486,11 @@ VOTE_MEM = SP("/var/lib/hype/vote_recent.json")     # 15 Dec: the last matchups'
 try: VOTE.update({k: v for k, v in json.load(open(VOTE_MEM)).items() if k in ("kind", "recent_g", "pairs")})
 except Exception: pass
 VOTE_PAIR_DAYS = 14         # 16 Dec: a matchup (the same two songs) comes back after 14 days at the earliest
+def vote_artist_name(artist, key):
+    """The shared artist's name as written in the credits ("Jeon x Area 51", key "area 51" -> "Area 51"); CAPS -> Title Case (short names like B4E stay)."""
+    parts = [p.strip() for p in re.split(r"\s+(?:x|ft\.?|feat\.?|featuring|vs\.?|&|en|,)\s+|,", artist or "", flags=re.I) if p.strip()]
+    nm = next((p for p in parts if p.lower() == key), parts[0] if parts else key)
+    return nm.title() if nm.isupper() and len(nm) > 4 else nm
 def vote_pairkey(p1, p2): return "|".join(sorted([p1 or "", p2 or ""]))
 VOTE_CLOSE_LEAD = PUSH_LEAD + 8.0      # it closes 23 s before the song ends (the next one is queued 15 s before)
 VOTE_MIN_OPEN = 40.0                    # at least 40 s to vote, else no vote for this song
