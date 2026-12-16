@@ -4747,6 +4747,7 @@ class H(BaseHTTPRequestHandler):
                     self.send_header("Content-Disposition", f'attachment; filename="hype-song-plays-{days}d.csv"'); self.send_header("Content-Length", str(len(body)))
                     self.end_headers(); self.wfile.write(body); return
                 if (qs.get("key") or [""])[0]: return self.send(200, {"plays": audstats.song_plays(qs["key"][0], days, by, t0, t1)})
+                if (qs.get("scores") or [""])[0]: return self.send(200, audstats.scores(days))      # 17 Dec: Library shows each song's score
                 try: imp = json.load(open(HL_IMPORT)) if not getattr(TL, "ch", None) else {"done": True}
                 except Exception: imp = {}
                 return self.send(200, dict(audstats.songs(days, by, t0, t1), imported={k: imp.get(k) for k in ("done", "plays", "aud", "error")}))

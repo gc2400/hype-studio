@@ -346,6 +346,22 @@ def songs(days=30, by="song", t0=None, t1=None):
             "since": int(ps[0]["t"]) if ps else None}
 
 
+def scores(days=90):
+    """17 Dec: every song's score for Library (key = "artist – title", lower case). Same sum as Gainers / Losers;
+    songs with fewer than 3 plays come with their plays so Library can say "too few plays"."""
+    g = {}
+    for p in _plays(days):
+        k = ((p["artist"] or "").strip() + " – " + (p["title"] or "").strip()).lower()
+        x = g.setdefault(k, [0, 0.0, 0.0, 0.0, 0])
+        x[0] += 1; x[1] += p["radio"]; x[2] += p["tv"]
+        if p["fire"] is not None: x[3] += p["fire"]; x[4] += 1
+    out = {}
+    for k, (n, r, v, f, nf) in g.items():
+        r, v = r / n, v / n; f = f / nf if nf else None
+        out[k] = {"plays": n, "radio": round(r, 2), "tv": round(v, 2), "fire": round(f, 1) if f is not None else None, "score": round(r + v + 0.5 * (f or 0), 2)}
+    return {"days": days, "songs": out}
+
+
 def song_plays(key, days=90, by="song", t0=None, t1=None):
     key = (key or "").lower(); out = []
     for p in _plays(days, t0, t1):
