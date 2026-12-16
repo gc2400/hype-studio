@@ -809,3 +809,4 @@
 2026-12-16T11:48:20 ok 30a014f6 Small covers for the website: /cover/<id>.jpg?w=160|320|512 (WebP when accepted), made by hype-cover-sizes.timer; full cover unchanged without ?w
 2026-12-16T11:50:26 conflict 0e295ab7 Covers: named capture in nginx (the ?w/Accept regex maps overwrote $1)
 2026-12-16T12:01:30 ok e96c44f2 Hype Live tab: Shoutouts are in the Inbox now (Hype Live 2.78.0) – default tabs Home/Inbox/…, an old #messages opens the Inbox
+2026-12-16T12:20:02 ok 2546eac6 TV copier: 720p only (its quality list shows 720p, the other qualities answer 403); address in the server-only /etc/nginx/hype-copier.conf
