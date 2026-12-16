@@ -1,19 +1,17 @@
 {
- "time": "2026-12-17T00:32:15",
+ "time": "2026-12-17T00:37:28",
  "result": "ok",
- "commit": "8c8a908cf0f485b6d35590c0fe75d123b552e621",
- "subject": "Library: show each song's audience score (90 days) and the year it was added",
+ "commit": "24e71da4b8aa4f40f18c71c9fcccddb7da390e66",
+ "subject": "Library list: score without the word, hide songs with too few plays",
  "log": [
-  "00:31:30 update 22528b97 \u2192 8c8a908c \u00b7 3 file(s): engine/audstats.py, engine/engine.py, web/panel/library.html",
-  "00:31:30 restart hype-engine@*",
-  "00:31:30 restart hype-engine",
-  "00:32:15 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "00:37:27 update 8c8a908c \u2192 24e71da4 \u00b7 1 file(s): web/panel/library.html",
+  "00:37:28 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
-  "song": "Idaly x KM \u2013 SPRAKELOOS",
-  "listeners": 3,
+  "song": "Karol G \u2013 Amargura",
+  "listeners": 4,
   "obs": true,
-  "seg_age": 0.4,
+  "seg_age": 0.3,
   "problems": [],
   "ok": true
  },
