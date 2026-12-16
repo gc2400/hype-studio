@@ -2215,10 +2215,11 @@ class Engine:
         if len(rows) < 2: return None
         w = lambda x: VOTE_LEVELS.get(x["lvl"], 1)
         def pick(L, n=1): return random.choices(L, weights=[w(x) for x in L], k=n)
+        fresh = self.vote_fresh
         def two(L, ok):
             for _ in range(40):
                 a, b = random.sample(L, 2)
-                if a["base"] != b["base"] and ok(a, b): return a, b
+                if a["base"] != b["base"] and ok(a, b) and fresh(a, b): return a, b
             return None
         G = {}
         for x in rows: G.setdefault(x["g"], []).append(x)
@@ -2249,7 +2250,7 @@ class Engine:
             if kind == "genres":
                 gs = [g for g in G if g != "CLASSICS"]; g1, g2 = random.sample(gs, 2)
                 a, b = pick(G[g1])[0], pick(G[g2])[0]
-                if not (a["ak"] & b["ak"]) and a["base"] != b["base"]: res = (a, b, "%s vs %s" % (name(g1), name(g2)))
+                if not (a["ak"] & b["ak"]) and a["base"] != b["base"] and fresh(a, b): res = (a, b, "%s vs %s" % (name(g1), name(g2)))
             elif kind == "artist":
                 L = random.choice([L for L in ART.values() if len({vote_base(x["r"][2]) for x in L}) >= 2]); p_ = two(L, lambda a, b: True)
                 if p_:
@@ -2264,16 +2265,21 @@ class Engine:
                 same = [x for x in ALL if new_(x) and x["g"] == o["g"]] if o["g"] != "CLASSICS" else []
                 n_ = pick(same or [x for x in ALL if new_(x)])[0]
                 tail = " · %s" % name(o["g"]) if same else ""         # the genre only when both are of it (most classics have no genre)
-                if not (o["ak"] & n_["ak"]): res = (o, n_, "Throwback vs New" + tail) if random.random() < .5 else (n_, o, "New vs Throwback" + tail)
+                if not (o["ak"] & n_["ak"]) and fresh(o, n_): res = (o, n_, "Throwback vs New" + tail) if random.random() < .5 else (n_, o, "New vs Throwback" + tail)
             if res and res[0]["lvl"] == "CLASSICS" and res[1]["lvl"] == "CLASSICS": res = None      # never two classics
             if res: return self.vote_done(res + (kind,), now)
         return None
+    def vote_fresh(self, a, b):
+        """16 Dec (Gianno: Modela vs Meskos two days in a row): a pair that was a matchup in the last 14 days is not used again."""
+        return vote_pairkey(a["r"][0], b["r"][0]) not in (VOTE.get("pairs") or {})
     def vote_done(self, res, now):
-        """Remember the matchup (kind, genres, classic time) and give back (A, B, kind, title)."""
+        """Remember the matchup (kind, genres, classic time, the pair) and give back (A, B, kind, title)."""
         a, b, title, kind = res
         if "CLASSICS" in (a["lvl"], b["lvl"]): VOTE["classic_t"] = now
         VOTE["recent_g"] = ((VOTE.get("recent_g") or []) + [a["g"], b["g"]])[-6:]; VOTE["kind"] = kind
-        try: jdump({"kind": kind, "recent_g": VOTE["recent_g"]}, VOTE_MEM)
+        VOTE["pairs"] = {k: t for k, t in (VOTE.get("pairs") or {}).items() if now - t < VOTE_PAIR_DAYS * 86400}
+        VOTE["pairs"][vote_pairkey(a["r"][0], b["r"][0])] = now
+        try: jdump({"kind": kind, "recent_g": VOTE["recent_g"], "pairs": VOTE["pairs"]}, VOTE_MEM)
         except Exception: pass
         A, B = row_item(a["r"], "clock"), row_item(b["r"], "clock")
         log.info("listeners decide: %s – %s – %s vs %s – %s%s", title, A["artist"], A["title"], B["artist"], B["title"], " (the hour plan's song in it)" if a.get("planned") or b.get("planned") else "")
@@ -2289,7 +2295,7 @@ class Engine:
         if lvl == "CLASSICS" and not cl_ok: return None          # the hour's 3 classics are used up: a fresh matchup replaces this one
         ak = artist_key(r_[1])
         S = {"r": r_, "g": g, "lvl": lvl, "a": (ak or [""])[0], "ak": set(ak), "base": vote_base(r_[2]), "planned": True}
-        opp = [x for x in rows if x["base"] != S["base"] and x["r"][0] != r_[0]]
+        opp = [x for x in rows if x["base"] != S["base"] and x["r"][0] != r_[0] and self.vote_fresh(S, x)]
         other = [x for x in opp if not (x["ak"] & S["ak"])]
         # a fair opponent: about the same level (POWER/CURRENT together, GOLD with GOLD/CURRENT, UP with UP/POWER)
         near = {"POWER": ("POWER", "CURRENT"), "CURRENT": ("POWER", "CURRENT"), "GOLD": ("GOLD", "CURRENT"), "UP": ("UP", "POWER", "CURRENT"), "CLASSICS": ("CLASSICS",)}.get(lvl, (lvl,))
@@ -6480,8 +6486,10 @@ def hl_ip_log(url):
 # 14 Dec: "Listeners decide" – the vote lives in Hype Live (website, app, Live Layer on TV); Studio opens it, reads the count, closes it
 VOTE = {"cur": None, "song": None, "last": None, "ok": None, "error": ""}
 VOTE_MEM = SP("/var/lib/hype/vote_recent.json")     # 15 Dec: the last matchups' kind + genres survive an engine restart (no 3× Hip-hop in a row)
-try: VOTE.update({k: v for k, v in json.load(open(VOTE_MEM)).items() if k in ("kind", "recent_g")})
+try: VOTE.update({k: v for k, v in json.load(open(VOTE_MEM)).items() if k in ("kind", "recent_g", "pairs")})
 except Exception: pass
+VOTE_PAIR_DAYS = 14         # 16 Dec: a matchup (the same two songs) comes back after 14 days at the earliest
+def vote_pairkey(p1, p2): return "|".join(sorted([p1 or "", p2 or ""]))
 VOTE_CLOSE_LEAD = PUSH_LEAD + 8.0      # it closes 23 s before the song ends (the next one is queued 15 s before)
 VOTE_MIN_OPEN = 40.0                    # at least 40 s to vote, else no vote for this song
 VOTE_STATION = CH or "radio"
