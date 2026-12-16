@@ -1,17 +1,17 @@
 {
- "time": "2026-12-16T11:50:26",
- "result": "conflict",
- "commit": "0e295ab7e47d91d1b78d74bd2254008dfceac141",
- "subject": "Covers: named capture in nginx (the ?w/Accept regex maps overwrote $1)",
+ "time": "2026-12-16T12:01:30",
+ "result": "ok",
+ "commit": "e96c44f2cfe752bd7616f6e931d68a1cb57a9567",
+ "subject": "Hype Live tab: Shoutouts are in the Inbox now (Hype Live 2.78.0) \u2013 default tabs Home/Inbox/\u2026, an old #messages opens the Inbox",
  "log": [
-  "11:50:26 update 30a014f6 \u2192 0e295ab7 \u00b7 1 file(s): system/nginx-hype.conf",
-  "11:50:26 CONFLICT: /etc/nginx/sites-enabled/hype was changed on the server \u2013 run deploy/export.py + push first"
+  "12:01:30 update 30a014f6 \u2192 e96c44f2 \u00b7 2 file(s): system/nginx-hype.conf, web/panel/hypelive.html",
+  "12:01:30 installed OK \u00b7 restarted: nginx-reload"
  ],
  "guard": {
-  "song": "Frenna x Jonna Fraser x Emms \u2013 My Love",
+  "song": "Idaly x Adje x Cho \u2013 DOE HET",
   "listeners": 6,
   "obs": true,
-  "seg_age": 1.0,
+  "seg_age": 1.7,
   "problems": [],
   "ok": true
  },
