@@ -1,17 +1,19 @@
 {
- "time": "2026-12-16T12:20:02",
+ "time": "2026-12-16T13:02:57",
  "result": "ok",
- "commit": "2546eac629f1f3e2a8ea2b4cbf45beeb50121063",
- "subject": "TV copier: 720p only (its quality list shows 720p, the other qualities answer 403); address in the server-only /etc/nginx/hype-copier.conf",
+ "commit": "387671264d00f16c39b13e4404d9f79c03ef6562",
+ "subject": "Remove the Streamerr public radio checks (cancelled; the status showed an error)",
  "log": [
-  "12:20:02 update e96c44f2 \u2192 2546eac6 \u00b7 1 file(s): system/nginx-hype.conf",
-  "12:20:02 installed OK \u00b7 restarted: nginx-reload"
+  "13:02:12 update 2546eac6 \u2192 38767126 \u00b7 1 file(s): engine/engine.py",
+  "13:02:12 restart hype-engine@*",
+  "13:02:12 restart hype-engine",
+  "13:02:57 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
  ],
  "guard": {
-  "song": "Kybba x Kapo x Busy Signal \u2013 GIMIDI",
-  "listeners": 8,
+  "song": "Ryan Castro x Feid \u2013 MENTIRA",
+  "listeners": 6,
   "obs": true,
-  "seg_age": 0.9,
+  "seg_age": 2.0,
   "problems": [],
   "ok": true
  },
