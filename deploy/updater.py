@@ -72,6 +72,11 @@ def deploy(cur, new):
             if lv.get("live") or lv.get("air") == "studio" or lv.get("rec"):
                 log("waits: LIVE or recording is on – restarts", ", ".join(sorted(set(svc))), "after the show"); return "waiting"
         except Exception as e: log("live check failed (", e, ") – installing anyway")
+        try:   # 16 Dec: not while listeners are voting (Crowd Control) – the open vote survives a restart now, but people see it hiccup
+            vt = json.loads(urllib.request.urlopen("http://127.0.0.1:8090/vote", timeout=5).read())
+            if vt.get("cur") and any(u.startswith("hype-engine") for u in svc):
+                log("waits: a Crowd Control vote is open – restarts", ", ".join(sorted(set(svc))), "after it closes"); return "waiting"
+        except Exception: pass
     git("checkout", "-q", "--detach", new)
     # 2. the radio in the lab first
     if any(f["repo"] == "radio/radio.liq" for f in files):

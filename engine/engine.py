@@ -2322,6 +2322,10 @@ class Engine:
         return a, b, title, kind
     def vote_step(self, c):
         v = VOTE.get("cur"); now = time.time()
+        if not v and not VOTE.get("restore_done"):                     # 16 Dec: once after the start – an open vote from before the restart goes on
+            VOTE["restore_done"] = True
+            v = vote_restore(self.now.get("id"), [p_.get("id") for p_ in self.plan])
+            if v: VOTE["cur"] = v; VOTE["song"] = v["song"]
         live_ = getattr(self.live, "live", False) if hasattr(self, "live") else False
         if not self.auto or self.stopped or self.stop_at_end or live_ or self.dj or not self.now.get("path") or self.decks_hold():
             if v: vote_end(v, "cancel")
@@ -6521,6 +6525,25 @@ def vote_art(it):
     return ("https://stream.hyperadio.nl/cover/" + cv.split("/api/cover/", 1)[1].split("?")[0]) if cv and "/api/cover/" in cv else "https://stream.hyperadio.nl/no-cover.png"
 def vote_post(body):
     return json.loads(hl_call("hype_studio_vote", "", data=json.dumps(body).encode(), timeout=8) or "{}")
+VOTE_OPEN = SP("/var/lib/hype/vote_open.json")    # 16 Dec: the open vote survives an engine restart (an update at 13:02 replaced EMMAW – You by SLICK while people voted)
+def vote_save(v):
+    try: jdump({k: v[k] for k in v}, VOTE_OPEN, default=str)
+    except Exception as e: log.warning("vote save: %s", e)
+def vote_forget(v):
+    try:
+        if json.load(open(VOTE_OPEN)).get("id") == v.get("id"): os.remove(VOTE_OPEN)
+    except Exception: pass
+def vote_restore(now_id, plan_ids):
+    """After an engine restart: the vote that was open goes on (same id in Hype Live, the votes so far kept) when it is still for
+    the song on air, its slot is still in Up next and it has not closed yet. Else the file is dropped."""
+    try: v = json.load(open(VOTE_OPEN))
+    except Exception: return None
+    try: os.remove(VOTE_OPEN)
+    except OSError: pass
+    if v.get("song") != now_id or v.get("slot") not in plan_ids or time.time() > v.get("closes", 0) - 3 or not v.get("shown"): return None
+    vote_save(v); threading.Thread(target=vote_count, args=(v,), daemon=True).start()
+    log.info("listeners decide: the open vote goes on after the restart – %s (A %s : B %s so far)", v.get("title"), (v.get("votes") or {}).get("a"), (v.get("votes") or {}).get("b"))
+    return v
 def vote_open(v):
     try:
         r = vote_post({"op": "open", "id": v["id"], "station": VOTE_STATION, "opens": int(v["opened"]), "closes": int(v["closes"]),
@@ -6529,14 +6552,21 @@ def vote_open(v):
     except Exception as e:
         v["shown"] = False; VOTE.update(ok=False, error=str(e)[:120]); log.info("vote: Hype Live did not take it (%s) – this song plays as planned", e)
         return
+    if v["shown"] and VOTE.get("cur") is v: vote_save(v)
+    vote_count(v)
+def vote_count(v):
+    n_ = 0
     while VOTE.get("cur") is v and time.time() < v["closes"] - 1:       # the count, every 3 s (the last one counts at the close)
         try:
             d = json.loads(hl_call("hype_studio_vote", "&id=" + v["id"], timeout=5) or "{}")
             if isinstance(d.get("votes"), dict): v["votes"] = {"a": int(d["votes"].get("a") or 0), "b": int(d["votes"].get("b") or 0)}
         except Exception: pass
+        n_ += 1
+        if n_ % 5 == 0 and VOTE.get("cur") is v: vote_save(v)          # the count so far, for a restart
         time.sleep(3)
 def vote_end(v, op, win=None):
     if VOTE.get("cur") is v: VOTE["cur"] = None
+    vote_forget(v)
     VOTE["last"] = {"id": v["id"], "op": op, "win": win, "votes": v.get("votes"), "a": v["a"], "b": v["b"], "title": v.get("title"), "tie": bool(v.get("tie")), "t": time.time()}
     if not v.get("shown"): return
     body = {"op": op, "id": v["id"], "station": VOTE_STATION}
