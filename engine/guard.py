@@ -305,8 +305,10 @@ class Guard:
         elif not ab_ and getattr(self, "_ab_since", None):
             self._ab_since = None; log.info("note: OBS audio buffering normal again")
         st["obs_abuf_since"] = getattr(self, "_ab_since", None)
-        if ab_ and not live and 4 <= time.localtime().tm_hour < 5:
+        if ab_ and not live and 4 <= time.localtime().tm_hour < 5 and time.time() - getattr(self, "_ab_restart_t", 0) > 900:
             self.restart("obs", "hype-obs", "OBS audio buffering %d ms – reset in the night window" % st["obs_abuf_ms"]); self._ab_since = None
+            # 16 Dec: once per night window – the old buffer value stayed until the next 30-s check, so OBS was restarted 3 × in 17 s
+            self._ab_restart_t = time.time(); self._abuf = 0; self._abuf_t = time.time()
         # --- daily sync check (hype-synccheck, every night): TV picture vs sound on a few music videos – alarm only
         try:
             sc = json.load(open("/var/lib/hype/synccheck.json"))
