@@ -1,19 +1,19 @@
 {
- "time": "2026-12-16T14:07:26",
- "result": "ok-restart-updater",
- "commit": "3f92921174ffaf024b733ac60f2d136e713170af",
- "subject": "Crowd Control: a song that lost a vote is not offered again for 3 h (Maradona twice in one hour)",
+ "time": "2026-12-16T14:15:27",
+ "result": "ok",
+ "commit": "0d7a0e7b6f726d47f8dcfc43dc2ffa9d3291c178",
+ "subject": "Crowd Control: options drawn by level first (POWER 5 : CURRENT 3 : GOLD 2 : UP 2 : CLASSICS 1) \u2013 only 3 POWER of 42 options on 16 Dec",
  "log": [
-  "14:06:41 update 38767126 \u2192 3f929211 \u00b7 2 file(s): deploy/updater.py, engine/engine.py",
-  "14:06:41 restart hype-engine@*",
-  "14:06:41 restart hype-engine",
-  "14:07:26 installed OK \u00b7 restarted: hype-updater, hype-engine, hype-engine@*"
+  "14:14:42 update 3f929211 \u2192 0d7a0e7b \u00b7 1 file(s): engine/engine.py",
+  "14:14:42 restart hype-engine@*",
+  "14:14:42 restart hype-engine",
+  "14:15:27 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
  ],
  "guard": {
-  "song": "Joeboy \u2013 Pretty Girls",
-  "listeners": 7,
+  "song": "Ozuna \u2013 Una Aventura",
+  "listeners": 6,
   "obs": true,
-  "seg_age": 1.4,
+  "seg_age": 0.3,
   "problems": [],
   "ok": true
  },
