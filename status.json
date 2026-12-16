@@ -1,17 +1,17 @@
 {
- "time": "2026-12-16T11:48:20",
- "result": "ok",
- "commit": "30a014f608c71115b57c13ae31e5e20b30591bb1",
- "subject": "Small covers for the website: /cover/<id>.jpg?w=160|320|512 (WebP when accepted), made by hype-cover-sizes.timer; full cover unchanged without ?w",
+ "time": "2026-12-16T11:50:26",
+ "result": "conflict",
+ "commit": "0e295ab7e47d91d1b78d74bd2254008dfceac141",
+ "subject": "Covers: named capture in nginx (the ?w/Accept regex maps overwrote $1)",
  "log": [
-  "11:48:19 update 92ee6492 \u2192 30a014f6 \u00b7 4 file(s): system/hype-cover-sizes.py, system/hype-cover-sizes.service, system/hype-cover-sizes.timer, system/nginx-hype.conf",
-  "11:48:20 installed OK \u00b7 restarted: nginx-reload"
+  "11:50:26 update 30a014f6 \u2192 0e295ab7 \u00b7 1 file(s): system/nginx-hype.conf",
+  "11:50:26 CONFLICT: /etc/nginx/sites-enabled/hype was changed on the server \u2013 run deploy/export.py + push first"
  ],
  "guard": {
   "song": "Frenna x Jonna Fraser x Emms \u2013 My Love",
   "listeners": 6,
   "obs": true,
-  "seg_age": 0.6,
+  "seg_age": 1.0,
   "problems": [],
   "ok": true
  },

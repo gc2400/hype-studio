@@ -807,3 +807,4 @@
 2026-12-15T22:55:16 ok 3389e544 Crowd Control: at most 3 classics per hour (a classic spot whose classic would be the 4th gets a fresh matchup)
 2026-12-16T10:15:50 ok 92ee6492 Guard: the night OBS reset for audio buffering happens once (it restarted OBS 3 times in 17 s at 04:00)
 2026-12-16T11:48:20 ok 30a014f6 Small covers for the website: /cover/<id>.jpg?w=160|320|512 (WebP when accepted), made by hype-cover-sizes.timer; full cover unchanged without ?w
+2026-12-16T11:50:26 conflict 0e295ab7 Covers: named capture in nginx (the ?w/Accept regex maps overwrote $1)
