@@ -814,3 +814,4 @@
 2026-12-16T14:07:26 ok-restart-updater 3f929211 Crowd Control: a song that lost a vote is not offered again for 3 h (Maradona twice in one hour)
 2026-12-16T14:15:27 ok 0d7a0e7b Crowd Control: options drawn by level first (POWER 5 : CURRENT 3 : GOLD 2 : UP 2 : CLASSICS 1) – only 3 POWER of 42 options on 16 Dec
 2026-12-16T14:23:27 ok 22528b97 Crowd Control: POWER weight 3 (level-first draw, ~30 % of the options)
+2026-12-17T00:32:15 ok 8c8a908c Library: show each song's audience score (90 days) and the year it was added
