@@ -1,19 +1,19 @@
 {
- "time": "2026-12-16T13:02:57",
- "result": "ok",
- "commit": "387671264d00f16c39b13e4404d9f79c03ef6562",
- "subject": "Remove the Streamerr public radio checks (cancelled; the status showed an error)",
+ "time": "2026-12-16T14:07:26",
+ "result": "ok-restart-updater",
+ "commit": "3f92921174ffaf024b733ac60f2d136e713170af",
+ "subject": "Crowd Control: a song that lost a vote is not offered again for 3 h (Maradona twice in one hour)",
  "log": [
-  "13:02:12 update 2546eac6 \u2192 38767126 \u00b7 1 file(s): engine/engine.py",
-  "13:02:12 restart hype-engine@*",
-  "13:02:12 restart hype-engine",
-  "13:02:57 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "14:06:41 update 38767126 \u2192 3f929211 \u00b7 2 file(s): deploy/updater.py, engine/engine.py",
+  "14:06:41 restart hype-engine@*",
+  "14:06:41 restart hype-engine",
+  "14:07:26 installed OK \u00b7 restarted: hype-updater, hype-engine, hype-engine@*"
  ],
  "guard": {
-  "song": "Ryan Castro x Feid \u2013 MENTIRA",
-  "listeners": 6,
+  "song": "Joeboy \u2013 Pretty Girls",
+  "listeners": 7,
   "obs": true,
-  "seg_age": 2.0,
+  "seg_age": 1.4,
   "problems": [],
   "ok": true
  },

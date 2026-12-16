@@ -811,3 +811,4 @@
 2026-12-16T12:01:30 ok e96c44f2 Hype Live tab: Shoutouts are in the Inbox now (Hype Live 2.78.0) – default tabs Home/Inbox/…, an old #messages opens the Inbox
 2026-12-16T12:20:02 ok 2546eac6 TV copier: 720p only (its quality list shows 720p, the other qualities answer 403); address in the server-only /etc/nginx/hype-copier.conf
 2026-12-16T13:02:57 ok 38767126 Remove the Streamerr public radio checks (cancelled; the status showed an error)
+2026-12-16T14:07:26 ok-restart-updater 3f929211 Crowd Control: a song that lost a vote is not offered again for 3 h (Maradona twice in one hour)
