@@ -1,19 +1,19 @@
 {
- "time": "2026-12-16T14:15:27",
+ "time": "2026-12-16T14:23:27",
  "result": "ok",
- "commit": "0d7a0e7b6f726d47f8dcfc43dc2ffa9d3291c178",
- "subject": "Crowd Control: options drawn by level first (POWER 5 : CURRENT 3 : GOLD 2 : UP 2 : CLASSICS 1) \u2013 only 3 POWER of 42 options on 16 Dec",
+ "commit": "22528b978eb62e0da189811ad9b70785980ab7ff",
+ "subject": "Crowd Control: POWER weight 3 (level-first draw, ~30 % of the options)",
  "log": [
-  "14:14:42 update 3f929211 \u2192 0d7a0e7b \u00b7 1 file(s): engine/engine.py",
-  "14:14:42 restart hype-engine@*",
-  "14:14:42 restart hype-engine",
-  "14:15:27 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "14:22:42 update 0d7a0e7b \u2192 22528b97 \u00b7 1 file(s): engine/engine.py",
+  "14:22:42 restart hype-engine@*",
+  "14:22:42 restart hype-engine",
+  "14:23:27 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
  ],
  "guard": {
-  "song": "Ozuna \u2013 Una Aventura",
+  "song": "Fredo x Burna Boy x Steel Banglez \u2013 Birthday",
   "listeners": 6,
   "obs": true,
-  "seg_age": 0.3,
+  "seg_age": 0.2,
   "problems": [],
   "ok": true
  },
