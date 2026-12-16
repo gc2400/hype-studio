@@ -1,0 +1,9 @@
+[Unit]
+Description=Hype: small cover versions for the website (160/320/512 px, WebP + JPEG)
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/hype/hype-cover-sizes.py
+Nice=19
+CPUQuota=40%
+IOSchedulingClass=idle

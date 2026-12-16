@@ -69,6 +69,9 @@ system/hype-updater.service|/etc/systemd/system/hype-updater.service|644|daemon-
 system/hype-backup.sh|/opt/hype/hype-backup.sh|755|-
 system/hype-backup.service|/etc/systemd/system/hype-backup.service|644|daemon-reload
 system/hype-backup.timer|/etc/systemd/system/hype-backup.timer|644|daemon-reload
+system/hype-cover-sizes.py|/opt/hype/hype-cover-sizes.py|755|-
+system/hype-cover-sizes.service|/etc/systemd/system/hype-cover-sizes.service|644|daemon-reload
+system/hype-cover-sizes.timer|/etc/systemd/system/hype-cover-sizes.timer|644|daemon-reload
 system/needrestart-hype.conf|/etc/needrestart/conf.d/hype.conf|644|-
 system/hype-radio.service.d/master_me.conf|/etc/systemd/system/hype-radio.service.d/master_me.conf|644|daemon-reload
 system/hype-maintenance.service|/etc/systemd/system/hype-maintenance.service|644|daemon-reload

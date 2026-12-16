@@ -1,0 +1,9 @@
+[Unit]
+Description=Hype: make small cover versions every 2 minutes
+
+[Timer]
+OnBootSec=3min
+OnUnitInactiveSec=2min
+
+[Install]
+WantedBy=timers.target
