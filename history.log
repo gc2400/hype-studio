@@ -805,3 +805,4 @@
 2026-12-15T22:29:01 ok da812121 Ad box slides: OBS slideshow size 1920x1080 (False gave size 0 = nothing on screen after a restart)
 2026-12-15T22:38:02 ok 32104cb6 Crowd Control: about half the votes keep the hour plan's own song as one option (random side) with a themed opponent (genre vs genre at its level, battle, same artist, throwback vs new); more POWER, fewer classics in the weights
 2026-12-15T22:55:16 ok 3389e544 Crowd Control: at most 3 classics per hour (a classic spot whose classic would be the 4th gets a fresh matchup)
+2026-12-16T10:15:50 ok 92ee6492 Guard: the night OBS reset for audio buffering happens once (it restarted OBS 3 times in 17 s at 04:00)

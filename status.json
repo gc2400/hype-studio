@@ -1,19 +1,18 @@
 {
- "time": "2026-12-15T22:55:16",
+ "time": "2026-12-16T10:15:50",
  "result": "ok",
- "commit": "3389e5445f0924626c0e1765843f91e83cf7ee40",
- "subject": "Crowd Control: at most 3 classics per hour (a classic spot whose classic would be the 4th gets a fresh matchup)",
+ "commit": "92ee649267963e62540942f03dc3cc425d986fec",
+ "subject": "Guard: the night OBS reset for audio buffering happens once (it restarted OBS 3 times in 17 s at 04:00)",
  "log": [
-  "22:54:31 update 32104cb6 \u2192 3389e544 \u00b7 1 file(s): engine/engine.py",
-  "22:54:31 restart hype-engine@*",
-  "22:54:31 restart hype-engine",
-  "22:55:16 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "10:15:04 update 3389e544 \u2192 92ee6492 \u00b7 1 file(s): engine/guard.py",
+  "10:15:05 restart hype-guard",
+  "10:15:50 installed OK \u00b7 restarted: hype-guard"
  ],
  "guard": {
-  "song": "Young Miko x Rauw Alejandro \u2013 Aquel Diciembre",
-  "listeners": 2,
+  "song": "Kybba x Ryan Castro x Sean Paul x Busy Signal \u2013 Ba Ba Bad (Remix)",
+  "listeners": 5,
   "obs": true,
-  "seg_age": 0.7,
+  "seg_age": 0.6,
   "problems": [],
   "ok": true
  },
