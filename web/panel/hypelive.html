@@ -41,12 +41,13 @@ iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(
 <script>
 (() => {
   const WP = 'https://www.hyperadio.nl/wp-admin/admin.php';   // www: that is where the WordPress login cookie lives
-  let V = [['home', 'Home'], ['messages', 'Messages'], ['photos', 'Photos & voice'], ['games', 'Games'], ['sponsors', 'Sponsors'],
+  let V = [['home', 'Home'], ['photos', 'Inbox'], ['games', 'Games'], ['sponsors', 'Sponsors'],
              ['notifications', 'Notifications'], ['reports', 'Reports'], ['settings', 'Settings']];
   try { const m = JSON.parse(localStorage.getItem('hypeHLmenu') || 'null'); if (Array.isArray(m) && m.length) V = m; } catch (e) {}   // Hype Live's own menu (sent from inside the frame)
   const url = (v, embed) => `${WP}?page=hype-live&hl_view=${v}` + (embed ? '&hype_embed=1' : '');
   const sub = document.getElementById('sub'), fr = document.getElementById('fr'), note = document.getElementById('note');
   let view = (location.hash.slice(1) || localStorage.getItem('hypeHL') || 'home'), ok = false, timer;
+  if (view === 'messages') view = 'photos';   // 16 Dec (Hype Live 2.78.0): Shoutouts moved into the Inbox (view 'photos'); an old #messages link / remembered tab opens the Inbox
   if (!V.some(x => x[0] === view)) view = 'home';
   const tabs = () => { sub.innerHTML = V.map(([k, t]) => `<a href="#${k}" data-v="${k}">${t.replace(/[<>&]/g, '')}</a>`).join('') +
     `<span class="sp"></span><a class="ext" id="ext" target="_blank" rel="noopener" title="Open this page in WordPress">Open in WordPress ↗</a>`; };
