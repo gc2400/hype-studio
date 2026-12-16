@@ -2190,7 +2190,8 @@ class Engine:
         for kind, ref, _a, _s in planner.slots(c, cid): add_src(kind, ref)
         if not folders: return None
         now = time.time(); av = self.avoid(); held = planner.held_songs(c, now + 600)
-        paths = {r[1] for r in self.picker.recent} | av["paths"] | set(held)
+        lost = {p_ for p_, t in (VOTE.get("lost") or {}).items() if now - t < VOTE_LOST_H * 3600}    # 16 Dec: a song that lost a vote is not offered again for 3 h (Maradona twice in one hour)
+        paths = {r[1] for r in self.picker.recent} | av["paths"] | set(held) | lost
         arts = {a for t, p_, aa in self.picker.recent if now - t < ARTIST_SEP for a in aa} | av["artists"] | set(artist_key(self.now.get("artist") or ""))
         rows, by = [], {}
         for f in folders:
@@ -2277,7 +2278,7 @@ class Engine:
         VOTE["recent_g"] = ((VOTE.get("recent_g") or []) + [a["g"], b["g"]])[-6:]; VOTE["kind"] = kind
         VOTE["pairs"] = {k: t for k, t in (VOTE.get("pairs") or {}).items() if now - t < VOTE_PAIR_DAYS * 86400}
         VOTE["pairs"][vote_pairkey(a["r"][0], b["r"][0])] = now
-        try: jdump({"kind": kind, "recent_g": VOTE["recent_g"], "pairs": VOTE["pairs"]}, VOTE_MEM)
+        try: jdump({"kind": kind, "recent_g": VOTE["recent_g"], "pairs": VOTE["pairs"], "lost": VOTE.get("lost") or {}}, VOTE_MEM)
         except Exception: pass
         A, B = row_item(a["r"], "clock"), row_item(b["r"], "clock")
         log.info("listeners decide: %s – %s – %s vs %s – %s%s", title, A["artist"], A["title"], B["artist"], B["title"], " (the hour plan's song in it)" if a.get("planned") or b.get("planned") else "")
@@ -2288,6 +2289,7 @@ class Engine:
             r_ = c.execute(f"SELECT {COLS} FROM items WHERE path=? AND problem IS NULL", (slot.get("path"),)).fetchone()
         except Exception: return None
         if not r_ or is_mixf(r_[3]) or not (90 <= (r_[6] or 0) <= 420): return None
+        if time.time() - (VOTE.get("lost") or {}).get(r_[0], 0) < VOTE_LOST_H * 3600: return None   # the planned song lost a vote shortly ago: a fresh matchup instead
         g, lvl = vote_gl(r_[3])
         if not g or not lvl: return None
         if lvl == "CLASSICS" and not cl_ok: return None          # the hour's 3 classics are used up: a fresh matchup replaces this one
@@ -6483,8 +6485,9 @@ def hl_ip_log(url):
 # 14 Dec: "Listeners decide" – the vote lives in Hype Live (website, app, Live Layer on TV); Studio opens it, reads the count, closes it
 VOTE = {"cur": None, "song": None, "last": None, "ok": None, "error": ""}
 VOTE_MEM = SP("/var/lib/hype/vote_recent.json")     # 15 Dec: the last matchups' kind + genres survive an engine restart (no 3× Hip-hop in a row)
-try: VOTE.update({k: v for k, v in json.load(open(VOTE_MEM)).items() if k in ("kind", "recent_g", "pairs")})
+try: VOTE.update({k: v for k, v in json.load(open(VOTE_MEM)).items() if k in ("kind", "recent_g", "pairs", "lost")})
 except Exception: pass
+VOTE_LOST_H = 3            # 16 Dec: a song that lost a vote comes back in a matchup after 3 h at the earliest (as long as a played song)
 VOTE_PAIR_DAYS = 14         # 16 Dec: a matchup (the same two songs) comes back after 14 days at the earliest
 def vote_artist_name(artist, key):
     """The shared artist's name as written in the credits ("Jeon x Area 51", key "area 51" -> "Area 51"); CAPS -> Title Case (short names like B4E stay)."""
@@ -6576,6 +6579,10 @@ def vote_count(v):
         time.sleep(3)
 def vote_end(v, op, win=None):
     if VOTE.get("cur") is v: VOTE["cur"] = None
+    if op == "close" and win in ("a", "b"):          # the song that lost: not offered again for VOTE_LOST_H hours
+        now_ = time.time(); lp = ((v.get("items") or {}).get("b" if win == "a" else "a") or {}).get("path")
+        VOTE["lost"] = {p_: t for p_, t in (VOTE.get("lost") or {}).items() if now_ - t < VOTE_LOST_H * 3600}
+        if lp: VOTE["lost"][lp] = now_
     vote_forget(v)
     VOTE["last"] = {"id": v["id"], "op": op, "win": win, "votes": v.get("votes"), "a": v["a"], "b": v["b"], "title": v.get("title"), "tie": bool(v.get("tie")), "t": time.time()}
     if not v.get("shown"): return
