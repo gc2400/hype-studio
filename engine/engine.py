@@ -4232,6 +4232,9 @@ def agc_loop():
             # is there at once, so a quiet first second after a loud song doesn't sound like a gap
             lift = lw if (lw < lift or (age_ < 1.5 and (prev_song or seen["tail"] < 0.3))) else min(lw, lift + 2.0 * DT)
             if lift > 0.3: lift_t = time.time()
+            # 17 Dec: after a SONG the previous song's gain is dropped at once (the songs are loudness-matched) instead of gliding
+            # back over ~10 s – that glide made a new song start low and then slowly come up (measured 11:25: 0.65x -> 0.95x)
+            if prev_song and age_ < 1.5 and not other and AGC["strength"] > 0.01: g = 0.0
             if other:
                 g += (0.0 - g) * DT / 3.0; state = "live"; avg = None; body = None; peaks.clear()
             elif lift > 0.3 or time.time() - lift_t < 4.0:              # lifting (or just done): the song AGC keeps still, the 3 s meter still has the lift in it
