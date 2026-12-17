@@ -1,17 +1,19 @@
 {
- "time": "2026-12-17T11:21:55",
+ "time": "2026-12-17T11:28:53",
  "result": "ok",
- "commit": "39029528c83723000c2a3f94ffe1f0a6a61c2bba",
- "subject": "Restreamers (4): 1080p only",
+ "commit": "43ce2cb9156ecf54db1fb81becbd6454d445e0cf",
+ "subject": "AGC: after a song, the previous song's gain drops at once at the new song's start (no slow 10 s rise)",
  "log": [
-  "11:21:55 update 584f3ca3 \u2192 39029528 \u00b7 1 file(s): system/nginx-hype.conf",
-  "11:21:55 installed OK \u00b7 restarted: nginx-reload"
+  "11:28:08 update 39029528 \u2192 43ce2cb9 \u00b7 1 file(s): engine/engine.py",
+  "11:28:08 restart hype-engine@*",
+  "11:28:08 restart hype-engine",
+  "11:28:53 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
  ],
  "guard": {
-  "song": "bees & honey x Omah Lay x BEAM x Gyptian \u2013 As We Get High",
+  "song": "JEON \u2013 NA\u2019MA",
   "listeners": 8,
   "obs": true,
-  "seg_age": 1.6,
+  "seg_age": 0.0,
   "problems": [],
   "ok": true
  },
