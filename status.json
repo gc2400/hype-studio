@@ -1,20 +1,17 @@
 {
- "time": "2026-12-17T12:57:29",
+ "time": "2026-12-17T13:00:37",
  "result": "ok",
- "commit": "34df976104365ade08c4e8655fbc820bd7e7fa02",
- "subject": "Audience page: restreamers section (now + every one seen)",
+ "commit": "c936fb123a7952c5c0a4f3303399043d1ca89c1c",
+ "subject": "Header TV tile: '4 restreamers' in the normal grey",
  "log": [
-  "12:56:44 update 21f49831 \u2192 34df9761 \u00b7 4 file(s): engine/engine.py, engine/guard.py, web/panel/header.js, web/panel/history.html",
-  "12:56:44 restart hype-engine@*",
-  "12:56:44 restart hype-guard",
-  "12:56:44 restart hype-engine",
-  "12:57:29 installed OK \u00b7 restarted: hype-engine, hype-engine@*, hype-guard"
+  "13:00:37 update 34df9761 \u2192 c936fb12 \u00b7 1 file(s): web/panel/header.js",
+  "13:00:37 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
-  "song": "Jorja Smith x Devlin \u2013 This City",
+  "song": "Patoranking x Ruger \u2013 Shake That",
   "listeners": 4,
   "obs": true,
-  "seg_age": 1.6,
+  "seg_age": 1.0,
   "problems": [],
   "ok": true
  },
