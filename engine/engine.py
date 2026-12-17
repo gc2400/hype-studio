@@ -4195,6 +4195,8 @@ def agc_loop():
             if n % 25 == 0:
                 try: AGC["strength"] = float(ask("var.get snd_agc").split()[-1])
                 except Exception: pass
+                try: TARGET = max(-20.0, min(-9.0, float(planner.get_setting(dbc(), "agc_target", -14.5))))   # 17 Dec: Settings → Sound → AGC target
+                except Exception: pass
             if n == 0:
                 # 17 Dec (Gianno heard a jump during NA'MA = an engine restart): start from the gain the radio has NOW, not from 0 dB
                 # (a restart mid-song set the music from e.g. 0.65x straight to 1.0x, +3.7 dB at once)
@@ -4483,6 +4485,7 @@ def get_settings():
                 "artist_sep_min": float(g("artist_sep_min", 75)), "title_sep_h": float(g("title_sep_h", 3)),
                 "strict_hold_before": float(g("strict_hold_before", 60)), "strict_hold_after": float(g("strict_hold_after", 60)),
                 "jingle_db": float(g("jingle_db", -3.0)), "smart_mix": bool(g("smart_mix", True)), "mix_max": float(g("mix_max", 5.0)), "sound_presets": g("sound_presets", {}) or {}, "sound_presets_hidden": g("sound_presets_hidden", []) or []})
+    out["agc_target"] = float(planner.get_setting(c, "agc_target", -14.5))      # 17 Dec: where the AGC aims (Settings → Sound)
     return out
 def _settings_main(c, snd):
     return {"smart_pick": bool(planner.get_setting(c, "smart_pick", True)), "hit_hour": bool(planner.get_setting(c, "hit_hour", True)),
@@ -4538,7 +4541,7 @@ def set_settings(d):
         for k in ("smart_pick", "hit_hour", "hour_preview", "smart_mix"):
             if k in d: planner.set_setting(c, k, bool(d[k]))
         for k, lo, hi in (("mix_max", 0.5, 8.0), ("artist_sep_min", 0.0, 360.0), ("title_sep_h", 0.5, 48.0), ("strict_hold_before", 0.0, 240.0), ("strict_hold_after", 0.0, 240.0),
-                          ("jingle_db", -12.0, 3.0)):
+                          ("jingle_db", -12.0, 3.0), ("agc_target", -20.0, -9.0)):
             if k in d: planner.set_setting(c, k, max(lo, min(hi, float(d[k]))))
         if "sound_presets" in d and isinstance(d["sound_presets"], dict):
             planner.set_setting(c, "sound_presets", {str(n)[:40]: {k: float(x) for k, x in v.items() if k in SOUND_VARS and isinstance(x, (int, float))}
@@ -4593,6 +4596,7 @@ def set_settings(d):
     if "jingle_fade" in d: planner.set_setting(c, "jingle_fade", max(0.0, min(5.0, float(d["jingle_fade"]))))
     if "pad_duck" in d: planner.set_setting(c, "pad_duck", max(0.05, min(0.8, float(d["pad_duck"]))))
     if "mix_max" in d: planner.set_setting(c, "mix_max", max(0.5, min(8.0, float(d["mix_max"]))))
+    if "agc_target" in d: planner.set_setting(c, "agc_target", max(-20.0, min(-9.0, float(d["agc_target"]))))
     load_rotation()
     for k, v in (d.get("sound") or {}).items():
         if k in SOUND_VARS: liq.cmd(f"var.set {k} = {float(v):.2f}")
