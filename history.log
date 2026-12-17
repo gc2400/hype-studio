@@ -817,3 +817,4 @@
 2026-12-17T00:32:15 ok 8c8a908c Library: show each song's audience score (90 days) and the year it was added
 2026-12-17T00:37:28 ok 24e71da4 Library list: score without the word, hide songs with too few plays
 2026-12-17T11:20:51 ok 584f3ca3 AGC intro lift from the new song's first second after a song (only after a jingle tail it still waits); restreamers: step 1 of moving them to 1080p only
+2026-12-17T11:21:55 ok 39029528 Restreamers (4): 1080p only

@@ -1,19 +1,17 @@
 {
- "time": "2026-12-17T11:20:51",
+ "time": "2026-12-17T11:21:55",
  "result": "ok",
- "commit": "584f3ca3a8717cdc0487441983b68f4c173c672b",
- "subject": "AGC intro lift from the new song's first second after a song (only after a jingle tail it still waits); restreamers: step 1 of moving them to 1080p only",
+ "commit": "39029528c83723000c2a3f94ffe1f0a6a61c2bba",
+ "subject": "Restreamers (4): 1080p only",
  "log": [
-  "11:20:05 update 24e71da4 \u2192 584f3ca3 \u00b7 2 file(s): engine/engine.py, system/nginx-hype.conf",
-  "11:20:06 restart hype-engine@*",
-  "11:20:06 restart hype-engine",
-  "11:20:51 installed OK \u00b7 restarted: hype-engine, hype-engine@*, nginx-reload"
+  "11:21:55 update 584f3ca3 \u2192 39029528 \u00b7 1 file(s): system/nginx-hype.conf",
+  "11:21:55 installed OK \u00b7 restarted: nginx-reload"
  ],
  "guard": {
   "song": "bees & honey x Omah Lay x BEAM x Gyptian \u2013 As We Get High",
   "listeners": 8,
   "obs": true,
-  "seg_age": 0.8,
+  "seg_age": 1.6,
   "problems": [],
   "ok": true
  },
