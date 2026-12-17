@@ -4222,11 +4222,15 @@ def agc_loop():
                 ce, cm = pv.get("cue_end") or pv.get("duration"), pv.get("cue_mix")
                 seen["tail"] = max(0.0, min(4.0, (ce - cm) if ce and cm and ce > cm else 0.0))
                 seen["start"] = nw.get("started"); seen["prev"] = dict(nw) if nw else None
-            in_tail = age_ < seen["tail"] + 0.2
+            # 17 Dec (Gianno: "the intro gets louder only after the old song has faded out – you can clearly hear it work"):
+            # after a SONG the lift is there from the new song's first second (the old song is fading out under it anyway).
+            # Only after a jingle / ID / TOH whose tail plays out at full volume (6 Dec) it still waits for that tail.
+            prev_song = (seen["prev"] or {}).get("section") == "music"
+            in_tail = (not prev_song) and age_ < seen["tail"] + 0.2
             if in_tail: lw = 0.0
             # up max 2 dB/s, down at once (the look-ahead already started it early); at the very start of a song the lift
             # is there at once, so a quiet first second after a loud song doesn't sound like a gap
-            lift = lw if (lw < lift or (age_ < 1.5 and seen["tail"] < 0.3)) else min(lw, lift + 2.0 * DT)
+            lift = lw if (lw < lift or (age_ < 1.5 and (prev_song or seen["tail"] < 0.3))) else min(lw, lift + 2.0 * DT)
             if lift > 0.3: lift_t = time.time()
             if other:
                 g += (0.0 - g) * DT / 3.0; state = "live"; avg = None; body = None; peaks.clear()
