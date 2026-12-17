@@ -819,3 +819,4 @@
 2026-12-17T11:20:51 ok 584f3ca3 AGC intro lift from the new song's first second after a song (only after a jingle tail it still waits); restreamers: step 1 of moving them to 1080p only
 2026-12-17T11:21:55 ok 39029528 Restreamers (4): 1080p only
 2026-12-17T11:28:53 ok 43ce2cb9 AGC: after a song, the previous song's gain drops at once at the new song's start (no slow 10 s rise)
+2026-12-17T11:39:56 ok 655ac585 AGC: an engine restart starts from the radio's current gain (no volume jump mid-song)

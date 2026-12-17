@@ -1,19 +1,19 @@
 {
- "time": "2026-12-17T11:28:53",
+ "time": "2026-12-17T11:39:56",
  "result": "ok",
- "commit": "43ce2cb9156ecf54db1fb81becbd6454d445e0cf",
- "subject": "AGC: after a song, the previous song's gain drops at once at the new song's start (no slow 10 s rise)",
+ "commit": "655ac58559a1a444b5ec4defe00821ab5ba78ffb",
+ "subject": "AGC: an engine restart starts from the radio's current gain (no volume jump mid-song)",
  "log": [
-  "11:28:08 update 39029528 \u2192 43ce2cb9 \u00b7 1 file(s): engine/engine.py",
-  "11:28:08 restart hype-engine@*",
-  "11:28:08 restart hype-engine",
-  "11:28:53 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "11:39:11 update 43ce2cb9 \u2192 655ac585 \u00b7 1 file(s): engine/engine.py",
+  "11:39:11 restart hype-engine@*",
+  "11:39:11 restart hype-engine",
+  "11:39:56 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
  ],
  "guard": {
-  "song": "JEON \u2013 NA\u2019MA",
-  "listeners": 8,
+  "song": "Feid \u2013 TRANKAITO",
+  "listeners": 10,
   "obs": true,
-  "seg_age": 0.0,
+  "seg_age": 1.1,
   "problems": [],
   "ok": true
  },
