@@ -147,6 +147,23 @@ class Guard:
         self.hb_t = 0; self.hb = {"ok": None, "t": 0, "answer": ""}
         self.tick_t = 0; self.tk = {"ok": None, "t": 0, "fails": 0, "error": ""}
         self.step = {}
+    def check_restreamers(self):
+        """17 Dec (Gianno): tell when a NEW restreamer starts copying the TV stream (the engine finds them: Hype Studio's own
+        restreamers.json, masked addresses). The ones already there when this started are known – no message for them."""
+        F, T = "/var/lib/hype/restreamers.json", "/var/lib/hype/restreamers_told.json"
+        try: rs = json.load(open(F))
+        except Exception: return
+        try: told = set(json.load(open(T)))
+        except Exception: told = None
+        first = told is None; told = told or set()
+        for h, x in rs.items():
+            if h in told: continue
+            told.add(h)
+            if not first and not x.get("known"):
+                self.event("warn", "New restreamer: %s (%s) is copying the TV stream nonstop – not counted as a viewer" % (x.get("host", "?"), x.get("ua") or "unknown player"))
+        try:
+            with open(T, "w") as f: json.dump(sorted(told), f)
+        except OSError: pass
     def event(self, level, text):
         e = {"t": time.time(), "level": level, "text": text}; self.events.appendleft(e); log.info("%s: %s", level, text)
         try:       # kept for the week report (Hype Studio → History → Week report)
@@ -234,6 +251,7 @@ class Guard:
             except Exception as e: self.event("warn", f"start streaming failed: {e}")
         elif t > 60: self.restart("obs", "hype-obs", "OBS still not streaming"); self.since["obs_off"] = time.time()
         self.check_stations(st)
+        if time.time() - getattr(self, "rs_t", 0) > 60: self.rs_t = time.time(); self.check_restreamers()
         if time.time() - getattr(self, "snd_t", 0) > 600:      # keep a last good copy of every sound settings file (hype-soundcheck.py)
             self.snd_t = time.time()
             try: subprocess.run(["python3", "/opt/hype/hype-soundcheck.py"] + sorted(__import__("glob").glob("/var/lib/hype/sound*.json")), timeout=20, capture_output=True)

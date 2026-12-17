@@ -6018,7 +6018,44 @@ def mp3_devices(mount="/radio.mp3"):
 def tv_viewer_ips(window=40):
     """Different devices (address + player) that fetched TV stream pieces in the last `window` s (test link + stream.hyperadio.nl/tv/)."""
     return log_devices("/var/log/nginx/stream.access.log", lambda ln: " /tv/" in ln and ".ts" in ln, window)
-def hls_viewers(window=40): return len(audstats.settled("tv", tv_viewer_ips(window)))     # 15 Dec: real viewers only
+# 17 Dec (Gianno): restreamers (servers that copy our TV stream to their own platform) are not viewers: they are counted
+# apart, shown in the header's TV tile, and the guard tells you when a new one appears.
+# A restreamer = an address in /etc/nginx/hype-copier.conf (the known ones, 1080p only) or a device that pulls the TV
+# nonstop: 2 h+ with a server tool (ffmpeg / Lavf, "Streamer", GStreamer, curl …) or 6 h+ with anything.
+RS_TOOL = re.compile(r"lavf|ffmpeg|streamer|nxt@|gstreamer|curl|wget|python|go-http|java/|okhttp|restream|libmpv|mediamtx", re.I)
+RS_FILE = SP("/var/lib/hype/restreamers.json"); _RSK = {"t": 0, "ips": frozenset()}
+def copier_ips():
+    if time.time() - _RSK["t"] > 60:
+        try: _RSK["ips"] = frozenset(ln.split()[0] for ln in open("/etc/nginx/hype-copier.conf") if ln.strip() and not ln.lstrip().startswith("#"))
+        except OSError: _RSK["ips"] = frozenset()
+        _RSK["t"] = time.time()
+    return _RSK["ips"]
+def mask_ip(ip):
+    p = ip.split("."); return p[0] + ".x.x." + p[-1] if len(p) == 4 else ip[:6] + "…"
+def restreamer_keys(keys):
+    """The devices ("ip|ua") among `keys` that are restreamers (see above), with when their session started."""
+    now = time.time(); out = {}
+    with audstats.LOCK: L = audstats._live(""); ss = {k: L.get(("tv", k)) for k in keys}
+    for k, ses in ss.items():
+        ip, ua = (k.split("|", 1) + [""])[:2]; age = now - ses["start"] if ses else 0
+        if ip in copier_ips() or (age >= 7200 and RS_TOOL.search(ua)) or age >= 6 * 3600:
+            out[k] = {"host": mask_ip(ip), "ua": ua[:40], "since": int(ses["start"]) if ses else int(now), "known": ip in copier_ips()}
+    return out
+def note_restreamers(rs):
+    """Keeps a small record (masked address + player, first / last seen) for the guard's "new restreamer" message."""
+    try: d = json.load(open(RS_FILE))
+    except Exception: d = {}
+    now = int(time.time()); ch = False
+    for k, x in rs.items():
+        h = hashlib.sha1(k.encode()).hexdigest()[:12]
+        if h not in d: d[h] = dict(x, first=now); ch = True
+        if now - d[h].get("last", 0) > 300: d[h]["last"] = now; ch = True
+    if ch:
+        try: jdump(d, RS_FILE)
+        except Exception: pass
+RS_NOW = {"list": []}
+def hls_viewers(window=40):
+    ks = audstats.settled("tv", tv_viewer_ips(window)); return len(set(ks) - set(restreamer_keys(ks)))     # 15 Dec: real viewers only; 17 Dec: no restreamers
 VIEW = {"t": 0, "d": None}; VSTATS_FILE = SP("/var/lib/hype/viewers.json")
 VIEW_LOCK = threading.Lock(); LISTEN_LOCK = threading.Lock()   # one request at a time recounts (public /nowplaying: many at once)
 def viewers():
@@ -6028,7 +6065,10 @@ def viewers():
         if VIEW["d"] and time.time() - VIEW["t"] < 4: return VIEW["d"]     # another request just counted
         return _viewers()
 def _viewers():
-    ips = audstats.settled("tv", tv_viewer_ips()); now_n = len(ips); day = time.strftime("%Y-%m-%d")     # 15 Dec: only real viewers (1 min+, no scanners / IPTV checkers)
+    ips = audstats.settled("tv", tv_viewer_ips()); day = time.strftime("%Y-%m-%d")     # 15 Dec: only real viewers (1 min+, no scanners / IPTV checkers)
+    rs = restreamer_keys(ips); ips = set(ips) - set(rs); now_n = len(ips)                  # 17 Dec: restreamers apart
+    RS_NOW["list"] = sorted(rs.values(), key=lambda x: x["since"])
+    if rs: note_restreamers(rs)
     try: st = json.load(open(VSTATS_FILE))
     except Exception: st = {}
     if st.get("day") != day: aud_archive("tv", st); st = {"day": day, "peak": 0, "peak_t": 0, "uniq": []}
@@ -6038,7 +6078,7 @@ def _viewers():
     st["uniq"] = sorted(u)
     try: jdump(st, VSTATS_FILE)
     except Exception: pass
-    d = {"current": now_n, "peak_today": st["peak"], "peak_time": st["peak_t"], "unique_today": len(u)}
+    d = {"current": now_n, "peak_today": st["peak"], "peak_time": st["peak_t"], "unique_today": len(u), "restreamers": RS_NOW["list"]}
     VIEW.update(t=time.time(), d=d); return d
 AUD_DAYS = SP("/var/lib/hype/audience_days.json")
 def aud_archive(kind, st):
