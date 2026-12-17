@@ -1,19 +1,20 @@
 {
- "time": "2026-12-17T12:42:19",
+ "time": "2026-12-17T12:57:29",
  "result": "ok",
- "commit": "21f49831d166de17463ecfdcddc907846e10782f",
- "subject": "Settings \u2192 Sound: AGC target per station (where the automatic volume aims; was fixed at -14.5)",
+ "commit": "34df976104365ade08c4e8655fbc820bd7e7fa02",
+ "subject": "Audience page: restreamers section (now + every one seen)",
  "log": [
-  "12:41:34 update 655ac585 \u2192 21f49831 \u00b7 2 file(s): engine/engine.py, web/panel/settings.html",
-  "12:41:34 restart hype-engine@*",
-  "12:41:34 restart hype-engine",
-  "12:42:19 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "12:56:44 update 21f49831 \u2192 34df9761 \u00b7 4 file(s): engine/engine.py, engine/guard.py, web/panel/header.js, web/panel/history.html",
+  "12:56:44 restart hype-engine@*",
+  "12:56:44 restart hype-guard",
+  "12:56:44 restart hype-engine",
+  "12:57:29 installed OK \u00b7 restarted: hype-engine, hype-engine@*, hype-guard"
  ],
  "guard": {
-  "song": "Jaido x Issairo \u2013 Disiplina",
-  "listeners": 6,
+  "song": "Jorja Smith x Devlin \u2013 This City",
+  "listeners": 4,
   "obs": true,
-  "seg_age": 2.0,
+  "seg_age": 1.6,
   "problems": [],
   "ok": true
  },
