@@ -1,17 +1,19 @@
 {
- "time": "2026-12-17T13:00:37",
+ "time": "2026-12-17T14:04:01",
  "result": "ok",
- "commit": "c936fb123a7952c5c0a4f3303399043d1ca89c1c",
- "subject": "Header TV tile: '4 restreamers' in the normal grey",
+ "commit": "1dfc4a25dbf5ca11eaca8a832f9ead23eea54e56",
+ "subject": "Library: a replaced file is 'being read' until the indexer has the new version (upload dialog waits, the editor reloads it by itself) \u2013 no more old length / waveform",
  "log": [
-  "13:00:37 update 34df9761 \u2192 c936fb12 \u00b7 1 file(s): web/panel/header.js",
-  "13:00:37 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "14:03:16 update c936fb12 \u2192 1dfc4a25 \u00b7 2 file(s): engine/engine.py, web/panel/library.html",
+  "14:03:16 restart hype-engine@*",
+  "14:03:16 restart hype-engine",
+  "14:04:01 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
  ],
  "guard": {
-  "song": "Patoranking x Ruger \u2013 Shake That",
-  "listeners": 4,
+  "song": "Karol G x Judeline x rusowsky \u2013 BbY WOW",
+  "listeners": 5,
   "obs": true,
-  "seg_age": 1.0,
+  "seg_age": 1.6,
   "problems": [],
   "ok": true
  },

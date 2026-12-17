@@ -823,3 +823,4 @@
 2026-12-17T12:42:19 ok 21f49831 Settings → Sound: AGC target per station (where the automatic volume aims; was fixed at -14.5)
 2026-12-17T12:57:29 ok 34df9761 Audience page: restreamers section (now + every one seen)
 2026-12-17T13:00:37 ok c936fb12 Header TV tile: '4 restreamers' in the normal grey
+2026-12-17T14:04:01 ok 1dfc4a25 Library: a replaced file is 'being read' until the indexer has the new version (upload dialog waits, the editor reloads it by itself) – no more old length / waveform
