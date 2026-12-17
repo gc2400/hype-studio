@@ -105,6 +105,7 @@ th .sub{display:block;font-weight:500;text-transform:none;letter-spacing:0;font-
       <span class="muted">Our own streams, devices counted once per day. Song gains / losses and listeners per hour: Hype Live → Reports.</span></div>
     <div class="kpis" id="aKpi"></div>
     <div><h3>Now <small id="aNowS"></small></h3><div class="scroll2"><table><thead><tr><th></th><th>Stream</th><th>Device</th><th>App / browser</th><th>Where</th><th>Since</th></tr></thead><tbody id="aNow"></tbody></table></div></div>
+    <div id="aRsBox" hidden><h3>Restreamers <small>– servers that copy the TV stream to their own platform. Not counted as viewers (dot, peak, unique). Known ones get 1080p only.</small></h3><div class="scroll2"><table><thead><tr><th>Now</th><th>Address</th><th>Software</th><th>First seen</th><th>Last seen</th><th></th></tr></thead><tbody id="aRs"></tbody></table></div></div>
     <div class="row" style="gap:4px" id="aTabs" role="tablist" aria-label="Breakdown"><button class="btn on" data-t="countries">Countries</button><button class="btn" data-t="devices">Devices</button><button class="btn" data-t="apps">Apps / browsers</button><button class="btn" data-t="streams">Streams</button><button class="btn" data-t="length">How long they stay</button></div>
     <div class="scroll2" style="max-height:none"><table class="atab"><thead id="aHead"></thead><tbody id="aBody"></tbody></table></div>
     </div>
@@ -252,7 +253,15 @@ function aTable() {
 }
 $$('#aTabs [data-t]').forEach(b => b.onclick = () => { ATAB = b.dataset.t; $$('#aTabs [data-t]').forEach(x => x.classList.toggle('on', x === b)); aTable(); });
 const ownDates = (f, t) => { if (!$(f).value || !$(t).value) { const n = new Date(); $(t).value = iso(n); $(f).value = iso(new Date(n - 13 * 864e5)); } return 'from=' + $(f).value + '&to=' + $(t).value; };
+function rsLoad() {      // 17 Dec: restreamers apart
+  fetch('../api/restreamers').then(r => r.json()).then(d => {
+    const now = new Set((d.now || []).map(x => x.host + '|' + x.ua)), dt = t => t ? new Date(t * 1000).toLocaleString('nl-NL', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}) : '–';
+    const L = d.seen || []; $('#aRsBox').hidden = !L.length;
+    $('#aRs').innerHTML = L.map(x => `<tr><td>${now.has(x.host + '|' + x.ua) ? '<b style="color:#3DDC97">● live</b>' : '<span class="muted">–</span>'}</td><td>${esc(x.host)}</td><td>${esc(x.ua || '?')}</td><td>${dt(x.first)}</td><td>${dt(x.last)}</td><td>${x.known ? '<span class="muted">1080p only</span>' : '<b style="color:#FFB54D">new</b>'}</td></tr>`).join('');
+  }).catch(() => {});
+}
 function aLoad() {
+  rsLoad();
   $('#aOwn').hidden = !!AD;
   fetch('../api/audstats?' + (AD ? 'days=' + AD : ownDates('#aFrom', '#aTo')) + '&kind=' + AK).then(r => r.json()).then(d => {
     const k = [], T_ = d.totals;

@@ -4752,6 +4752,10 @@ class H(BaseHTTPRequestHandler):
                 try: v = open("/var/lib/hype/deployed_commit").read().strip()[:12]
                 except Exception: v = ""
                 return self.send(200, {"v": v})
+            if p == "/restreamers":      # 17 Dec: History → Audience → Restreamers (now + every one seen, masked addresses)
+                try: seen = list(json.load(open(RS_FILE)).values())
+                except Exception: seen = []
+                return self.send(200, {"now": viewers().get("restreamers") or [], "seen": sorted(seen, key=lambda x: -x.get("last", x.get("first", 0)))[:50]})
             if p == "/audsongs":
                 days = max(1, min(400, int((qs.get("days") or ["30"])[0] or 30))); by = (qs.get("by") or ["song"])[0]
                 def day_(k, plus=0):     # your own period: from / to as YYYY-MM-DD (to = that whole day)
@@ -6049,6 +6053,7 @@ def note_restreamers(rs):
     for k, x in rs.items():
         h = hashlib.sha1(k.encode()).hexdigest()[:12]
         if h not in d: d[h] = dict(x, first=now); ch = True
+        if d[h].get("known") != x["known"]: d[h]["known"] = x["known"]; ch = True
         if now - d[h].get("last", 0) > 300: d[h]["last"] = now; ch = True
     if ch:
         try: jdump(d, RS_FILE)
