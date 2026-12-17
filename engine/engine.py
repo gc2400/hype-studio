@@ -3344,6 +3344,7 @@ def library(qs):
     out = []
     for r in c.execute(sql, args):
         d = dict(zip(k, r)); d["last"] = last.get(d["path"]); out.append(d)
+        if is_pending(c, d["path"]): d["pending"] = True      # 17 Dec: replaced, the new version not read yet
         if fix: d["fix"], d["plays90"] = FIX.get(d["path"], ([], 0))
     folders = [r[0] for r in c.execute("SELECT DISTINCT folder FROM items WHERE section=? AND " + (station_sql(chq) if sec in ("music", "jingles") else "1=1") + " ORDER BY folder", (sec,))]
     if recs: folders = [f for f in folders if (f or "").upper().startswith("RECORDINGS")]
@@ -3524,7 +3525,17 @@ def lib_item(path):
                     r = c.execute("SELECT " + cols + " FROM items WHERE path=?", (os.path.join(d_, x["to"]),)).fetchone(); break
         except (OSError, ValueError): pass
     if not r: return {"ok": True, "ready": False}
-    return {"ok": True, "ready": True, "item": dict(zip(k, r))}
+    d = dict(zip(k, r))
+    # 17 Dec (Gianno: after replacing Una Aventura the waveform / length were the old ones): a file replaced under the same name is
+    # only ready once the indexer has read the new version (new length, loudness, cue check) – before that the item is the old one
+    if is_pending(c, d["path"]): return {"ok": True, "ready": False, "pending": True}
+    return {"ok": True, "ready": True, "item": d}
+def is_pending(c, path):
+    """True while the file on disk is newer than what the indexer last read (a replaced file not read yet)."""
+    try:
+        r = c.execute("SELECT mtime FROM items WHERE path=?", (path,)).fetchone()
+        return bool(r) and os.path.getmtime(os.path.join(ROOT, path)) > (r[0] or 0) + 2
+    except (OSError, sqlite3.Error): return False
 
 # ---------- voice tracking: your own links between the songs of a playlist or of a locked hour ----------
 VT_DIR = os.path.join(ROOT, JDIR, "VOICETRACK"); VT_IN = os.path.join(UP_DIR, "vt")     # (a theme station: its own jingles-<id>/VOICETRACK)

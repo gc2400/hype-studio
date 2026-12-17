@@ -462,6 +462,9 @@ function pick(it) { setTimeout(fitRes, 0);
   $('#eTitle').textContent = (it.artist ? it.artist + ' – ' : '') + it.title;
   subLine(it);
   const [bt, bc] = badge(SEC === 'jingles' ? 'jingle' : it.mode); $('#eBadge').textContent = bt; $('#eBadge').className = 'chip ' + bc;
+  if (it.pending) { $('#eTv').textContent = '⏳ New version is being read (length, loudness, waveform) – about a minute, this song reloads by itself. Cue changes now would be on the old version.';
+    const me = it, poll = () => api('libitem?path=' + encodeURIComponent(me.path)).then(d => { if (d && d.ready && d.item) { Object.assign(me, d.item); delete me.pending; if (SEL === me) { dirty = false; pick(me); } renderList(); } else if (SEL === me) setTimeout(poll, 4000); }).catch(() => SEL === me && setTimeout(poll, 8000));
+    setTimeout(poll, 4000); } else
   $('#eTv').textContent = !MUS() ? '' : it.mode === 'pair' ? 'TV plays the clip "' + (it.clip_path || '').replace(/^clips\//, '') + '" with its own sound (same name).' : it.mode === 'clip' ? 'Video file – radio and TV play the same.' : 'No clip with the same name in /clips → TV shows the Hype Screen.';
   CUE = {s: it.cue_start || 0, m: it.cue_mix || it.duration || 0, e: it.cue_end || it.duration || 0, d: it.duration || 1, auto: !it.mix_set};
   peaks = []; cw.reset(); fill(); draw(); smartFetch(); api('wave?path=' + encodeURIComponent(it.path)).then(p => { if (SEL === it) { peaks = p; cw.setPeaks(p); } });
