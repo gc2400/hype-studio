@@ -820,3 +820,4 @@
 2026-12-17T11:21:55 ok 39029528 Restreamers (4): 1080p only
 2026-12-17T11:28:53 ok 43ce2cb9 AGC: after a song, the previous song's gain drops at once at the new song's start (no slow 10 s rise)
 2026-12-17T11:39:56 ok 655ac585 AGC: an engine restart starts from the radio's current gain (no volume jump mid-song)
+2026-12-17T12:42:19 ok 21f49831 Settings → Sound: AGC target per station (where the automatic volume aims; was fixed at -14.5)

@@ -1,19 +1,19 @@
 {
- "time": "2026-12-17T11:39:56",
+ "time": "2026-12-17T12:42:19",
  "result": "ok",
- "commit": "655ac58559a1a444b5ec4defe00821ab5ba78ffb",
- "subject": "AGC: an engine restart starts from the radio's current gain (no volume jump mid-song)",
+ "commit": "21f49831d166de17463ecfdcddc907846e10782f",
+ "subject": "Settings \u2192 Sound: AGC target per station (where the automatic volume aims; was fixed at -14.5)",
  "log": [
-  "11:39:11 update 43ce2cb9 \u2192 655ac585 \u00b7 1 file(s): engine/engine.py",
-  "11:39:11 restart hype-engine@*",
-  "11:39:11 restart hype-engine",
-  "11:39:56 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "12:41:34 update 655ac585 \u2192 21f49831 \u00b7 2 file(s): engine/engine.py, web/panel/settings.html",
+  "12:41:34 restart hype-engine@*",
+  "12:41:34 restart hype-engine",
+  "12:42:19 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
  ],
  "guard": {
-  "song": "Feid \u2013 TRANKAITO",
-  "listeners": 10,
+  "song": "Jaido x Issairo \u2013 Disiplina",
+  "listeners": 6,
   "obs": true,
-  "seg_age": 1.1,
+  "seg_age": 2.0,
   "problems": [],
   "ok": true
  },
