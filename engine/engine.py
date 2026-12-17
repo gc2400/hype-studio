@@ -4195,6 +4195,13 @@ def agc_loop():
             if n % 25 == 0:
                 try: AGC["strength"] = float(ask("var.get snd_agc").split()[-1])
                 except Exception: pass
+            if n == 0:
+                # 17 Dec (Gianno heard a jump during NA'MA = an engine restart): start from the gain the radio has NOW, not from 0 dB
+                # (a restart mid-song set the music from e.g. 0.65x straight to 1.0x, +3.7 dB at once)
+                try:
+                    g0 = 20.0 * math.log10(max(0.001, float(ask("var.get agc_g").split()[-1])))
+                    AGC["db"] = max(-10.0, min(9.5, g0)); AGC["lift"] = 0.0; last_set = AGC["db"]
+                except Exception: pass
             n += 1
             if n % 5 == 1:
                 # 5 Dec (Gianno: "when I press GO LIVE the music to the Mixcast gets louder"): while LIVE the automation's sound
