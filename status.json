@@ -1,17 +1,19 @@
 {
- "time": "2026-12-18T21:41:05",
+ "time": "2026-12-18T21:47:01",
  "result": "ok",
- "commit": "29a52b575a98b2d09d221dd5dfbede441ffe8cfc",
- "subject": "Light loudness meter (listens to the internal streams, never talks to the players) -> /var/log/hype/loud.log, every minute per station",
+ "commit": "8920c918d2b40fd2132d3ae41aae67c438226d23",
+ "subject": "Country file: download with a browser name (db-ip.com refuses Python's own name with 403 since 17 Dec)",
  "log": [
-  "21:41:05 update 5ffda1b6 \u2192 29a52b57 \u00b7 0 file(s): none (not server files)",
-  "21:41:05 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "21:46:16 update 29a52b57 \u2192 8920c918 \u00b7 1 file(s): engine/audstats.py",
+  "21:46:16 restart hype-engine@*",
+  "21:46:16 restart hype-engine",
+  "21:47:01 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
  ],
  "guard": {
   "song": "AFRO | HIP HOP | CARIBBEAN MIX \u2013 AFRO LIVE - AMSTERDAM | Mix by DON JORDY",
   "listeners": 6,
   "obs": true,
-  "seg_age": 1.2,
+  "seg_age": 1.9,
   "problems": [],
   "ok": true
  },
