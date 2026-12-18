@@ -1,20 +1,19 @@
 {
- "time": "2026-12-18T16:39:01",
+ "time": "2026-12-18T16:40:51",
  "result": "ok",
- "commit": "99b7439cea585b7c0d33d51eb2a7a4b0cbfd40b9",
- "subject": "Mix folders match only themselves: Hype Latina's LATINA/MIXES/Mixtapes no longer picks Hype Radio's MIXES/Mixtapes (and the other way round)",
+ "commit": "9599a924c0de784dce872f1f6f597e2c9aabdbc0",
+ "subject": "Stations: soft fixed-time liners are skipped when a mix plays over their time or they would follow another jingle; a planned-ahead fixed-time item never goes out more than 5 min early (3 liners in a row on Hype Latina after a mixtape)",
  "log": [
-  "16:38:16 update d207fb1d \u2192 99b7439c \u00b7 1 file(s): engine/planner.py",
-  "16:38:16 restart hype-channels",
-  "16:38:16 restart hype-engine@*",
-  "16:38:16 restart hype-engine",
-  "16:39:01 installed OK \u00b7 restarted: hype-engine, hype-channels, hype-engine@*"
+  "16:40:05 update 99b7439c \u2192 9599a924 \u00b7 1 file(s): engine/engine.py",
+  "16:40:06 restart hype-engine@*",
+  "16:40:06 restart hype-engine",
+  "16:40:51 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
  ],
  "guard": {
-  "song": "Machel Montano x Davido \u2013 Fling It Up",
+  "song": "Ryan Castro x Feid \u2013 MENTIRA",
   "listeners": 4,
   "obs": true,
-  "seg_age": 1.3,
+  "seg_age": 0.3,
   "problems": [],
   "ok": true
  },
