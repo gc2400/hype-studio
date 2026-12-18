@@ -1,0 +1,14 @@
+[Unit]
+Description=Hype: light loudness meter (listens to the internal streams, never talks to the players) -> /var/log/hype/loud.log
+After=network.target icecast2.service
+
+[Service]
+ExecStart=/usr/bin/python3 /usr/local/lib/hype/loudmeter.py
+Restart=always
+RestartSec=20
+Nice=19
+CPUQuota=15%
+MemoryMax=300M
+
+[Install]
+WantedBy=multi-user.target
