@@ -1,19 +1,19 @@
 {
- "time": "2026-12-18T12:06:25",
+ "time": "2026-12-18T14:06:17",
  "result": "ok",
- "commit": "35f2e698e5d676d205ced479e637365994af9cdc",
- "subject": "Crowd Control: at most 1 classic per hour (Lunchtime: CLASSICS, Happy Hour: UP-CLASSICS \u2013 the clocks now follow Lunchtime Party / Weekend Energy)",
+ "commit": "d207fb1dc2a5964e6c30ae23ec58bd35f388337c",
+ "subject": "Crowd Control: try up to 6 draws before a song goes without a battle, and log it (no battle during HEAVY, 18 Dec 13:07)",
  "log": [
-  "12:05:40 update 50a117cb \u2192 35f2e698 \u00b7 1 file(s): engine/engine.py",
-  "12:05:40 restart hype-engine@*",
-  "12:05:40 restart hype-engine",
-  "12:06:25 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "14:05:32 update 35f2e698 \u2192 d207fb1d \u00b7 1 file(s): engine/engine.py",
+  "14:05:32 restart hype-engine@*",
+  "14:05:32 restart hype-engine",
+  "14:06:17 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
  ],
  "guard": {
-  "song": "Jezzy x Arcangel \u2013 Que Sensaci\u00f3n (Remix)",
-  "listeners": 6,
+  "song": "Myke Towers \u2013 UNA NA M\u00c1S",
+  "listeners": 4,
   "obs": true,
-  "seg_age": 0.4,
+  "seg_age": 0.9,
   "problems": [],
   "ok": true
  },
