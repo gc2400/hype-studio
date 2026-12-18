@@ -1,19 +1,20 @@
 {
- "time": "2026-12-18T14:06:17",
+ "time": "2026-12-18T16:39:01",
  "result": "ok",
- "commit": "d207fb1dc2a5964e6c30ae23ec58bd35f388337c",
- "subject": "Crowd Control: try up to 6 draws before a song goes without a battle, and log it (no battle during HEAVY, 18 Dec 13:07)",
+ "commit": "99b7439cea585b7c0d33d51eb2a7a4b0cbfd40b9",
+ "subject": "Mix folders match only themselves: Hype Latina's LATINA/MIXES/Mixtapes no longer picks Hype Radio's MIXES/Mixtapes (and the other way round)",
  "log": [
-  "14:05:32 update 35f2e698 \u2192 d207fb1d \u00b7 1 file(s): engine/engine.py",
-  "14:05:32 restart hype-engine@*",
-  "14:05:32 restart hype-engine",
-  "14:06:17 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "16:38:16 update d207fb1d \u2192 99b7439c \u00b7 1 file(s): engine/planner.py",
+  "16:38:16 restart hype-channels",
+  "16:38:16 restart hype-engine@*",
+  "16:38:16 restart hype-engine",
+  "16:39:01 installed OK \u00b7 restarted: hype-engine, hype-channels, hype-engine@*"
  ],
  "guard": {
-  "song": "Myke Towers \u2013 UNA NA M\u00c1S",
+  "song": "Machel Montano x Davido \u2013 Fling It Up",
   "listeners": 4,
   "obs": true,
-  "seg_age": 0.9,
+  "seg_age": 1.3,
   "problems": [],
   "ok": true
  },

@@ -828,3 +828,4 @@
 2026-12-18T10:21:58 ok 50a117cb Public MP3 streams: jingle / ID / sweeper titles are not passed on (radio directories showed them in now playing and history); the song's title stays until the next song
 2026-12-18T12:06:25 ok 35f2e698 Crowd Control: at most 1 classic per hour (Lunchtime: CLASSICS, Happy Hour: UP-CLASSICS – the clocks now follow Lunchtime Party / Weekend Energy)
 2026-12-18T14:06:17 ok d207fb1d Crowd Control: try up to 6 draws before a song goes without a battle, and log it (no battle during HEAVY, 18 Dec 13:07)
+2026-12-18T16:39:01 ok 99b7439c Mix folders match only themselves: Hype Latina's LATINA/MIXES/Mixtapes no longer picks Hype Radio's MIXES/Mixtapes (and the other way round)
