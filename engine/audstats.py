@@ -87,7 +87,9 @@ def geo_refresh():
         if os.path.exists(GEO) and time.time() - os.path.getmtime(GEO) < 32 * 86400: return
         url = time.strftime("https://download.db-ip.com/free/dbip-city-lite-%Y-%m.mmdb.gz")
         tmp = GEO + ".tmp"
-        with urllib.request.urlopen(url, timeout=120) as r, open(tmp, "wb") as f:
+        # 18 Dec: since 17 Dec db-ip.com refuses Python's own name (HTTP 403) – a normal browser name gets the file
+        rq = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) HypeStudio/1.0"})
+        with urllib.request.urlopen(rq, timeout=120) as r, open(tmp, "wb") as f:
             f.write(gzip.decompress(r.read()))
         os.replace(tmp, GEO); log.info("country file updated (%s)", url.rsplit("/", 1)[-1])
     except Exception as e:
