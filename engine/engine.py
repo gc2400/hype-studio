@@ -2377,8 +2377,14 @@ class Engine:
         if not clocks or planner.clock_for(c, end + 1) not in clocks: return
         ab = self.vote_cands()
         if not ab: return
-        m = self.vote_pair(c, planner.clock_for(c, end + 1), self.plan[ab[0]])
-        if not m: return                                           # no matchup that makes sense right now: this song plays as planned
+        # 18 Dec (Gianno: no battle during HEAVY at 13:07): each kind of matchup gets one random draw, so now and then all of them
+        # miss (same artist, a pair of the last 14 days, …) – try up to 6 times before this song goes without a battle, and say so
+        m = None
+        for _ in range(6):
+            m = self.vote_pair(c, planner.clock_for(c, end + 1), self.plan[ab[0]])
+            if m: break
+        if not m:
+            log.info("listeners decide: no matchup found after %s – %s (plays as planned)", self.now.get("artist"), self.now.get("title")); return
         A, B, kind, label = m
         opt = lambda it, k: {"key": k, "id": it["id"], "artist": it.get("artist") or "", "title": it.get("title") or "", "art": vote_art(it)}
         v = {"id": uuid.uuid4().hex[:12], "song": self.now.get("id"), "opened": now, "closes": end - VOTE_CLOSE_LEAD, "slot": self.plan[ab[0]]["id"],
