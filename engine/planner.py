@@ -853,6 +853,8 @@ def _preview_hour(c, day=None, hour=None, clock=None, at=None):
     while t < start + 3600 and len(items) < 60:
         while evs and evs[0][0] <= t + 1:
             et, e = evs.pop(0)
+            # 18 Dec: like the engine – a soft liner (not :00) is dropped when a mix played over its time or a jingle was just before it
+            if not e["hard"] and not str(e["at"]).endswith(":00") and (queue or (items and (items[-1]["section"] == "jingles" or is_mixf(items[-1]["folder"])))): continue
             if e["kind"] == "jingle": queue += [resolve_jingle(mem, e["ref"])]
             elif e["kind"] == "song": queue += [e["ref"]]
             elif e["kind"] in ("playlist", "folder"):
