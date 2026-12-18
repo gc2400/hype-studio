@@ -1,20 +1,18 @@
 {
- "time": "2026-12-18T09:08:17",
+ "time": "2026-12-18T10:21:58",
  "result": "ok",
- "commit": "bfad0cf7a246fb8a341f0eeab7be1bcc2dce171b",
- "subject": "Sound: remove the old 3-band multiband code (off and unused since 15 Dec; sound unchanged)",
+ "commit": "50a117cbbfac76cc646b5ed15da0d01e5281561c",
+ "subject": "Public MP3 streams: jingle / ID / sweeper titles are not passed on (radio directories showed them in now playing and history); the song's title stays until the next song",
  "log": [
-  "09:06:33 update 1dfc4a25 \u2192 bfad0cf7 \u00b7 2 file(s): radio/channel.liq, radio/radio.liq",
-  "09:07:30 lab: PASS (6/6 good readings)",
-  "09:07:30 restart hype-channels",
-  "09:07:30 restart hype-radio",
-  "09:08:17 installed OK \u00b7 restarted: hype-channels, hype-radio"
+  "10:21:13 update bfad0cf7 \u2192 50a117cb \u00b7 1 file(s): engine/mp3gate.py",
+  "10:21:13 restart hype-mp3gate",
+  "10:21:58 installed OK \u00b7 restarted: hype-mp3gate"
  ],
  "guard": {
-  "song": "Stefflon Don x French Montana \u2013 Tun Up",
+  "song": "Dei V x Ozuna \u2013 Once y Once",
   "listeners": 3,
   "obs": true,
-  "seg_age": 1.3,
+  "seg_age": 2.0,
   "problems": [],
   "ok": true
  },
