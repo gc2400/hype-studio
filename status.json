@@ -1,20 +1,17 @@
 {
- "time": "2026-12-18T21:16:23",
+ "time": "2026-12-18T21:41:05",
  "result": "ok",
- "commit": "5ffda1b6e35ec63d1f4c0c20a80b96ecb2206028",
- "subject": "Station \"!\" only when its engine doesn't answer for ~15 s (one slow answer while a song is handed to Liquidsoap no longer counts); the engine's state never waits more than 2.5 s behind a slow Liquidsoap command",
+ "commit": "29a52b575a98b2d09d221dd5dfbede441ffe8cfc",
+ "subject": "Light loudness meter (listens to the internal streams, never talks to the players) -> /var/log/hype/loud.log, every minute per station",
  "log": [
-  "21:15:38 update 34b2ab44 \u2192 5ffda1b6 \u00b7 2 file(s): engine/chan.py, engine/engine.py",
-  "21:15:38 restart hype-channels",
-  "21:15:38 restart hype-engine@*",
-  "21:15:38 restart hype-engine",
-  "21:16:23 installed OK \u00b7 restarted: hype-channels, hype-engine, hype-engine@*"
+  "21:41:05 update 5ffda1b6 \u2192 29a52b57 \u00b7 0 file(s): none (not server files)",
+  "21:41:05 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
   "song": "AFRO | HIP HOP | CARIBBEAN MIX \u2013 AFRO LIVE - AMSTERDAM | Mix by DON JORDY",
-  "listeners": 5,
+  "listeners": 6,
   "obs": true,
-  "seg_age": 1.6,
+  "seg_age": 1.2,
   "problems": [],
   "ok": true
  },
