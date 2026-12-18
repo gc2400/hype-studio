@@ -10,7 +10,7 @@ Per listener: one connection to Icecast (so Icecast still counts every listener)
 partial frame dropped, the rest passed through untouched. ICY metadata (song titles) is
 re-inserted on the listener's own count when the player asks for it.
 """
-import asyncio, re
+import asyncio, re, sqlite3, time
 
 import os
 LISTEN = ("127.0.0.1", int(os.environ.get("GATE_PORT", "8002")))
@@ -21,6 +21,37 @@ MAX_SKIP = 16384           # never hunt longer than this; pass through as-is ins
 BR = {1: [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320],      # MPEG1 layer III
       2: [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160]}            # MPEG2/2.5 layer III
 SR = {3: [44100, 48000, 32000], 2: [22050, 24000, 16000], 0: [11025, 12000, 8000]}
+
+
+# 18 Dec (Gianno: radio directories such as Basilachill show "now playing" + history from these titles, jingles included):
+# a title that is a jingle / ID / ad in the Library is not passed on – the listener keeps the song's title until the next song.
+LIB = os.environ.get("HYPE_LIB", "/srv/hype-data/library.db")
+_kind = {}
+def is_jingle(block):
+    """True when the ICY block's StreamTitle is a Library item that is not music (jingle, ID, sweeper, ad)."""
+    m = re.search(rb"StreamTitle='(.*?)';", block, re.S)
+    if not m:
+        return False
+    t = m.group(1).decode("utf-8", "replace").strip()
+    if not t:
+        return False
+    hit = _kind.get(t)
+    if hit is None or time.time() - hit[1] > 600:
+        sec = None
+        try:
+            c = sqlite3.connect(f"file:{LIB}?mode=ro", uri=True, timeout=2)
+            a, _, ti = t.partition(" - ")
+            rows = c.execute("SELECT section FROM items WHERE (COALESCE(artist,'')=? AND title=?) OR (COALESCE(artist,'')='' AND title=?) LIMIT 5",
+                             (a.strip(), ti.strip(), t)).fetchall()
+            c.close()
+            secs = {r[0] for r in rows}
+            sec = "music" if (not secs or "music" in secs) else "other"
+        except sqlite3.Error:
+            sec = "music"          # can't tell: pass it on as before
+        hit = _kind[t] = (sec, time.time())
+        if len(_kind) > 5000:
+            _kind.clear()
+    return hit[0] != "music"
 
 
 def frame_len(b, i):
@@ -119,7 +150,7 @@ async def handle(cr, cw):
                     n = pending[0] * 16
                     if len(pending) < 1 + n:
                         break
-                    if n:
+                    if n and not is_jingle(pending[:1 + n]):
                         meta = pending[:1 + n]
                     pending = pending[1 + n:]
                     to_meta = up_metaint
