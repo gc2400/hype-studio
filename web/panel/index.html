@@ -343,6 +343,7 @@ html:is(.wide,.vview):not(.ch-eng) body.live #cGuests>.row.between{flex-wrap:wra
         <div class="seg" id="secs" role="tablist" aria-label="Section"></div>
         <div class="wrapchips" id="folders"></div>
         <div class="wrapchips" id="subfolders" hidden></div>
+        <div class="wrapchips" id="subfolders2" hidden></div>
         <div class="res" id="res"></div>
       </div>
       <dialog id="cueDlg" aria-label="Song settings">
@@ -1306,7 +1307,7 @@ function libPlan() {     // the Playlists / Hour plans tabs of the library card
     PLC = {pl, ck}; PLCN = {playlists: pl.length, clocks: ck.length}; const cnt = Object.assign({}, (LIB && LIB.counts) || {}, PLCN);
     $('#secs').innerHTML = SECS.map(([k, n]) => `<button class="${k === SEC ? 'on' : ''}" data-sec="${k}" role="tab" aria-selected="${k === SEC}">${n}<span>${cnt[k] ?? ''}</span></button>`).join('');
     $('#secs').querySelectorAll('[data-sec]').forEach(b => b.onclick = () => { SEC = b.dataset.sec; GENRE = ''; FOLDER = ''; lib(); });
-    $('#folders').innerHTML = ''; $('#subfolders').hidden = true; const q = nfx($('#q').value);
+    $('#folders').innerHTML = ''; $('#subfolders').hidden = true; $('#subfolders2').hidden = true; const q = nfx($('#q').value);
     if (SEC === 'playlists') {
       const L = pl.filter(p => !q || nfx(p.name).includes(q));
       $('#res').innerHTML = L.map(p => { const all = !p.shuffle && !p.rotate;
@@ -1357,7 +1358,13 @@ function lib() {
     const G = GENRE;
     const subs = G ? [...new Set(d.all_folders.filter(f => f.startsWith(G + '/')).map(f => f.split('/').slice(0, dep + 1).join('/')))] : [];
     $('#subfolders').hidden = !subs.length;
-    $('#subfolders').innerHTML = ['', ...subs].map(f => `<button class="btn sm ${f === FOLDER ? 'yellow' : ''}" data-f="${esc(f)}">${f ? esc(f.split('/').slice(dep).join('/')) : 'All ' + esc(G.split('/').pop())}</button>`).join('');
+    // 18 Dec (Gianno): a 3rd row – a station's folder (AMBIENTE/RITMO) opens its own subfolders (RITMO-POWER, RITMO-CURRENT …), like the Library page
+    const base = FOLDER ? FOLDER.split('/').slice(0, dep + 1).join('/') : '';
+    const kids = base ? [...new Set(d.all_folders.filter(f => f.startsWith(base + '/')).map(f => f.split('/').slice(0, dep + 2).join('/')))] : [];
+    $('#subfolders2').hidden = !kids.length;
+    $('#subfolders2').innerHTML = ['', ...kids].map(f => `<button class="btn sm ${(f || base) === FOLDER ? 'yellow' : ''}" data-f="${esc(f || base)}">${f ? esc(f.split('/').pop()) : 'All ' + esc(base.split('/').pop())}</button>`).join('');
+    $('#subfolders2').querySelectorAll('[data-f]').forEach(b => b.onclick = () => { FOLDER = b.dataset.f; lib(); });
+    $('#subfolders').innerHTML = ['', ...subs].map(f => `<button class="btn sm ${f && f === base ? 'yellow' : !f && !FOLDER ? 'yellow' : ''}" data-f="${esc(f)}">${f ? esc(f.split('/').slice(dep).join('/')) : 'All ' + esc(G.split('/').pop())}</button>`).join('');
     $('#subfolders').querySelectorAll('[data-f]').forEach(b => b.onclick = () => { FOLDER = b.dataset.f; lib(); });
     $('#res').innerHTML = d.items.map(it => { const [bt, bc] = badge(SEC === 'jingles' ? 'jingle' : it.mode);
       const last = it.last ? 'played ' + ago(it.last) : 'not played yet';

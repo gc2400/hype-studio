@@ -3070,7 +3070,7 @@ class Engine:
         fn = name + (d.get("ext") or ext); new = os.path.join(tdir, fn)
         if new == rel:     # same name (e.g. already renamed by FTP): the shown artist / title still follow the file name
             fa, ft = _ix.split_name(fn); row = c.execute("SELECT section FROM items WHERE path=?", (rel,)).fetchone()
-            if fa or row[0] != "music":
+            if fa or row[0] != "music" or is_mixf(os.path.dirname(rel)):
                 c.execute("UPDATE items SET artist=?, title=? WHERE path=?", (fa or "", _ix.clean_title(ft or name), rel)); c.commit()
             if fa: clear_no_artist(c, rel)
             r_ = c.execute("SELECT artist, title FROM items WHERE path=?", (rel,)).fetchone()
@@ -3081,7 +3081,9 @@ class Engine:
         try:
             fa, ft = _ix.split_name(fn)
             row = c.execute("SELECT section, artist, title FROM items WHERE path=?", (rel,)).fetchone()
-            artist, title = (fa, _ix.clean_title(ft)) if fa else (row[1], row[2]) if row[0] == "music" else ("", _ix.clean_title(ft))
+            artist, title = (fa, _ix.clean_title(ft)) if fa else (row[1], row[2]) if row[0] == "music" and not is_mixf(os.path.dirname(rel)) else ("", _ix.clean_title(ft))
+            # 18 Dec (Gianno: renamed mixtapes kept their old name): a mix's shown name always follows the name you give it
+            # (its file tags often hold a long "AFRO | HIP HOP …" text), a song without " - " keeps its artist / title as before
             sp_ = _ix.split_path(new)      # (14 Dec: moved to another station → its folder, genre and station follow)
             c.execute("UPDATE items SET path=?, filename=?, artist=?, title=?, folder=?, genre=?, station=? WHERE path=?", (new, fn, artist, title, sp_[1], sp_[2], sp_[3], rel))   # (a theme channel's file: LATINA/…)
             if artist: clear_no_artist(c, new)
