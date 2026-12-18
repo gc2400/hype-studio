@@ -832,3 +832,4 @@
 2026-12-18T16:40:51 ok 9599a924 Stations: soft fixed-time liners are skipped when a mix plays over their time or they would follow another jingle; a planned-ahead fixed-time item never goes out more than 5 min early (3 liners in a row on Hype Latina after a mixtape)
 2026-12-18T16:47:48 ok 9606a027 Hour preview: soft fixed-time liners are left out after a mix or another jingle, like on air
 2026-12-18T21:04:17 ok 34b2ab44 Rename: a mix's shown name always follows the new name (tags no longer keep the old one); On Air library: a 3rd folder row (AMBIENTE/RITMO -> RITMO-POWER, RITMO-CURRENT ...), like the Library page
+2026-12-18T21:16:23 ok 5ffda1b6 Station "!" only when its engine doesn't answer for ~15 s (one slow answer while a song is handed to Liquidsoap no longer counts); the engine's state never waits more than 2.5 s behind a slow Liquidsoap command

@@ -1,19 +1,20 @@
 {
- "time": "2026-12-18T21:04:17",
+ "time": "2026-12-18T21:16:23",
  "result": "ok",
- "commit": "34b2ab444050979988e4391d3874bb50efa167a5",
- "subject": "Rename: a mix's shown name always follows the new name (tags no longer keep the old one); On Air library: a 3rd folder row (AMBIENTE/RITMO -> RITMO-POWER, RITMO-CURRENT ...), like the Library page",
+ "commit": "5ffda1b6e35ec63d1f4c0c20a80b96ecb2206028",
+ "subject": "Station \"!\" only when its engine doesn't answer for ~15 s (one slow answer while a song is handed to Liquidsoap no longer counts); the engine's state never waits more than 2.5 s behind a slow Liquidsoap command",
  "log": [
-  "21:03:30 update 9606a027 \u2192 34b2ab44 \u00b7 2 file(s): engine/engine.py, web/panel/index.html",
-  "21:03:31 restart hype-engine@*",
-  "21:03:31 restart hype-engine",
-  "21:04:16 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "21:15:38 update 34b2ab44 \u2192 5ffda1b6 \u00b7 2 file(s): engine/chan.py, engine/engine.py",
+  "21:15:38 restart hype-channels",
+  "21:15:38 restart hype-engine@*",
+  "21:15:38 restart hype-engine",
+  "21:16:23 installed OK \u00b7 restarted: hype-channels, hype-engine, hype-engine@*"
  ],
  "guard": {
   "song": "AFRO | HIP HOP | CARIBBEAN MIX \u2013 AFRO LIVE - AMSTERDAM | Mix by DON JORDY",
   "listeners": 5,
   "obs": true,
-  "seg_age": 1.9,
+  "seg_age": 1.6,
   "problems": [],
   "ok": true
  },
