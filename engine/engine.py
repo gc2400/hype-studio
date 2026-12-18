@@ -1838,6 +1838,14 @@ class Engine:
                 f = self.filler(c, T - start)
                 if f: self.picker.note(f); self.plan.insert(0, f); log.info("top of the hour would start %d s early – %s – %s first", T - start, f["artist"], f["title"])
         it = self.plan[0]
+        et_ = it.get("event_t")
+        if et_ and self.now.get("path") and not it.get("hour_T"):
+            # 18 Dec: a fixed-time item planned ahead that would now go out more than 5 min before its time (Up next moved up after a
+            # skip – a :45 liner played at :34) goes out of Up next; it is planned again at its time
+            st_ = max(time.time(), (self.now.get("started") or 0) + self.length(self.now))
+            if et_ - st_ > 300:
+                self.plan.pop(0); log.info("fixed-time %s taken out – it would play %d min early", it.get("title"), (et_ - st_) // 60)
+                return self.push_next(c, force)
         if self.auto and it.get("src") == "clock" and it.get("section") == "jingles" and not it.get("event") and self.now.get("path"):
             # 10 Dec: a sweeper of the old hour that would start in the last 30 s before :00 is followed by the TOH, not by its song
             # (Rewind Radio: "Hype SWP Old School" -> TOH -> Don Omar – Dile at 21:00) – it goes; the song or the TOH comes instead
@@ -2102,6 +2110,16 @@ class Engine:
             if e["hard"] and now < e["t"]: continue           # exactly on time: wait for the minute
             ek = (e["id"], e["day"])
             if any(p_.get("event") == ek for p_ in self.plan + ([self.liq_next] if self.liq_next else [])): continue   # already waiting
+            # 18 Dec (Gianno: 3 liners in a row on Hype Latina after a mixtape): a soft fixed-time item that isn't the top of the hour
+            # (the stations' liner every 15 min) is dropped when a mix plays over its time, or when it would come right after another
+            # jingle – like Hype Radio, where a mix hour has its own show jingle + liner and nothing piles up behind the mix
+            if not e["hard"] and not str(e["at"]).endswith(":00") and e["t"] <= max(now, cur_end):
+                nxt_ = self.liq_next or (self.plan[0] if self.plan else None)
+                why = "a mix plays over its time" if is_mixf((n or {}).get("folder")) else \
+                      "right after another jingle" if ((n or {}).get("section") == "jingles" or (nxt_ or {}).get("section") == "jingles") else None
+                if why:
+                    c.execute("INSERT OR IGNORE INTO events_done VALUES(?,?)", ek); c.commit()
+                    log.info("fixed time %s skipped (%s)", e["at"], why); continue
             if e["t"] > max(now, cur_end):
                 # coming up later: put it in Up next at the right place already, so you see it (:00 items: see hour_events)
                 if e["hard"] or (self.auto and str(e["at"]).endswith(":00")): continue
