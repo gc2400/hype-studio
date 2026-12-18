@@ -3208,6 +3208,16 @@ class Engine:
         for p in self.plan:
             if p["path"] == d["path"]: p["mode"], p["clip_path"] = mode, clip
     def state(self):
+        # 18 Dec (Gianno: a "!" on Hype Ambiente): the panel's question never waits behind a slow command to Liquidsoap (a song handed
+        # over can take 4-5 s) – after 2.5 s it gets the last answer again, marked "busy"
+        if not LOCK.acquire(timeout=2.5):
+            st_ = getattr(self, "_last_state", None)
+            if st_ is not None: return dict(st_, busy=True)
+            LOCK.acquire()
+        try:
+            st_ = self._state(); self._last_state = st_; return st_
+        finally: LOCK.release()
+    def _state(self):
         with LOCK:
             n = dict(self.now); el = time.time() - n["started"] if n else 0
             upcoming = ([dict(self.liq_next, locked=True)] if self.liq_next else []) + self.plan

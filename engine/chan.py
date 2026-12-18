@@ -788,11 +788,15 @@ class EngineChannel(Channel):
             try:
                 self.start_procs()
                 try:
-                    st = self.eng("/state"); self.est = st; self.err = ""
+                    st = self.eng("/state"); self.est = st; self.err = ""; self.eng_bad = 0
                     self.now = st.get("now") or None
                     self.plan = [x for x in (st.get("upcoming") or []) if x]
                 except Exception as e:
-                    self.err = "engine: %s" % e
+                    # 18 Dec: one slow answer (the engine busy handing a song to Liquidsoap) is no "!" in the panel any more –
+                    # only when the engine doesn't answer for ~15 s in a row (or isn't running at all)
+                    if not getattr(self, "eng_bad", 0): self.eng_bad = time.time()
+                    if "refused" in str(e) or time.time() - self.eng_bad >= 15: self.err = "engine: %s" % e
+                    else: log.info("%s: engine slow to answer (%s) - not marked yet", self.id, e)
                     if "refused" in str(e): self.unit("start")
                 try:
                     v = self.tel("radio.level", 1).split()
