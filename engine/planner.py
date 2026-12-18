@@ -122,6 +122,9 @@ def resolve_file(c, name):
 def folder_where(ref):
     """Folder match: the folder itself, its subfolders, and the same folder uploaded without its genre folder (AFRO/AFRO-POWER = AFRO-POWER)."""
     base = ref.split("/")[-1]; top = ref.split("/")[0]
+    # 18 Dec (Gianno: Hype Latina played a Hype Radio mixtape): a mix folder is only ever itself – "LATINA/MIXES/Mixtapes" must not
+    # also match Hype Radio's "MIXES/Mixtapes" through the loose "…/Mixtapes" rule below (nor the other way round)
+    if is_mixf(ref): return "(folder=? OR folder LIKE ?)", (ref, ref + "/%")
     if "/" in ref and base.upper() != top.upper():
         return "(folder=? OR folder LIKE ? OR folder=? OR folder LIKE ?)", (ref, ref + "/%", base, "%/" + base)
     if "/" in ref: return "(folder=? OR folder LIKE ?)", (ref, ref + "/%")      # CHILL/CHILL: never the loose files in CHILL
