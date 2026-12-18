@@ -830,3 +830,4 @@
 2026-12-18T14:06:17 ok d207fb1d Crowd Control: try up to 6 draws before a song goes without a battle, and log it (no battle during HEAVY, 18 Dec 13:07)
 2026-12-18T16:39:01 ok 99b7439c Mix folders match only themselves: Hype Latina's LATINA/MIXES/Mixtapes no longer picks Hype Radio's MIXES/Mixtapes (and the other way round)
 2026-12-18T16:40:51 ok 9599a924 Stations: soft fixed-time liners are skipped when a mix plays over their time or they would follow another jingle; a planned-ahead fixed-time item never goes out more than 5 min early (3 liners in a row on Hype Latina after a mixtape)
+2026-12-18T16:47:48 ok 9606a027 Hour preview: soft fixed-time liners are left out after a mix or another jingle, like on air

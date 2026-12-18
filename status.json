@@ -1,19 +1,20 @@
 {
- "time": "2026-12-18T16:40:51",
+ "time": "2026-12-18T16:47:48",
  "result": "ok",
- "commit": "9599a924c0de784dce872f1f6f597e2c9aabdbc0",
- "subject": "Stations: soft fixed-time liners are skipped when a mix plays over their time or they would follow another jingle; a planned-ahead fixed-time item never goes out more than 5 min early (3 liners in a row on Hype Latina after a mixtape)",
+ "commit": "9606a027eea77d8abc512dfcc8b3951120aa55cc",
+ "subject": "Hour preview: soft fixed-time liners are left out after a mix or another jingle, like on air",
  "log": [
-  "16:40:05 update 99b7439c \u2192 9599a924 \u00b7 1 file(s): engine/engine.py",
-  "16:40:06 restart hype-engine@*",
-  "16:40:06 restart hype-engine",
-  "16:40:51 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "16:47:03 update 9599a924 \u2192 9606a027 \u00b7 1 file(s): engine/planner.py",
+  "16:47:03 restart hype-channels",
+  "16:47:03 restart hype-engine@*",
+  "16:47:03 restart hype-engine",
+  "16:47:48 installed OK \u00b7 restarted: hype-engine, hype-channels, hype-engine@*"
  ],
  "guard": {
-  "song": "Ryan Castro x Feid \u2013 MENTIRA",
+  "song": "Rema \u2013 Bounce",
   "listeners": 4,
   "obs": true,
-  "seg_age": 0.3,
+  "seg_age": 1.7,
   "problems": [],
   "ok": true
  },
