@@ -1,18 +1,19 @@
 {
- "time": "2026-12-18T10:21:58",
+ "time": "2026-12-18T12:06:25",
  "result": "ok",
- "commit": "50a117cbbfac76cc646b5ed15da0d01e5281561c",
- "subject": "Public MP3 streams: jingle / ID / sweeper titles are not passed on (radio directories showed them in now playing and history); the song's title stays until the next song",
+ "commit": "35f2e698e5d676d205ced479e637365994af9cdc",
+ "subject": "Crowd Control: at most 1 classic per hour (Lunchtime: CLASSICS, Happy Hour: UP-CLASSICS \u2013 the clocks now follow Lunchtime Party / Weekend Energy)",
  "log": [
-  "10:21:13 update bfad0cf7 \u2192 50a117cb \u00b7 1 file(s): engine/mp3gate.py",
-  "10:21:13 restart hype-mp3gate",
-  "10:21:58 installed OK \u00b7 restarted: hype-mp3gate"
+  "12:05:40 update 50a117cb \u2192 35f2e698 \u00b7 1 file(s): engine/engine.py",
+  "12:05:40 restart hype-engine@*",
+  "12:05:40 restart hype-engine",
+  "12:06:25 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
  ],
  "guard": {
-  "song": "Dei V x Ozuna \u2013 Once y Once",
-  "listeners": 3,
+  "song": "Jezzy x Arcangel \u2013 Que Sensaci\u00f3n (Remix)",
+  "listeners": 6,
   "obs": true,
-  "seg_age": 2.0,
+  "seg_age": 0.4,
   "problems": [],
   "ok": true
  },

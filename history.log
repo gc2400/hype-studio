@@ -826,3 +826,4 @@
 2026-12-17T14:04:01 ok 1dfc4a25 Library: a replaced file is 'being read' until the indexer has the new version (upload dialog waits, the editor reloads it by itself) – no more old length / waveform
 2026-12-18T09:08:17 ok bfad0cf7 Sound: remove the old 3-band multiband code (off and unused since 15 Dec; sound unchanged)
 2026-12-18T10:21:58 ok 50a117cb Public MP3 streams: jingle / ID / sweeper titles are not passed on (radio directories showed them in now playing and history); the song's title stays until the next song
+2026-12-18T12:06:25 ok 35f2e698 Crowd Control: at most 1 classic per hour (Lunchtime: CLASSICS, Happy Hour: UP-CLASSICS – the clocks now follow Lunchtime Party / Weekend Energy)
