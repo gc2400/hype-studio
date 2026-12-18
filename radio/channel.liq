@@ -138,7 +138,7 @@ s = add(normalize=false, [s, pads])
 # Sound presets on ONE chain (switching chains is not possible here): snd_punch 0 = classic (the sliders), 1 = "Hype Punch":
 # no rumble, punch at 100 Hz instead of deep sub, vocal presence + air, 3-band compression (the bass can't push the vocals down);
 # the Loudness (drive) and Ceiling sliders work in both.
-snd_punch = interactive.float("snd_punch", min=0., max=1., description="Sound chain: 0 = classic, 0.5 = classic multiband, 1 = Hype Punch", 0.)
+snd_punch = interactive.float("snd_punch", min=0., max=1., description="Sound chain: 0 = classic, 0.5 = master_me, 1 = Hype Punch", 0.)
 # meters for Settings → Sound: how many dB the compressor and the limiter take off (on the automation chain)
 dyn_pre = ref(fun () -> 0.)
 dyn_mid = ref(fun () -> 0.)
@@ -146,21 +146,6 @@ dyn_post = ref(fun () -> 0.)
 dyn_cg = ref(fun () -> 0.)
 dyn_lg = ref(fun () -> 0.)
 dyn_mm = ref(fun () -> (0., 0.))   # master_me: (compressor, limiter) dB, estimated from before / after the plugin
-# 3-band compressor = Liquidsoap's compress.multiband, but its dry/wet mix no longer re-applies the song gain:
-# the built-in one uses amplify() WITH the liq_amplify override, so every song's loudness correction was applied twice
-def hype_multiband(~limit=true, ~wet=getter(1.), s, l)
-  def band(low, band)
-    high = if getter.is_constant(band.frequency) and getter.get(band.frequency) >= float_of_int(audio.samplerate()) / 2. then infinity else band.frequency end
-    s = filter.iir.eq.low_high(low=low, high=high, s)
-    s = compress(attack=band.attack, release=band.release, threshold=band.threshold, ratio=band.ratio, gain=band.gain, s)
-    if limit then limiter(s) else s end
-  end
-  ls = list.mapi(fun (i, b) -> band(if i == 0 then 0. else list.nth(l,i-1).frequency end, b), l)
-  c = add(normalize=false, ls)
-  s = add(normalize=false, [amplify(override=null(), {1.-getter.get(wet)}, s), amplify(override=null(), wet, c)])
-  if false then () else list.hd(l) end
-  limiter(s)
-end
 def db_m(v) = if v < 0.00003 then -90. else dB_of_lin(v) end end
 def process(~meter=false, ~light=false, x) =
   p = fun () -> snd_punch() > 0.75     # 1 = Hype Punch
@@ -179,15 +164,14 @@ def process(~meter=false, ~light=false, x) =
   x = filter.iir.eq.peak(frequency=9500., gain={if p() then 1. else snd_treble() end}, q=0.7, x)
   xeq = x      # after the EQ: Classic (below) or master_me
   con = fun () -> snd_comp() > 0.5     # compressor switch (Settings → Sound)
-  mb = fun () -> false      # the old 3-band multiband is off for good (it had holes at 120 Hz and 4 kHz); 0.5 now = master_me
   r1 = rms(duration=0.3, x)
   x = r1
-  cb = compress(attack=snd_attack, release=snd_release, threshold=snd_thresh, ratio={if mb() or not con() then 1. else snd_ratio() end}, knee=6., x)
+  cb = compress(attack=snd_attack, release=snd_release, threshold=snd_thresh, ratio={if not con() then 1. else snd_ratio() end}, knee=6., x)
   x = cb
-  # (15 Dec: the old 3-band multiband is no longer built – it was off (wet 0) but still computed: 3 filters + 3 compressors
+  # (18 Dec: its code is removed too.) (15 Dec: the old 3-band multiband is no longer built – it was off (wet 0) but still computed: 3 filters + 3 compressors
   #  on every sample, for nothing. Sound unchanged.)
   # compressor off: about the same loudness as on (measured in the lab), so you compare the sound, not the volume
-  x = amplify(override=null(), {if con() then 1. else if mb() then lin_of_dB(3.4) else lin_of_dB(-3.8) end end}, x)
+  x = amplify(override=null(), {if con() then 1. else lin_of_dB(-3.8) end}, x)
   r2 = rms(duration=0.3, x)
   x = r2
   lm = limit(threshold={if p() then snd_ceiling() - 1. else snd_ceiling() end}, pre_gain=snd_drive, attack={if p() then 1. else 3. end}, release=120., x)
