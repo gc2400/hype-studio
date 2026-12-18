@@ -6584,7 +6584,7 @@ VOTE_STATION = CH or "radio"
 VOTE_GENRES = {"LAT": "Latin", "LATIN": "Latin", "AFRO": "Afro", "CARIB": "Caribbean", "DUTCH": "Dutch", "HIPHOP": "Hip-hop", "ABC": "ABC",
                "BACHATA": "Bachata", "MER": "Merengue", "MERENGUE": "Merengue", "SALSA": "Salsa", "URBANO": "Urbano", "RITMO": "Ritmo",
                "FIRE": "Fire", "KAYA": "Kaya", "TUMBA": "Tumba", "VARIA": "Varia", "JAMZ": "Jamz", "PASKU": "Pasku", "CLASSICS": "Classics"}
-VOTE_MAX_CLASSICS = 3      # classics per Crowd Control hour at most (Gianno, 15 Dec)
+VOTE_MAX_CLASSICS = 1      # classics per Crowd Control hour at most (Gianno: 3 on 15 Dec, 1 on 18 Dec – Lunchtime CLASSICS, Happy Hour UP-CLASSICS)
 VOTE_LEVELS = {"POWER": 3, "CURRENT": 3, "GOLD": 2, "CLASSICS": 1, "UP": 2}   # 16 Dec: per LEVEL now (drawn first); POWER 3 (Gianno: a middle road – POWER plays all day already)   # 15 Dec: more POWER, fewer classics (was 3/2/2/2/2)      # well-known songs only (no NEW, LIGHT, CHILL, archive, mixes)
 def vote_gl(folder):
     """A song's genre + level from its folder: LAT/LAT-POWER -> (LAT, POWER), UP/UP-LAT -> (LAT, UP), CLASSICS/CLASSICS-LATIN -> (LAT, CLASSICS),
