@@ -1,19 +1,17 @@
 {
- "time": "2026-12-22T16:57:39",
- "result": "ok",
- "commit": "377fdcbdbfb2b01cb957edec2245ed052af6f70a",
- "subject": "Public now-playing: TV viewers now too (tv.viewers, restreamers left out) \u2013 for the iPhone widget",
+ "time": "2026-12-22T18:18:44",
+ "result": "error",
+ "commit": "",
+ "subject": "",
  "log": [
-  "16:56:54 update ffdc0d72 \u2192 377fdcbd \u00b7 1 file(s): engine/engine.py",
-  "16:56:54 restart hype-engine@*",
-  "16:56:54 restart hype-engine",
-  "16:57:39 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "18:18:44 error: Command '['git', 'fetch', '-q', 'origin', 'main']' timed out after 120 seconds"
  ],
+ "error": "Command '['git', 'fetch', '-q', 'origin', 'main']' timed out after 120 seconds",
  "guard": {
-  "song": "Broederliefde x Eranio \u2013 Allerlaatste Kus",
-  "listeners": 10,
+  "song": "Stefflon Don x French Montana \u2013 Tun Up",
+  "listeners": 9,
   "obs": true,
-  "seg_age": 1.9,
+  "seg_age": 0.8,
   "problems": [],
   "ok": true
  },
