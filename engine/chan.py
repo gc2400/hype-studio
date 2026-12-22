@@ -715,7 +715,21 @@ def engine_liq(cfg, port):
     # "joins Hype Radio's live show" (Broadcast → Live on Hype Radio + this station): Hype Radio's on-air sound (its internal
     # 256k, already processed: not processed again) comes in where Hype Radio has its live streams; while it plays, this
     # station's own automation waits (not pulled) and goes on with the next song afterwards. ext_on = on (hype-channels sets it).
-    sub('input.harbor("ext", port=8006, password=live.harbor_pw, buffer=2., max=8.)', 'buffer(buffer=2., max=10., input.http(max_buffer=10., "http://127.0.0.1:8000/rec.ogg"))')
+    # 22 Dec (Gianno: 3 crashes of the station players 17–19 Dec, always at a track start, same fingerprint, never on Hype Radio):
+    # this connection to Hype Radio's stream (lossless FLAC since 15 Dec) is the one part Hype Radio does not have, and it was
+    # open all day. Now it connects only while ext_on is on (the station then joins ~2 s later, once its buffer is full), and closes 15 s after.
+    sub('ext = input.harbor("ext", port=8006, password=live.harbor_pw, buffer=2., max=8.)', """ext_http = input.http(id="ext_http", start=false, max_buffer=10., "http://127.0.0.1:8000/rec.ogg")
+ext_since = ref(0.)
+def ext_watch() =
+  if ext_on() then
+    ext_since := time()
+    if not ext_http.is_started() then log.important("joins Hype Radio live: connecting to its stream"); ext_http.start() end
+  elsif ext_http.is_started() and time() - ext_since() > 15. then
+    log.important("joins Hype Radio live ended: its stream closed"); ext_http.stop()
+  end
+end
+thread.run(every=1., ext_watch)
+ext = buffer(buffer=2., max=10., ext_http)""")
     sub("ext = process(ext)", "ext = ext")
     # 15 Dec: the switched-off old 3-band multiband is not built for the stations (it was computed for nothing; sound unchanged)
     t = re.sub(r"\n  x = hype_multiband\(limit=false, wet=\{if mb\(\) and con\(\) then 1\. else 0\. end\}, x, \[.*?\}\]\)", "\n  # (old 3-band multiband not built)", t, count=1, flags=re.S)
