@@ -1,19 +1,19 @@
 {
- "time": "2026-12-22T16:49:40",
+ "time": "2026-12-22T16:57:39",
  "result": "ok",
- "commit": "ffdc0d72e282dbf8a7efe11a94e66c28cc08f736",
- "subject": "public_listeners helper (never breaks the feed)",
+ "commit": "377fdcbdbfb2b01cb957edec2245ed052af6f70a",
+ "subject": "Public now-playing: TV viewers now too (tv.viewers, restreamers left out) \u2013 for the iPhone widget",
  "log": [
-  "16:48:55 update ed422e8d \u2192 ffdc0d72 \u00b7 1 file(s): engine/engine.py",
-  "16:48:55 restart hype-engine@*",
-  "16:48:55 restart hype-engine",
-  "16:49:40 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "16:56:54 update ffdc0d72 \u2192 377fdcbd \u00b7 1 file(s): engine/engine.py",
+  "16:56:54 restart hype-engine@*",
+  "16:56:54 restart hype-engine",
+  "16:57:39 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
  ],
  "guard": {
-  "song": "Frenna x 3DDY \u2013 DJ",
+  "song": "Broederliefde x Eranio \u2013 Allerlaatste Kus",
   "listeners": 10,
   "obs": true,
-  "seg_age": 0.8,
+  "seg_age": 1.9,
   "problems": [],
   "ok": true
  },
