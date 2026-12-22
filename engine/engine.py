@@ -5354,6 +5354,7 @@ def tv_show_station(n):
         except Exception: pass
     log.info("TV (%s): %s – %s [%s] scene=%s", TVF["ch"], n.get("artist"), n.get("title"), mode, scene)
 KEEP_SCENE, KEEP_SRC, KEEP_DIR = "Keep Listening", "Keep listening card", "/srv/hype/branding/keeplistening"
+KEEP_ON = {"t": 0.0}       # 22 Dec: when the Keep listening card took the screen (0 = not on)
 def keep_card_file(cid):
     """branding/keeplistening/<id>.png (hype.png = Hype Radio): the station the TV is LEAVING ("… keeps playing!" + its QR)."""
     f = os.path.join(KEEP_DIR, "%s.png" % (cid or "hype"))
@@ -5397,9 +5398,13 @@ def keep_card_video(cid, block=False):
     return None
 def keep_release():
     """The Keep listening card may go: the next picture is set by whoever comes next (the new station's song / Hype Radio's)."""
+    # 22 Dec (Gianno: "TV picture still" 02:05–02:58): a TV resync at the same moment had set E.tv.scene to None for a moment,
+    # so this check missed the card, the scenes stayed on manual and the card stayed on screen the whole Ambiente hour.
+    # Now the card's own flag decides, not the scene name.
     with LOCK:
-        if E.tv.scene == KEEP_SCENE and not E.tv.auto:
-            E.tv.auto = True; E.tv.scene = None        # the card stays on screen until the next picture is set
+        if KEEP_ON["t"] or (E.tv.scene == KEEP_SCENE and not E.tv.auto):
+            KEEP_ON["t"] = 0.0
+            if not E.tv.auto: E.tv.auto = True; E.tv.scene = None        # the card stays on screen until the next picture is set
 def keep_card(cid, secs=None, test=False, hold=False):
     """The "Keep listening" card of the station the TV leaves, full screen, before the new station's picture: its sound keeps
     playing under the card (the viewer hears what the card says keeps playing), then picture + sound go over together.
@@ -5416,7 +5421,7 @@ def keep_card(cid, secs=None, test=False, hold=False):
         with E.tv.olock:
             cl = E.tv.client(); cl.set_input_settings(KEEP_SRC, {"file": f}, True)
             cl.set_input_settings(KEEP_VID, {"local_file": v or ""}, True)      # (no video yet: empty = the still card underneath shows)
-        with LOCK: E.tv.auto = False; E.tv.set_scene(KEEP_SCENE)
+        with LOCK: E.tv.auto = False; E.tv.set_scene(KEEP_SCENE); KEEP_ON["t"] = time.time()
         log.info("TV: keep listening card %s (%.0f s)%s", os.path.basename(f), secs, " – test" if test else "")
         time.sleep(secs)
         return True
@@ -5504,6 +5509,8 @@ def tv_follow_loop():
     while True:
         try: tv_follow_step()
         except Exception as e: log.warning("TV follow: %s", e)
+        if KEEP_ON["t"] and time.time() - KEEP_ON["t"] > 45:      # 22 Dec: safety – the card is never left on screen
+            log.warning("TV: Keep listening card still on after 45 s – scenes back to AUTO"); keep_release(); keep_back()
         n_ += 1
         if n_ % 8 == 0:      # every 2 s: which station is LIVE from the studio (hype-channels: the station's now playing says LIVE)
             try:
@@ -5628,6 +5635,7 @@ def tv_sync_loop():
             log.warning("TV sync loop: %s", e); time.sleep(10)
 def resync_tv(force=False, early=False):
     """After an OBS or engine restart: show the clip of the song on air again, at the right spot. force: right now (after a jump)."""
+    if KEEP_ON["t"]: return          # 22 Dec: never while the Keep listening card is up (the handover sets the next picture)
     if (E.stopped and not TVF["ch"]) or (TVF["ch"] and TVF.get("stopped")):      # stopped: Branding stays
         if E.tv.auto: E.tv.set_scene("Branding")
         return
