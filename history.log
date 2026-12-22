@@ -836,3 +836,4 @@
 2026-12-18T21:41:05 ok 29a52b57 Light loudness meter (listens to the internal streams, never talks to the players) -> /var/log/hype/loud.log, every minute per station
 2026-12-18T21:47:01 ok 8920c918 Country file: download with a browser name (db-ip.com refuses Python's own name with 403 since 17 Dec)
 2026-12-22T14:05:37 ok ed422e8d TV: the Keep listening card can no longer stay on screen (22 Dec 02:02–03:00: a resync at the handover moment left the scenes on manual); resync waits while the card is up; 45 s safety
+2026-12-22T16:49:40 ok ffdc0d72 public_listeners helper (never breaks the feed)

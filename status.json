@@ -1,19 +1,19 @@
 {
- "time": "2026-12-22T14:05:37",
+ "time": "2026-12-22T16:49:40",
  "result": "ok",
- "commit": "ed422e8d1eadfe6d98811276abafda62bc1685f8",
- "subject": "TV: the Keep listening card can no longer stay on screen (22 Dec 02:02\u201303:00: a resync at the handover moment left the scenes on manual); resync waits while the card is up; 45 s safety",
+ "commit": "ffdc0d72e282dbf8a7efe11a94e66c28cc08f736",
+ "subject": "public_listeners helper (never breaks the feed)",
  "log": [
-  "14:04:52 update 8920c918 \u2192 ed422e8d \u00b7 1 file(s): engine/engine.py",
-  "14:04:52 restart hype-engine@*",
-  "14:04:52 restart hype-engine",
-  "14:05:37 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "16:48:55 update ed422e8d \u2192 ffdc0d72 \u00b7 1 file(s): engine/engine.py",
+  "16:48:55 restart hype-engine@*",
+  "16:48:55 restart hype-engine",
+  "16:49:40 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
  ],
  "guard": {
-  "song": "Asake \u2013 Forgiveness",
-  "listeners": 12,
+  "song": "Frenna x 3DDY \u2013 DJ",
+  "listeners": 10,
   "obs": true,
-  "seg_age": 0.9,
+  "seg_age": 0.8,
   "problems": [],
   "ok": true
  },
