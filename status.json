@@ -1,19 +1,19 @@
 {
- "time": "2026-12-18T21:47:01",
+ "time": "2026-12-22T14:05:37",
  "result": "ok",
- "commit": "8920c918d2b40fd2132d3ae41aae67c438226d23",
- "subject": "Country file: download with a browser name (db-ip.com refuses Python's own name with 403 since 17 Dec)",
+ "commit": "ed422e8d1eadfe6d98811276abafda62bc1685f8",
+ "subject": "TV: the Keep listening card can no longer stay on screen (22 Dec 02:02\u201303:00: a resync at the handover moment left the scenes on manual); resync waits while the card is up; 45 s safety",
  "log": [
-  "21:46:16 update 29a52b57 \u2192 8920c918 \u00b7 1 file(s): engine/audstats.py",
-  "21:46:16 restart hype-engine@*",
-  "21:46:16 restart hype-engine",
-  "21:47:01 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "14:04:52 update 8920c918 \u2192 ed422e8d \u00b7 1 file(s): engine/engine.py",
+  "14:04:52 restart hype-engine@*",
+  "14:04:52 restart hype-engine",
+  "14:05:37 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
  ],
  "guard": {
-  "song": "AFRO | HIP HOP | CARIBBEAN MIX \u2013 AFRO LIVE - AMSTERDAM | Mix by DON JORDY",
-  "listeners": 6,
+  "song": "Asake \u2013 Forgiveness",
+  "listeners": 12,
   "obs": true,
-  "seg_age": 1.9,
+  "seg_age": 0.9,
   "problems": [],
   "ok": true
  },
