@@ -6353,12 +6353,13 @@ def nowplaying_api():
     return {"station": {"id": 1, "name": "Hype Radio TV", "shortcode": "hype_radio", "listen_url": "https://stream.hyperadio.nl/radio.mp3",
                         "hls_url": "https://stream.hyperadio.nl/radio.m3u8", "hls_enabled": True, "is_public": True,
                         "mounts": [{"name": "MP3 128", "url": "https://stream.hyperadio.nl/radio.mp3", "bitrate": 128, "format": "mp3", "is_default": True}]},
-            # listener / viewer numbers are NOT public any more (Hype Live gets them in the heartbeat, write key) – song info only
+            # 22 Dec (Gianno, for the iPhone widget): Hype Radio's listener count is public again, like the stations' – TV viewers stay private
             "live": {"is_live": (E.live.status().get("air") == "studio" and not E.live.target()) if hasattr(E, "live") else False, "streamer_name": "", "broadcast_start": None},
             "now_playing": {"sh_id": int(n.get("started") or 0), "played_at": int(n.get("started") or t), "duration": round(dur), "elapsed": round(el), "remaining": round(max(0, dur - el)),
                             "playlist": n.get("folder") or "", "streamer": "", "is_request": False, "song": song(n),
                             "type": "song" if n.get("section") == "music" else "jingle" if n.get("section") == "jingles" else (n.get("section") or "")},
             "playing_next": {"song": song(nxt)} if nxt else None, "song_history": hist, "is_online": not E.stopped,
+            **({} if CH else {"listeners": {"current": (lambda: (lambda d: int(d.get("current") or 0))(listeners()))()}}),
             "hype": {"source": "hype-studio",
                      # Hype TV: which station's programme the TV shows right now (None = Hype Radio) and which station the studio is LIVE on
                      "tv_station": None if CH else TVF.get("ch"), "live_station": None if CH else (E.live.target() if E.live.live else None)}}
