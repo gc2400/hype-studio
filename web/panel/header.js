@@ -286,7 +286,9 @@ html[data-station] .card.hi{border-color:var(--line2)}
   function popRender(d) {
     const r = d.radio || {}, t = d.tv || {}, p = d.public || {}, sv = d.server || {}, g = d.guard || {}, o = d.own || {};
     // listening now: one tile per station (status dot · listeners now · peak today); details on hover
-    const song = x => String(x || '').replace(/^\s*–\s*/, '').replace(/\s*–\s*$/, '');      // "artist – title" (a jingle has no artist)
+    // 23 Dec (Gianno): "title – artist" (the song name first); the data is "artist – title" (a jingle has no artist)
+    const song = x => { const s_ = String(x || '').replace(/^\s*–\s*/, '').replace(/\s*–\s*$/, ''), i = s_.indexOf(' – ');
+      return i > 0 ? s_.slice(i + 3) + ' – ' + s_.slice(0, i) : s_; };
     const pkT = t => t ? ' at ' + new Date(t * 1000).toLocaleTimeString('nl-NL', {hour: '2-digit', minute: '2-digit'}) : '';
     let peakT = null;
     const tile = (name, color, state, now, peak, tip, extra, playing, pt) => (peakT = pt, 0) ||  `<div class="hpt" title="${esc(tip)}"><i style="background:${color}"></i>
