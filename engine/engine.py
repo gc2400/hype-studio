@@ -5178,6 +5178,21 @@ def tv_want():
     b = tv_blocks(); lt = time.localtime()
     w = b["manual"] if b["manual"] else b["grid"].get("%d-%d" % (lt.tm_wday, lt.tm_hour))
     return w if w and w != "main" and tv_station_ok(w) else None
+TVS = {"t": 0.0}
+def tv_sound_check():
+    """23 Dec (Gianno: TV without sound 09:34–09:39): a station's player that restarts during its TV block starts with tv_vol 0
+    (never saved, on purpose), and nothing set it back – the guard then restarted OBS 3 times for nothing. Every 10 s: the
+    station that has the TV gets tv_vol 1 again if it lost it (not during the 15 s of a handover)."""
+    cid = TVF.get("ch")
+    if not cid or time.time() - TVS["t"] < 10 or time.time() - (TVF.get("since") or 0) < 15: return
+    TVS["t"] = time.time()
+    cfg = chancfg.get(cid) or {}
+    if not cfg.get("telnet"): return
+    v = Liq(int(cfg["telnet"])).cmd("var.get tv_vol")
+    try: v = float(str(v).split()[0])
+    except (ValueError, IndexError): return
+    if v < 0.99:
+        log.warning("TV sound: %s had tv_vol %.2f during its TV block (its player restarted?) – back to 1", cid, v); tv_level(int(cfg["telnet"]), 1.0)
 def tv_get(cid, path, timeout=2):
     with urllib.request.urlopen("http://127.0.0.1:%d%s" % (chancfg.engine_port(cid), path), timeout=timeout) as r: return json.loads(r.read())
 def tv_level(port, v):
@@ -5509,6 +5524,8 @@ def tv_follow_loop():
     while True:
         try: tv_follow_step()
         except Exception as e: log.warning("TV follow: %s", e)
+        try: tv_sound_check()
+        except Exception as e: log.warning("TV sound check: %s", e)
         if KEEP_ON["t"] and time.time() - KEEP_ON["t"] > 45:      # 22 Dec: safety – the card is never left on screen
             log.warning("TV: Keep listening card still on after 45 s – scenes back to AUTO"); keep_release(); keep_back()
         n_ += 1
