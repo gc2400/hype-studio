@@ -1,19 +1,17 @@
 {
- "time": "2026-12-23T09:42:53",
+ "time": "2026-12-23T14:26:14",
  "result": "ok",
- "commit": "3984972d3631bfea6117f6edef3bd197b49eea06",
- "subject": "TV sound: the station that has the TV gets tv_vol 1 back if its player restarted during the block (23 Dec 09:34\u201309:39 no TV sound, guard restarted OBS 3 times)",
+ "commit": "e594df9d280f190523da581e9cd1b861be853b65",
+ "subject": "Panel: now playing as \"title \u2013 artist\" (song name first)",
  "log": [
-  "09:42:07 update 13681da4 \u2192 3984972d \u00b7 1 file(s): engine/engine.py",
-  "09:42:08 restart hype-engine@*",
-  "09:42:08 restart hype-engine",
-  "09:42:53 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "14:26:13 update 3984972d \u2192 e594df9d \u00b7 1 file(s): web/panel/header.js",
+  "14:26:14 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
-  "song": "Yaisel LM x Blessd x NLE Choppa \u2013 Boy Boy (Remix)",
+  "song": "Frenna x Tsean x Jeon x Kevv. \u2013 Hopi Amor (Remix)",
   "listeners": 7,
   "obs": true,
-  "seg_age": 0.8,
+  "seg_age": 1.7,
   "problems": [],
   "ok": true
  },
