@@ -1,17 +1,18 @@
 {
- "time": "2026-12-22T22:01:23",
- "result": "error",
- "commit": "",
- "subject": "",
+ "time": "2026-12-23T09:34:53",
+ "result": "ok",
+ "commit": "13681da434c27263910be78a63fd465620f7530a",
+ "subject": "Stations: the connection to Hype Radio's stream (\"joins Hype Radio live\") is only open while ext_on is on \u2013 suspect of the 3 station player crashes 17\u201319 Dec (never on Hype Radio, which has no such input)",
  "log": [
-  "22:01:23 error: Command '['git', 'fetch', '-q', 'origin', 'main']' timed out after 120 seconds"
+  "09:34:08 update 377fdcbd \u2192 13681da4 \u00b7 1 file(s): engine/chan.py",
+  "09:34:08 restart hype-channels",
+  "09:34:53 installed OK \u00b7 restarted: hype-channels"
  ],
- "error": "Command '['git', 'fetch', '-q', 'origin', 'main']' timed out after 120 seconds",
  "guard": {
-  "song": "Davido \u2013 Already Falling",
-  "listeners": 9,
+  "song": "bees & honey x Omah Lay x BEAM x Gyptian \u2013 As We Get High",
+  "listeners": 4,
   "obs": true,
-  "seg_age": 1.9,
+  "seg_age": 0.2,
   "problems": [],
   "ok": true
  },
