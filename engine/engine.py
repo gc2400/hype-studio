@@ -3781,23 +3781,37 @@ def _tempo_render(src, dst, x, video):
     # gently: the on-air sound, the TV and OBS always come first (27 Nov: with 6 threads the load went to 7.6 and the
     # TV sound / lip sync suffered at the next song start)
     # + a hard cap: never more than 2 cores, whatever else is busy (27 Nov: tempo + TV copies together made the IDs stutter on TV)
-    cmd = ["systemd-run", "--scope", "--quiet", "-p", "CPUQuota=200%", "-p", "IOWeight=10",
-           "ionice", "-c", "3", "nice", "-n", "19", "ffmpeg", "-v", "error", "-y", "-threads", "2", "-filter_threads", "1", "-i", src]
-    if video:
-        fps = _tempo_fps(src)
-        cmd += ["-filter_complex", f"[0:v:0]setpts=PTS/{x},fps={fps:.3f}[v];[0:a:0]rubberband=tempo={x}[a]", "-map", "[v]", "-map", "[a]",
-                "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", "-threads", "2",
-                "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart"]
-    else:
-        codec = {".mp3": ["libmp3lame", "-b:a", "320k"], ".m4a": ["aac", "-b:a", "256k"], ".aac": ["aac", "-b:a", "256k"],
-                 ".flac": ["flac"], ".wav": ["pcm_s16le"], ".ogg": ["libvorbis", "-q:a", "7"], ".opus": ["libopus", "-b:a", "192k"]}.get(ext)
-        if not codec: raise ValueError("tempo: unknown audio type " + ext)
-        cmd += ["-map", "0:a:0", "-af", f"rubberband=tempo={x}", "-map_metadata", "0", "-c:a"] + codec
-    cmd += ["-f", {".mp4": "mp4", ".m4v": "mp4", ".mov": "mov", ".mkv": "matroska", ".mp3": "mp3", ".m4a": "ipod", ".aac": "adts",
-                   ".flac": "flac", ".wav": "wav", ".ogg": "ogg", ".opus": "opus"}[ext], dst]
-    p = subprocess.run(cmd, capture_output=True, text=True, timeout=3600)
-    if p.returncode != 0 or not os.path.exists(dst) or os.path.getsize(dst) < 10000:
-        raise RuntimeError("ffmpeg: " + (p.stderr or "no output").strip()[-300:])
+    gentle = ["systemd-run", "--scope", "--quiet", "-p", "CPUQuota=200%", "-p", "IOWeight=10", "ionice", "-c", "3", "nice", "-n", "19"]
+    # 28 Dec (Gianno: the sped-up songs had a filter/flanger sound): the sound is sped up with SoX "tempo -m" (made for music,
+    # Gianno's pick by ear of 4 methods) instead of ffmpeg's rubberband with its default settings; same pitch, no swimming stereo.
+    # ffmpeg decodes the sound to a temporary WAV, SoX speeds it up, ffmpeg puts it back together with the (sped-up) picture.
+    tmp_in, tmp_out = dst + ".src.wav", dst + ".tempo.wav"
+    try:
+        for c_, out_ in ((gentle + ["ffmpeg", "-v", "error", "-y", "-threads", "2", "-i", src, "-map", "0:a:0", "-vn", "-c:a", "pcm_s24le", tmp_in], tmp_in),
+                         (gentle + ["sox", "-q", tmp_in, tmp_out, "tempo", "-m", f"{x}"], tmp_out)):
+            p = subprocess.run(c_, capture_output=True, text=True, timeout=3600)
+            if p.returncode != 0 or not os.path.exists(out_):
+                raise RuntimeError(c_[len(gentle)] + ": " + (p.stderr or "no output").strip()[-300:])
+        cmd = gentle + ["ffmpeg", "-v", "error", "-y", "-threads", "2", "-filter_threads", "1", "-i", src, "-i", tmp_out]
+        if video:
+            fps = _tempo_fps(src)
+            cmd += ["-filter_complex", f"[0:v:0]setpts=PTS/{x},fps={fps:.3f}[v]", "-map", "[v]", "-map", "1:a:0",
+                    "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", "-threads", "2",
+                    "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", "-shortest"]
+        else:
+            codec = {".mp3": ["libmp3lame", "-b:a", "320k"], ".m4a": ["aac", "-b:a", "256k"], ".aac": ["aac", "-b:a", "256k"],
+                     ".flac": ["flac"], ".wav": ["pcm_s16le"], ".ogg": ["libvorbis", "-q:a", "7"], ".opus": ["libopus", "-b:a", "192k"]}.get(ext)
+            if not codec: raise ValueError("tempo: unknown audio type " + ext)
+            cmd += ["-map", "1:a:0", "-map_metadata", "0", "-c:a"] + codec
+        cmd += ["-f", {".mp4": "mp4", ".m4v": "mp4", ".mov": "mov", ".mkv": "matroska", ".mp3": "mp3", ".m4a": "ipod", ".aac": "adts",
+                       ".flac": "flac", ".wav": "wav", ".ogg": "ogg", ".opus": "opus"}[ext], dst]
+        p = subprocess.run(cmd, capture_output=True, text=True, timeout=3600)
+        if p.returncode != 0 or not os.path.exists(dst) or os.path.getsize(dst) < 10000:
+            raise RuntimeError("ffmpeg: " + (p.stderr or "no output").strip()[-300:])
+    finally:
+        for f_ in (tmp_in, tmp_out):
+            try: os.remove(f_)
+            except OSError: pass
 def tempo_set(d):
     path = str(d.get("path") or ""); x = round(float(d.get("tempo") or 1.0), 3)
     if x not in TEMPO_OK: return {"ok": False, "error": "choose Original or 1.01 – 1.07"}
@@ -3809,7 +3823,8 @@ def tempo_set(d):
     if clip: return {"ok": False, "error": "this song plays with a separate (paired) video clip - tempo works for songs that are one file"}
     ext = os.path.splitext(path)[1].lower()
     if hv and ext not in (".mp4", ".m4v", ".mov", ".mkv"): return {"ok": False, "error": "tempo works for mp4 / mov / mkv videos"}
-    if abs(x - cur) < 0.001: return {"ok": True, "tempo": x, "same": True}
+    if abs(x - cur) < 0.001 and not (d.get("redo") and x != 1.0 and src and os.path.isfile(src)):   # redo: made again from the kept original (28 Dec: SoX)
+        return {"ok": True, "tempo": x, "same": True}
     if (TEMPO_JOBS.get(path) or {}).get("state") == "busy": return {"ok": False, "error": "the faster version of this song is still being made"}
     TEMPO_JOBS[path] = {"state": "busy", "msg": "making the %s version…" % ("original" if x == 1.0 else "%g×" % x), "t": time.time(), "tempo": x}
     def go():
