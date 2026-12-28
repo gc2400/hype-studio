@@ -1,15 +1,15 @@
 {
- "time": "2026-12-23T14:26:14",
+ "time": "2026-12-28T11:17:22",
  "result": "ok",
- "commit": "e594df9d280f190523da581e9cd1b861be853b65",
- "subject": "Panel: now playing as \"title \u2013 artist\" (song name first)",
+ "commit": "80dea0e87934b81f877ded3c0c8ecba8ff0f20f1",
+ "subject": "Header dots: TV after the stations (RADIO, AMB, LAT, TV)",
  "log": [
-  "14:26:13 update 3984972d \u2192 e594df9d \u00b7 1 file(s): web/panel/header.js",
-  "14:26:14 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "11:17:22 update e594df9d \u2192 80dea0e8 \u00b7 1 file(s): web/panel/header.js",
+  "11:17:22 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
-  "song": "Frenna x Tsean x Jeon x Kevv. \u2013 Hopi Amor (Remix)",
-  "listeners": 7,
+  "song": "KAROL G x La Obsesion \u2013 altafarra (Remix)",
+  "listeners": 5,
   "obs": true,
   "seg_age": 1.7,
   "problems": [],
