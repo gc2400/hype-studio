@@ -1,19 +1,17 @@
 {
- "time": "2026-12-28T16:35:24",
- "result": "ok",
- "commit": "f7a4d3e6f88ee26dedf46f0c7a6ffa3f26a09561",
- "subject": "Tempo: sound sped up with SoX \"tempo -m\" (music mode) instead of rubberband defaults \u2013 no flanger/swimming stereo (Gianno's pick by ear); set_tempo redo=1 makes a song again from its kept original",
+ "time": "2026-12-28T18:53:58",
+ "result": "error",
+ "commit": "",
+ "subject": "",
  "log": [
-  "16:34:39 update 80dea0e8 \u2192 f7a4d3e6 \u00b7 1 file(s): engine/engine.py",
-  "16:34:39 restart hype-engine@*",
-  "16:34:39 restart hype-engine",
-  "16:35:24 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "18:53:58 error: Command '['git', 'fetch', '-q', 'origin', 'main']' timed out after 120 seconds"
  ],
+ "error": "Command '['git', 'fetch', '-q', 'origin', 'main']' timed out after 120 seconds",
  "guard": {
-  "song": "Coi Leray x Eladio Carri\u00f3n \u2013 Outside",
-  "listeners": 7,
+  "song": "Diquenza x JayKoppig x Hekje31 \u2013 Capabel",
+  "listeners": 5,
   "obs": true,
-  "seg_age": 1.6,
+  "seg_age": 1.9,
   "problems": [],
   "ok": true
  },
