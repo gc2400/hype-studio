@@ -844,3 +844,4 @@
 2026-12-23T09:42:53 ok 3984972d TV sound: the station that has the TV gets tv_vol 1 back if its player restarted during the block (23 Dec 09:34–09:39 no TV sound, guard restarted OBS 3 times)
 2026-12-23T14:26:14 ok e594df9d Panel: now playing as "title – artist" (song name first)
 2026-12-28T11:17:22 ok 80dea0e8 Header dots: TV after the stations (RADIO, AMB, LAT, TV)
+2026-12-28T16:35:24 ok f7a4d3e6 Tempo: sound sped up with SoX "tempo -m" (music mode) instead of rubberband defaults – no flanger/swimming stereo (Gianno's pick by ear); set_tempo redo=1 makes a song again from its kept original
