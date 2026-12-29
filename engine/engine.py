@@ -2492,7 +2492,8 @@ class Engine:
                 scene = "Music video" if clip_file else "Hype Screen"
             else: scene = self.tv.show(mode, clip_file, start_at, sound, gain, kf)
             if mode == "pair" and it["clip_path"] and not TVF["ch"]:
-                cd = c.execute("SELECT duration FROM items WHERE path=?", (it["clip_path"],)).fetchone()
+                cd = c.execute("SELECT MIN(COALESCE(cue_end, duration), duration) FROM items WHERE path=?", (it["clip_path"],)).fetchone()
+                # 30 Dec: the video's own END cue (Library → Clips) counts, not the file's end – it used to play on past END to the end
                 # 6 Dec: a paired video shorter than the song – at the video's end the TV goes to the radio's sound + the Hype
                 # Screen at once. The video starts at its own cue point (start_at), so it ends (duration - start_at) after the
                 # song's start (t0); was: duration after this point -> late by the cue + the switch time (black / silent on TV)
@@ -5367,7 +5368,7 @@ def tv_show_station(n):
         # 6 Dec (Kurashi on Ambiente, 13:19): a paired video shorter than the song – at its end: the radio's sound + the Hype
         # Screen at once (was: a black ended video, no sound for 16 s, then sound but still black until the next song)
         try:
-            cd_ = c.execute("SELECT duration FROM items WHERE path=?", (n["clip_path"],)).fetchone()
+            cd_ = c.execute("SELECT MIN(COALESCE(cue_end, duration), duration) FROM items WHERE path=?", (n["clip_path"],)).fetchone()   # 30 Dec: the video's END cue
             left_clip = (cd_[0] - (start or 0)) if cd_ and cd_[0] else None
             left_song = (n.get("cue_end") or n.get("duration") or 0) - (n.get("cue_start") or 0)
             if left_clip and left_song and left_clip < left_song - 1:
