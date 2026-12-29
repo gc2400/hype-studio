@@ -1,17 +1,18 @@
 {
- "time": "2026-12-30T00:11:04",
+ "time": "2026-12-30T00:15:58",
  "result": "ok",
- "commit": "2bbf6947607931509b557f866fde4d433bc03e68",
- "subject": "Library: Ctrl/Shift-click no longer takes along the open song when it was just moved out of this list",
+ "commit": "c732ff8951699924eceaa959141d0e229a63a48e",
+ "subject": "Guard: a black TV picture while the music video plays on (dark video) no longer restarts OBS",
  "log": [
-  "00:11:04 update 96059d5f \u2192 2bbf6947 \u00b7 1 file(s): web/panel/library.html",
-  "00:11:04 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
+  "00:15:13 update 2bbf6947 \u2192 c732ff89 \u00b7 1 file(s): engine/guard.py",
+  "00:15:13 restart hype-guard",
+  "00:15:58 installed OK \u00b7 restarted: hype-guard"
  ],
  "guard": {
-  "song": "Kevv. x RAEY x Slim Bennett \u2013 Deal",
-  "listeners": 7,
+  "song": "Mabel x King Promise \u2013 All Over You",
+  "listeners": 6,
   "obs": true,
-  "seg_age": 1.8,
+  "seg_age": 1.6,
   "problems": [],
   "ok": true
  },

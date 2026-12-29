@@ -848,3 +848,4 @@
 2026-12-28T18:53:58 error  
 2026-12-29T15:55:10 ok 96059d5f Specials: playlist source "Artist" (all songs of an artist, also as a feature; Rotate = A vs B), Planning picker with song counts; hour plan "Special" wins over the website programme in its grid hours
 2026-12-30T00:11:04 ok 2bbf6947 Library: Ctrl/Shift-click no longer takes along the open song when it was just moved out of this list
+2026-12-30T00:15:58 ok c732ff89 Guard: a black TV picture while the music video plays on (dark video) no longer restarts OBS
