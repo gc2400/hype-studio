@@ -846,3 +846,4 @@
 2026-12-28T11:17:22 ok 80dea0e8 Header dots: TV after the stations (RADIO, AMB, LAT, TV)
 2026-12-28T16:35:24 ok f7a4d3e6 Tempo: sound sped up with SoX "tempo -m" (music mode) instead of rubberband defaults – no flanger/swimming stereo (Gianno's pick by ear); set_tempo redo=1 makes a song again from its kept original
 2026-12-28T18:53:58 error  
+2026-12-29T15:55:10 ok 96059d5f Specials: playlist source "Artist" (all songs of an artist, also as a feature; Rotate = A vs B), Planning picker with song counts; hour plan "Special" wins over the website programme in its grid hours

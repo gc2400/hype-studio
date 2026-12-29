@@ -1,17 +1,20 @@
 {
- "time": "2026-12-28T18:53:58",
- "result": "error",
- "commit": "",
- "subject": "",
+ "time": "2026-12-29T15:55:10",
+ "result": "ok",
+ "commit": "96059d5fdd23bd4bd18f58b3589934844e5c1667",
+ "subject": "Specials: playlist source \"Artist\" (all songs of an artist, also as a feature; Rotate = A vs B), Planning picker with song counts; hour plan \"Special\" wins over the website programme in its grid hours",
  "log": [
-  "18:53:58 error: Command '['git', 'fetch', '-q', 'origin', 'main']' timed out after 120 seconds"
+  "15:54:24 update f7a4d3e6 \u2192 96059d5f \u00b7 3 file(s): engine/engine.py, engine/planner.py, web/panel/plan.html",
+  "15:54:24 restart hype-engine@*",
+  "15:54:24 restart hype-channels",
+  "15:54:25 restart hype-engine",
+  "15:55:10 installed OK \u00b7 restarted: hype-engine, hype-engine@*, hype-channels"
  ],
- "error": "Command '['git', 'fetch', '-q', 'origin', 'main']' timed out after 120 seconds",
  "guard": {
-  "song": "Diquenza x JayKoppig x Hekje31 \u2013 Capabel",
+  "song": "J Balvin x Westcol x Ovy On The Drums \u2013 W Sound 09 \u201cGODZILA\u201c",
   "listeners": 5,
   "obs": true,
-  "seg_age": 1.9,
+  "seg_age": 1.3,
   "problems": [],
   "ok": true
  },
