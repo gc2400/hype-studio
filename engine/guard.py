@@ -94,6 +94,18 @@ def obs_running(cl):
         return True
     except Exception: return False
 
+def black_is_video(cl):
+    """A black TV picture while a music video plays on (its clip moves, OBS makes all its frames) = a dark video, not a stuck OBS.
+    Only for the Music video scene: a black Hype Screen or show is still a reason to restart."""
+    if cl is None: return False
+    try:
+        if cl.get_current_program_scene().scene_name != "Music video": return False
+        sc = cl.get_scene_item_list("Music video").scene_items
+        if not any(i["sceneItemEnabled"] and i["sourceName"] in ("Clip A", "Clip B") and
+                   cl.get_media_input_status(i["sourceName"]).media_state == "OBS_MEDIA_STATE_PLAYING" for i in sc): return False
+        return obs_running(cl)
+    except Exception: return False
+
 def seg_age():
     d = "/dev/shm/hls/v0"
     try:
@@ -272,7 +284,16 @@ class Guard:
             self._tv_frozen = bool(fr) and len(snaps) >= 5 and bool(old) and all(changed_px(snaps[i][1], snaps[i + 1][1]) <= 40 for i in range(len(snaps) - 1))
         st["tv_black"] = getattr(self, "_tv_black", False); st["tv_frozen"] = getattr(self, "_tv_frozen", False)
         t = self.bad("tv_black", bool(obs_on) and st.get("tv_black", False))
-        if t > 90 and not live: self.restart("obs", "hype-obs", "TV picture black for 90 s"); self.since["tv_black"] = time.time()
+        if t > 90 and not live:
+            if black_is_video(cl):
+                # 30 Dec 00:10 (also 26 Dec 13:34): OBS was restarted for nothing – GENTZ X RANDY X TSEAN – NO LOS is black for
+                # 10–20 s at a time in its 2nd half, and all 4 checks (every 30 s) fell on black. OBS still makes frames and the
+                # music video plays on -> a dark video, not a stuck OBS: no restart (noted once per 10 min)
+                if time.time() - getattr(self, "_dark_note", 0) > 600:
+                    self._dark_note = time.time(); self.event("warn", "TV picture black for 90 s, but OBS is running and the music video plays on (a dark video) – no restart")
+            else:
+                self.restart("obs", "hype-obs", "TV picture black for 90 s")
+            self.since["tv_black"] = time.time()
         t = self.bad("tv_frozen", bool(obs_on) and st.get("tv_frozen", False))
         if t > 0 and not live:
             if obs_running(cl):
