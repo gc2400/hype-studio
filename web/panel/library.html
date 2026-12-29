@@ -398,7 +398,7 @@ function renderList() {
   $$('#res .ri').forEach(el => {
     el.onclick = e => { if (e.target.closest('.racts, .delq')) return;
       const p = el.dataset.p;
-      if ((e.shiftKey || e.ctrlKey || e.metaKey) && SEL && !PICK.size) PICK.add(SEL.path);      // the open song stays selected
+      if ((e.shiftKey || e.ctrlKey || e.metaKey) && SEL && !PICK.size && visible().some(x => x.path === SEL.path)) PICK.add(SEL.path);      // the open song stays selected (only if it is still in this list: a song just moved away must not come along)
       if (e.shiftKey) { e.preventDefault(); const a = LASTCK || (SEL && SEL.path); if (a && a !== p) range(a, p); else PICK.add(p); LASTCK = LASTCK || p; selUi(); return renderList(); }
       if (e.ctrlKey || e.metaKey) { PICK.has(p) ? PICK.delete(p) : PICK.add(p); LASTCK = p; selUi(); return renderList(); }
       if (PICK.size) { clearPick(); }
