@@ -4895,6 +4895,8 @@ class H(BaseHTTPRequestHandler):
                     c.commit()
                 return self.send(200, {"paths": paths})
             if p == "/clocks": return self.send(200, planner.api_clocks(dbc()))
+            if p == "/plan/artists":       # 29 Dec: the Artist source of a playlist (specials) – artists + their number of songs
+                return self.send(200, {"artists": planner.api_artists(dbc(), (qs.get("q") or [""])[0])})
             if p == "/schedule": return self.send(200, planner.api_schedule(dbc()))
             if p == "/folders":
                 d_ = planner.api_folders(dbc(), station_sql(TL.ch, plan=True))

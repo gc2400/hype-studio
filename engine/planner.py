@@ -27,7 +27,8 @@ def init(c):
     CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY, value TEXT);
     """)
     for tbl, col, typ in [("playlists", "chart", "INT DEFAULT 0"), ("playlists", "chart_num", "INT DEFAULT 1"), ("playlists", "chart_arrows", "INT DEFAULT 1"),
-                          ("playlists", "chart_web", "INT DEFAULT 1"), ("playlists", "rotate", "INT DEFAULT 0"), ("playlists", "strict", "INT DEFAULT 0"), ("playlist_sources", "amount", "INT DEFAULT 1"), ("clocks", "resume", "INT DEFAULT 0")]:
+                          ("playlists", "chart_web", "INT DEFAULT 1"), ("playlists", "rotate", "INT DEFAULT 0"), ("playlists", "strict", "INT DEFAULT 0"), ("playlist_sources", "amount", "INT DEFAULT 1"), ("clocks", "resume", "INT DEFAULT 0"),
+                          ("clocks", "special", "INT DEFAULT 0")]:
         if col not in [r[1] for r in c.execute(f"PRAGMA table_info({tbl})")]:
             c.execute(f"ALTER TABLE {tbl} ADD COLUMN {col} {typ}")
             if col == "chart": new_chart = True
@@ -130,6 +131,48 @@ def folder_where(ref):
     if "/" in ref: return "(folder=? OR folder LIKE ?)", (ref, ref + "/%")      # CHILL/CHILL: never the loose files in CHILL
     return "(folder=? OR folder LIKE ?)", (ref, ref + "/%")
 
+# ---------------- artists (29 Dec, Gianno: specials – "only Ozuna", "Ozuna and Rauw Alejandro", "Ozuna vs Rauw Alejandro") ----------------
+import unicodedata as _ud
+def _fold(x): return "".join(ch for ch in _ud.normalize("NFD", (x or "").lower()) if _ud.category(ch) != "Mn").strip()
+_ART_SPLIT = re.compile(r"\s+(?:x|ft\.?|feat\.?|featuring|vs\.?|&|en|y)\s+|,", re.I)
+def artist_parts(a):
+    """Each artist on its own, without accents: "Ozuna x Rauw Alejandro" -> ['ozuna', 'rauw alejandro']."""
+    return [_fold(p) for p in _ART_SPLIT.split(a or "") if p and p.strip()]
+_FEAT_T = re.compile(r"[\(\[]\s*(?:ft\.?|feat\.?|featuring|with)\s+([^\)\]]+)[\)\]]", re.I)
+def artist_songs(c, name):
+    """All playable songs by an artist: in the artist field ("Ozuna x Rauw Alejandro", "Wisin y Yandel") or featured in the
+    title ("(feat. Ozuna)"); accents and capitals don't matter. No mixes, recordings or archive folders (_…)."""
+    want = _fold(name)
+    if not want: return []
+    rx = re.compile(r"(^|[^a-z0-9])" + re.escape(want) + r"([^a-z0-9]|$)")
+    out = []
+    for p, a, t, f in c.execute("""SELECT path, artist, title, folder FROM items WHERE section='music' AND problem IS NULL AND mode IS NOT NULL
+                                   ORDER BY artist COLLATE NOCASE, title COLLATE NOCASE"""):
+        fu = (f or "").upper()
+        if is_mixf(f) or fu.startswith("RECORDINGS") or any(x.startswith("_") for x in (f or "").split("/")): continue
+        if rx.search(_fold(a)) or any(rx.search(_fold(m)) for m in _FEAT_T.findall(t or "")): out.append(p)
+    return out
+def api_artists(c, q="", limit=60):
+    """Artists for the playlist picker: name + number of songs (the spelling used most)."""
+    qn = _fold(q); cnt = {}; spell = {}
+    for (a,) in c.execute("SELECT artist FROM items WHERE section='music' AND problem IS NULL AND mode IS NOT NULL AND artist<>''"):
+        for raw in _ART_SPLIT.split(a or ""):
+            raw = (raw or "").strip()
+            if not raw: continue
+            k = _fold(raw)
+            if qn and qn not in k: continue
+            cnt[k] = cnt.get(k, 0) + 1; spell.setdefault(k, {}); spell[k][raw] = spell[k].get(raw, 0) + 1
+    top = sorted(cnt, key=lambda k: (-cnt[k], k))[:limit]
+    return [dict(name=max(spell[k], key=spell[k].get), songs=cnt[k]) for k in top]
+def artist_playlist_id(c, name):
+    """An artist used as a playlist source behaves like a shuffled, looping playlist (hidden, named '@artist:<name>')."""
+    pn = "@artist:" + _fold(name)
+    r = c.execute("SELECT id FROM playlists WHERE name=?", (pn,)).fetchone()
+    if r: return r[0]
+    cur = c.execute("INSERT INTO playlists(name, loop, shuffle, updated) VALUES(?,1,1,?)", (pn, time.time()))
+    c.execute("INSERT INTO playlist_sources(playlist_id, pos, kind, ref, amount) VALUES(?,?,?,?,?)", (cur.lastrowid, 0, "artist", name, 1)); c.commit()
+    return cur.lastrowid
+
 # ---------------- playlists ----------------
 def playlist_songs(c, pid, seen=None):
     """All songs of a playlist in their natural order (folders sorted by artist/title)."""
@@ -159,6 +202,8 @@ def playlist_songs(c, pid, seen=None):
             if c.execute("SELECT 1 FROM items WHERE path=? AND problem IS NULL", (ref,)).fetchone(): out.append(ref)
         elif kind == "playlist":
             out += playlist_songs(c, int(ref), seen)
+        elif kind == "artist":
+            out += artist_songs(c, ref)
     seenp = set(); res = []
     for p in out:
         if p not in seenp: seenp.add(p); res.append(p)
@@ -251,6 +296,7 @@ def take_source(c, kind, ref, ok, depth=0):
     if kind == "playlist": return take_from_playlist(c, int(ref), "continue", ok, depth + 1) if depth < 6 else None
     if kind == "song": return ref if c.execute("SELECT 1 FROM items WHERE path=? AND problem IS NULL", (ref,)).fetchone() else None
     if kind == "file": return resolve_file(c, ref)
+    if kind == "artist": return take_from_playlist(c, artist_playlist_id(c, ref), "continue", ok, depth + 1)
     return None
 
 def take_from_playlist(c, pid, start, ok, depth=0):
@@ -526,17 +572,17 @@ def api_preview_playlist(c, pid):
 
 def api_clocks(c):
     out = []
-    for cid, name, color, resume in c.execute("SELECT id, name, color, resume FROM clocks ORDER BY name COLLATE NOCASE").fetchall():
-        out.append(dict(id=cid, name=name, color=color, resume=bool(resume), slots=[dict(kind=k, ref=r, amount=a, start=s) for k, r, a, s in slots(c, cid)]))
+    for cid, name, color, resume, special in c.execute("SELECT id, name, color, resume, COALESCE(special, 0) FROM clocks ORDER BY name COLLATE NOCASE").fetchall():
+        out.append(dict(id=cid, name=name, color=color, resume=bool(resume), special=bool(special), slots=[dict(kind=k, ref=r, amount=a, start=s) for k, r, a, s in slots(c, cid)]))
     return out
 
 def api_save_clock(c, d):
     name = (d.get("name") or "").strip()
     if not name: raise ValueError("give the clock a name")
     if d.get("id"):
-        cid = int(d["id"]); c.execute("UPDATE clocks SET name=?, color=?, resume=?, updated=? WHERE id=?", (name, d.get("color", "#05A9C6"), int(bool(d.get("resume"))), time.time(), cid))
+        cid = int(d["id"]); c.execute("UPDATE clocks SET name=?, color=?, resume=?, special=?, updated=? WHERE id=?", (name, d.get("color", "#05A9C6"), int(bool(d.get("resume"))), int(bool(d.get("special"))), time.time(), cid))
     else:
-        cid = c.execute("INSERT INTO clocks(name, color, resume, updated) VALUES(?,?,?,?)", (name, d.get("color", "#05A9C6"), int(bool(d.get("resume"))), time.time())).lastrowid
+        cid = c.execute("INSERT INTO clocks(name, color, resume, special, updated) VALUES(?,?,?,?,?)", (name, d.get("color", "#05A9C6"), int(bool(d.get("resume"))), int(bool(d.get("special"))), time.time())).lastrowid
     c.execute("DELETE FROM clock_slots WHERE clock_id=?", (cid,))
     i = 0
     for s in d.get("slots", []):
@@ -717,7 +763,12 @@ def follow_show(c, s, cid):
     return own[0] if own else cid
 
 def clock_for(c, t):
-    """1) the clock chosen for the website show at that time, 2) the hour grid (following the programming), 3) the first clock."""
+    """0) a SPECIAL hour plan in the grid (29 Dec: "Ozuna Hour" – wins over the website programme), 1) the clock chosen for
+    the website show at that time, 2) the hour grid (following the programming), 3) the first clock."""
+    try:
+        g_ = _old_clock_for(c, t)
+        if g_ and (c.execute("SELECT COALESCE(special, 0) FROM clocks WHERE id=?", (g_,)).fetchone() or [0])[0]: return g_
+    except Exception as e: log.warning("special clock: %s", e)
     s = show_at(t, c)
     if s:
         r = c.execute("SELECT clock_id FROM show_clocks WHERE title=?", (s["title"],)).fetchone()

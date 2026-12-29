@@ -340,7 +340,7 @@ input[type=date]{background:var(--deep,#071A2B);color:var(--txt,#F2F6FA);border:
     </div>
     <div class="shadd pladd">
       <span class="lab" style="padding:0 4px">Add to the playlist · drag or click</span>
-      <div class="seg" id="pkKind" role="group" aria-label="What to add"><button type="button" data-k="folder" class="on">Folder</button><button type="button" data-k="song">Song</button><button type="button" data-k="jingle">Jingles</button><button type="button" data-k="playlist">Playlist</button></div>
+      <div class="seg" id="pkKind" role="group" aria-label="What to add"><button type="button" data-k="folder" class="on">Folder</button><button type="button" data-k="song">Song</button><button type="button" data-k="jingle">Jingles</button><button type="button" data-k="playlist">Playlist</button><button type="button" data-k="artist">Artist</button></div>
       <input type="search" id="pickQ" placeholder="Search folders…" style="width:100%">
       <div class="pick" id="pickRes"></div>
     </div>
@@ -359,6 +359,7 @@ input[type=date]{background:var(--deep,#071A2B);color:var(--txt,#F2F6FA);border:
         <label class="muted" style="display:flex;flex-direction:column;gap:6px;flex:1">Name<input type="text" id="ckName" placeholder="e.g. Clock A"></label>
         <label class="muted" style="display:flex;flex-direction:column;gap:6px">Colour<input type="color" id="ckColor" style="width:60px;height:40px;border:0;background:none;padding:0"></label>
       </div>
+      <label class="row" style="gap:8px;font-size:13px"><input type="checkbox" id="ckSpecial" style="width:20px;height:20px;accent-color:var(--y)"><span><b>Special</b>: in the hours where you put it in the schedule, this hour plan plays even when the website programme has another show there (e.g. an "Ozuna Hour").</span></label>
       <label class="row" style="gap:8px;font-size:13px"><input type="checkbox" id="ckResume" style="width:20px;height:20px;accent-color:var(--y)"><span><b>Continue where it left off</b>: the next hour continues with the next slot. Off = the clock starts at slot 1 every hour.</span></label>
       <label class="row" style="gap:8px;font-size:13px"><input type="checkbox" id="ckVote" style="width:20px;height:20px;accent-color:var(--y)"><span><b>Crowd Control</b>: every song, listeners vote on the website, in the app and on TV which of the next 2 songs plays. The winner plays; with no votes or a tie, the first one plays.</span></label>
       <div style="overflow-x:auto">
@@ -590,11 +591,11 @@ function openPL(p) {
   }); else { $('#plOrder').innerHTML = ''; $('#plPos').textContent = ''; }
 }
 const nf = t => (t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();   // search without accents
-function srcLabel(s) { if (s.kind === 'folder' && s.ref.startsWith('jingles/')) return '🔊 ' + s.ref.slice(8) + ' (all jingles in it)';
+function srcLabel(s) { if (s.kind === 'artist') return '🎤 ' + s.ref + ' (all songs, also as a feature)'; if (s.kind === 'folder' && s.ref.startsWith('jingles/')) return '🔊 ' + s.ref.slice(8) + ' (all jingles in it)';
   if (s.kind === 'folder') return '📁 ' + s.ref; if (s.kind === 'song' && s.ref.startsWith('jingles/')) return '🔊 ' + s.ref.split('/').pop().replace(/\.[^.]+$/, ''); if (s.kind === 'playlist') { const p = PL.find(x => x.id == s.ref); return '≡ ' + (p ? p.name : 'playlist ' + s.ref); } return (s.kind === 'file' ? '🔊 ' : '♪ ') + s.ref.split('/').pop().replace(/\.[^.]+$/, '') + (s.kind === 'file' && s.found === false ? ' (not uploaded yet)' : ''); }
 function srcTag(s) {
   const j = (s.kind === 'folder' && /^jingles\//.test(s.ref || '')) || (s.kind === 'song' && /^jingles\//.test(s.ref || ''));
-  const t = j ? ['JINGLES', '#1E1438', '#B9A2FF'] : s.kind === 'folder' ? ['FOLDER', '#062F38', '#05A9C6'] : s.kind === 'playlist' ? ['PLAYLIST', '#0E3325', '#3DDC97'] : s.kind === 'file' ? ['FILE', '#3A2A00', '#FFB54D'] : ['SONG', '#062F38', '#05A9C6'];
+  const t = j ? ['JINGLES', '#1E1438', '#B9A2FF'] : s.kind === 'folder' ? ['FOLDER', '#062F38', '#05A9C6'] : s.kind === 'playlist' ? ['PLAYLIST', '#0E3325', '#3DDC97'] : s.kind === 'artist' ? ['ARTIST', '#3A1030', '#FF7AC8'] : s.kind === 'file' ? ['FILE', '#3A2A00', '#FFB54D'] : ['SONG', '#062F38', '#05A9C6'];
   return `<span class="tg" style="background:${t[1]};color:${t[2]}">${t[0]}</span>`;
 }
 let PLDRAG = null;
@@ -644,7 +645,7 @@ function renderSources() {
 }
 let pickMode = 'folder', PKF = '';     // PKF: the folder opened in the Song tab
 function openPicker(mode) { pickMode = mode; $$('#pkKind button').forEach(x => x.classList.toggle('on', x.dataset.k === mode));
-  $('#pickQ').placeholder = {folder: 'Search folders…', song: 'Search songs…', jingle: 'Search jingles…', playlist: 'Search playlists…'}[mode]; fillPicker(); }
+  $('#pickQ').placeholder = {folder: 'Search folders…', song: 'Search songs…', jingle: 'Search jingles…', playlist: 'Search playlists…', artist: 'Search artists, e.g. Ozuna…'}[mode]; fillPicker(); }
 $$('#pkKind button').forEach(b => b.onclick = () => { $('#pickQ').value = ''; PKF = ''; openPicker(b.dataset.k); });
 function pickRow(kind, v, title, sub, pad) { return `<button draggable="true" data-k="${kind}" data-v="${esc(v)}"><b style="${pad ? 'padding-left:' + pad + 'px' : ''}">${title}</b><span>${sub}</span></button>`; }
 function fillPicker() {
@@ -653,6 +654,12 @@ function fillPicker() {
     const fl = (FOLD.jingles || []).filter(f => nf(f).includes(q)).map(f => pickRow('folder', 'jingles/' + f, esc(f), 'every jingle in this folder')).join('');
     get('library?plan=1&section=jingles&q=' + encodeURIComponent($('#pickQ').value)).then(d => {
       $('#pickRes').innerHTML = (fl + d.items.slice(0, 60).map(s => pickRow('song', s.path, esc(s.title || s.path.split('/').pop()), esc(s.folder))).join('')) || '<span class="muted">No jingles found.</span>'; bindPick();
+    });
+    return;
+  }
+  if (pickMode === 'artist') {      // 29 Dec: all songs of an artist (also as a feature), new songs join by themselves
+    get('plan/artists?q=' + encodeURIComponent($('#pickQ').value)).then(d => {
+      $('#pickRes').innerHTML = (d.artists || []).map(a => pickRow('artist', a.name, '🎤 ' + esc(a.name), `${a.songs} songs`)).join('') || '<span class="muted">No artists found.</span>'; bindPick();
     });
     return;
   }
@@ -711,7 +718,7 @@ function renderCK() {
   $$('#ckList [data-id]').forEach(b => b.onclick = () => openCK(CK.find(c => c.id == b.dataset.id)));
 }
 function openCK(c) {
-  if (innerWidth < 760) setTimeout(() => { const e = document.querySelector('#ckEdit'); if (e) e.scrollIntoView({behavior: 'smooth', block: 'start'}); }, 80); ck = JSON.parse(JSON.stringify(c)); $('#ckEdit').hidden = false; $('#ckName').value = ck.name;  $('#ckColor').value = ck.color || '#05A9C6'; $('#ckResume').checked = !!ck.resume; $('#ckVote').checked = VOTECL.includes(ck.id); $('#ckDel').hidden = !ck.id; renderSlots(); renderCK(); }
+  if (innerWidth < 760) setTimeout(() => { const e = document.querySelector('#ckEdit'); if (e) e.scrollIntoView({behavior: 'smooth', block: 'start'}); }, 80); ck = JSON.parse(JSON.stringify(c)); $('#ckEdit').hidden = false; $('#ckName').value = ck.name;  $('#ckColor').value = ck.color || '#05A9C6'; $('#ckResume').checked = !!ck.resume; $('#ckSpecial').checked = !!ck.special; $('#ckVote').checked = VOTECL.includes(ck.id); $('#ckDel').hidden = !ck.id; renderSlots(); renderCK(); }
 function refOptions(s) {
   if (s.kind === 'playlist') return PL.map(p => [String(p.id), p.name + ' (' + p.count + ')']);
   if (s.kind === 'folder') return [...(s.ref && !FOLD.music.includes(s.ref) ? [[s.ref, s.ref + ' (not uploaded yet)']] : []), ...FOLD.music.map(f => [f, f + ' (' + (FOLD.counts[f] || 0) + ')'])];
@@ -744,7 +751,7 @@ function renderSlots() {
 }
 $('#slotAdd').onclick = () => { ck.slots.push({kind: 'playlist', ref: '', amount: 1, start: 'continue'}); renderSlots(); };
 $('#ckNew').onclick = () => openCK({id: null, name: '', color: '#05A9C6', resume: false, slots: [{kind: 'id', ref: 'IDS', amount: 1, start: 'continue'}]});
-$('#ckSave').onclick = () => { ck.name = $('#ckName').value; ck.color = $('#ckColor').value; ck.resume = $('#ckResume').checked; 
+$('#ckSave').onclick = () => { ck.name = $('#ckName').value; ck.color = $('#ckColor').value; ck.resume = $('#ckResume').checked; ck.special = $('#ckSpecial').checked; 
   if (ck.slots.some(s => ['playlist', 'folder', 'song', 'file'].includes(s.kind) && !s.ref)) return toast('Choose what to play in every slot', 1);
   const vote_ = $('#ckVote').checked;
   post('plan/save_clock', ck).then(r => post('cmd/vote_clock', {clock_id: r.id, on: vote_}).then(v => { VOTECL = v.clocks || VOTECL; return r; }))
