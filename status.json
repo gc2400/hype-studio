@@ -1,19 +1,19 @@
 {
- "time": "2026-12-30T16:16:43",
+ "time": "2026-12-30T16:42:09",
  "result": "ok",
- "commit": "e6c38a80c078686fc4e91a1415f3d08ef8ffef10",
- "subject": "TV: a paired video from its top is shown only once OBS really plays it (no old picture for a second)",
+ "commit": "7229f150aa006735e03bebd25c5d9f0bc37df759",
+ "subject": "TV sync (smart): first check 7 s in, next one 6 s after a correction (was 12 / 12)",
  "log": [
-  "16:15:58 update 8e94e35b \u2192 e6c38a80 \u00b7 1 file(s): engine/engine.py",
-  "16:15:58 restart hype-engine@*",
-  "16:15:58 restart hype-engine",
-  "16:16:43 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "16:41:23 update e6c38a80 \u2192 7229f150 \u00b7 1 file(s): engine/engine.py",
+  "16:41:24 restart hype-engine@*",
+  "16:41:24 restart hype-engine",
+  "16:42:09 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
  ],
  "guard": {
-  "song": "CKay \u2013 Emiliana",
+  "song": "bees & honey x Omah Lay x BEAM x Gyptian \u2013 As We Get High",
   "listeners": 8,
   "obs": true,
-  "seg_age": 0.6,
+  "seg_age": 0.0,
   "problems": [],
   "ok": true
  },

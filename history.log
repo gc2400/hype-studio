@@ -853,3 +853,4 @@
 2026-12-30T11:42:07 ok 3b5469ea TV: smart sync = picture only (hold / aimed restart, sound never shifted); station videos load during a scheduled scene (PIP)
 2026-12-30T12:07:33 ok 8e94e35b TV: an engine restart during a station's TV block knows the block at once (right video, sound and logo from the start)
 2026-12-30T16:16:43 ok e6c38a80 TV: a paired video from its top is shown only once OBS really plays it (no old picture for a second)
+2026-12-30T16:42:09 ok 7229f150 TV sync (smart): first check 7 s in, next one 6 s after a correction (was 12 / 12)
