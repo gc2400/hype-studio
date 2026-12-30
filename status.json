@@ -1,19 +1,19 @@
 {
- "time": "2026-12-30T11:42:07",
+ "time": "2026-12-30T12:07:33",
  "result": "ok",
- "commit": "3b5469eab66300ac5e420517c45ad618a8c2c11b",
- "subject": "TV: smart sync = picture only (hold / aimed restart, sound never shifted); station videos load during a scheduled scene (PIP)",
+ "commit": "8e94e35bf6ff1036d7b1c745efc74135743d520d",
+ "subject": "TV: an engine restart during a station's TV block knows the block at once (right video, sound and logo from the start)",
  "log": [
-  "11:41:22 update 771d4914 \u2192 3b5469ea \u00b7 1 file(s): engine/engine.py",
-  "11:41:22 restart hype-engine@*",
-  "11:41:22 restart hype-engine",
-  "11:42:07 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "12:06:47 update 3b5469ea \u2192 8e94e35b \u00b7 1 file(s): engine/engine.py",
+  "12:06:48 restart hype-engine@*",
+  "12:06:48 restart hype-engine",
+  "12:07:33 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
  ],
  "guard": {
-  "song": "Issairo x Dongo x Gidiona Balentina \u2013 Imposibel",
+  "song": "Maria Becerra x El Alfa x XROSS \u2013 HACE CALOR",
   "listeners": 5,
   "obs": true,
-  "seg_age": 0.8,
+  "seg_age": 1.8,
   "problems": [],
   "ok": true
  },
