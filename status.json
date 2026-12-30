@@ -1,19 +1,19 @@
 {
- "time": "2026-12-30T12:07:33",
+ "time": "2026-12-30T16:16:43",
  "result": "ok",
- "commit": "8e94e35bf6ff1036d7b1c745efc74135743d520d",
- "subject": "TV: an engine restart during a station's TV block knows the block at once (right video, sound and logo from the start)",
+ "commit": "e6c38a80c078686fc4e91a1415f3d08ef8ffef10",
+ "subject": "TV: a paired video from its top is shown only once OBS really plays it (no old picture for a second)",
  "log": [
-  "12:06:47 update 3b5469ea \u2192 8e94e35b \u00b7 1 file(s): engine/engine.py",
-  "12:06:48 restart hype-engine@*",
-  "12:06:48 restart hype-engine",
-  "12:07:33 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "16:15:58 update 8e94e35b \u2192 e6c38a80 \u00b7 1 file(s): engine/engine.py",
+  "16:15:58 restart hype-engine@*",
+  "16:15:58 restart hype-engine",
+  "16:16:43 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
  ],
  "guard": {
-  "song": "Maria Becerra x El Alfa x XROSS \u2013 HACE CALOR",
-  "listeners": 5,
+  "song": "CKay \u2013 Emiliana",
+  "listeners": 8,
   "obs": true,
-  "seg_age": 1.8,
+  "seg_age": 0.6,
   "problems": [],
   "ok": true
  },
