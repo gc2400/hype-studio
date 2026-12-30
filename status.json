@@ -1,19 +1,19 @@
 {
- "time": "2026-12-30T16:42:09",
+ "time": "2026-12-30T19:09:44",
  "result": "ok",
- "commit": "7229f150aa006735e03bebd25c5d9f0bc37df759",
- "subject": "TV sync (smart): first check 7 s in, next one 6 s after a correction (was 12 / 12)",
+ "commit": "76a45d8e677bb8fc4d2e3c2647b6eccb83fbd97a",
+ "subject": "History: export a period of your own as CSV (from \u2013 to, with type and search)",
  "log": [
-  "16:41:23 update e6c38a80 \u2192 7229f150 \u00b7 1 file(s): engine/engine.py",
-  "16:41:24 restart hype-engine@*",
-  "16:41:24 restart hype-engine",
-  "16:42:09 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "19:08:59 update 7229f150 \u2192 76a45d8e \u00b7 2 file(s): engine/engine.py, web/panel/history.html",
+  "19:08:59 restart hype-engine@*",
+  "19:08:59 restart hype-engine",
+  "19:09:44 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
  ],
  "guard": {
-  "song": "bees & honey x Omah Lay x BEAM x Gyptian \u2013 As We Get High",
-  "listeners": 8,
+  "song": "Rich Kalashh \u2013 Taurus",
+  "listeners": 4,
   "obs": true,
-  "seg_age": 0.0,
+  "seg_age": 1.8,
   "problems": [],
   "ok": true
  },
