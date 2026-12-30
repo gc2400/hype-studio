@@ -1087,6 +1087,10 @@ class TV:
                         if (st0.media_cursor or 0) > 3000 and st0.media_state == "OBS_MEDIA_STATE_PLAYING": time.sleep(0.3)
                         if (cl.get_media_input_status(nxt).media_cursor or 0) > 3000: cl.set_media_input_cursor(nxt, 0)
                     except Exception: pass
+                if not use_pre and sound and not (cue_start and cue_start > 0.3):
+                    # 30 Dec (15:38 Amapiano, a paired video from its top, not preloaded): it was shown while OBS was still opening
+                    # the file – the player showed its OLD picture (KOMODO, 3 songs earlier) for ~1 s. Shown only once OBS plays it.
+                    self._wait_open(cl, nxt)
                 if not use_pre and not sound and not (cue_start and cue_start > 0.3):
                     # picture-only clip from the top: the radio's sound reaches OBS ~AV_LAG later (Liquidsoap + Pulse),
                     # so the picture waits that long (the previous picture stays up) and starts at 0 with it
