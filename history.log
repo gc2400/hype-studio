@@ -850,3 +850,4 @@
 2026-12-30T00:11:04 ok 2bbf6947 Library: Ctrl/Shift-click no longer takes along the open song when it was just moved out of this list
 2026-12-30T00:15:58 ok c732ff89 Guard: a black TV picture while the music video plays on (dark video) no longer restarts OBS
 2026-12-30T10:07:54 ok 771d4914 TV sync: smart correction (switch /var/lib/hype/tv_sync_smart, off by default)
+2026-12-30T11:42:07 ok 3b5469ea TV: smart sync = picture only (hold / aimed restart, sound never shifted); station videos load during a scheduled scene (PIP)

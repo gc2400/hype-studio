@@ -1,19 +1,19 @@
 {
- "time": "2026-12-30T10:07:54",
+ "time": "2026-12-30T11:42:07",
  "result": "ok",
- "commit": "771d4914c6e1f8f74cc1ea3420ed808abf9042b6",
- "subject": "TV sync: smart correction (switch /var/lib/hype/tv_sync_smart, off by default)",
+ "commit": "3b5469eab66300ac5e420517c45ad618a8c2c11b",
+ "subject": "TV: smart sync = picture only (hold / aimed restart, sound never shifted); station videos load during a scheduled scene (PIP)",
  "log": [
-  "10:07:09 update c732ff89 \u2192 771d4914 \u00b7 1 file(s): engine/engine.py",
-  "10:07:09 restart hype-engine@*",
-  "10:07:09 restart hype-engine",
-  "10:07:54 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "11:41:22 update 771d4914 \u2192 3b5469ea \u00b7 1 file(s): engine/engine.py",
+  "11:41:22 restart hype-engine@*",
+  "11:41:22 restart hype-engine",
+  "11:42:07 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
  ],
  "guard": {
-  "song": "KEVV X SHANS X GETAMILLI \u2013 NAMORA",
-  "listeners": 6,
+  "song": "Issairo x Dongo x Gidiona Balentina \u2013 Imposibel",
+  "listeners": 5,
   "obs": true,
-  "seg_age": 0.5,
+  "seg_age": 0.8,
   "problems": [],
   "ok": true
  },
