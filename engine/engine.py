@@ -5699,7 +5699,7 @@ def tv_sync_loop():
             if (E.stopped and not TVF["ch"]) or (TVF["ch"] and TVF.get("stopped")): continue
             n = tv_now() or {}
             if n.get("mode") != "clip" or not n.get("path") or not n.get("started"): continue
-            key = (n["path"], n["started"]); st_ = TV_SYNC_DONE.setdefault(key, {"fix": 0, "next": n["started"] + 12})
+            key = (n["path"], n["started"]); st_ = TV_SYNC_DONE.setdefault(key, {"fix": 0, "next": n["started"] + (7 if SMART() else 12)})   # 30 Dec: smart – first check 7 s in (was 12: a bad start ran ~1-1.5 min)
             if len(TV_SYNC_DONE) > 50:
                 for k_ in list(TV_SYNC_DONE)[:-20]: TV_SYNC_DONE.pop(k_, None)
             if st_.get("end") or time.time() < st_["next"]: continue
@@ -5722,7 +5722,7 @@ def tv_sync_loop():
             if st_["fix"] >= (TV_SYNC["max_fix"] + 1 if SMART() else TV_SYNC["max_fix"]):
                 st_["end"] = True; log.warning("TV sync: %s – still %+d ms after %d corrections, left as it is", title, ms, st_["fix"]); continue
             log.info("TV sync: %s – picture %d ms %s the sound: put right", title, abs(ms), "ahead of" if ms > 0 else "behind")
-            st_["fix"] += 1; st_["next"] = time.time() + 12
+            st_["fix"] += 1; st_["next"] = time.time() + (6 if SMART() else 12)   # 30 Dec: smart – checked again sooner (a hold acts at once, a restart within ~2 s)
             if not (tv_sync_smart_fix if SMART() else tv_sync_fix)(n, tvf, kf, ms): st_["end"] = True
         except Exception as e:
             log.warning("TV sync loop: %s", e); time.sleep(10)
