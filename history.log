@@ -855,3 +855,4 @@
 2026-12-30T16:16:43 ok e6c38a80 TV: a paired video from its top is shown only once OBS really plays it (no old picture for a second)
 2026-12-30T16:42:09 ok 7229f150 TV sync (smart): first check 7 s in, next one 6 s after a correction (was 12 / 12)
 2026-12-30T19:09:44 ok 76a45d8e History: export a period of your own as CSV (from – to, with type and search)
+2026-12-30T19:15:40 ok 6cab173f History: CSV downloads via /history_csv and /rights_csv (nginx served every .csv as a static file: 404); per station

@@ -1,19 +1,19 @@
 {
- "time": "2026-12-30T19:09:44",
+ "time": "2026-12-30T19:15:40",
  "result": "ok",
- "commit": "76a45d8e677bb8fc4d2e3c2647b6eccb83fbd97a",
- "subject": "History: export a period of your own as CSV (from \u2013 to, with type and search)",
+ "commit": "6cab173f5c241959ebcfe1dab16f207fa17fe712",
+ "subject": "History: CSV downloads via /history_csv and /rights_csv (nginx served every .csv as a static file: 404); per station",
  "log": [
-  "19:08:59 update 7229f150 \u2192 76a45d8e \u00b7 2 file(s): engine/engine.py, web/panel/history.html",
-  "19:08:59 restart hype-engine@*",
-  "19:08:59 restart hype-engine",
-  "19:09:44 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "19:14:55 update 76a45d8e \u2192 6cab173f \u00b7 2 file(s): engine/engine.py, web/panel/history.html",
+  "19:14:55 restart hype-engine@*",
+  "19:14:55 restart hype-engine",
+  "19:15:40 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
  ],
  "guard": {
-  "song": "Rich Kalashh \u2013 Taurus",
-  "listeners": 4,
+  "song": "Myke Towers \u2013 CARITA FELIZ",
+  "listeners": 5,
   "obs": true,
-  "seg_age": 1.8,
+  "seg_age": 1.0,
   "problems": [],
   "ok": true
  },
