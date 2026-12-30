@@ -52,7 +52,7 @@ def fold(t):
     return "".join(ch for ch in unicodedata.normalize("NFKD", str(t or "")) if not unicodedata.combining(ch)).lower()
 TL = threading.local()       # the theme channel a panel request is for (?ch=latina): set only for the planning / report paths below
 CH_PATHS = ("/playlists", "/playlist", "/folders", "/padbanks", "/pads", "/clocks", "/shows", "/schedule", "/events", "/preview_hour", "/history", "/history.csv",
-            "/rights.csv", "/rights_check", "/week", "/weekreport", "/audstats", "/aud24", "/audsongs", "/audtime")
+            "/rights.csv", "/rights_check", "/week", "/weekreport", "/audstats", "/aud24", "/audsongs", "/audtime", "/history_csv", "/rights_csv")
 _STATION_COL = []
 audstats.CHF = lambda: getattr(TL, "ch", None) or CH or ""     # History → Audience per station: a theme channel's own stats_<id>.db
 def dbc():
@@ -4864,6 +4864,10 @@ class H(BaseHTTPRequestHandler):
                 return self.send(200, {"l": f_(0), "r": f_(1), "comp": f_(2), "lim": f_(3), "lufs": m[4] if len(m) > 4 else None, "agc": round(((x.get("agc") or {}).get("db") or 0) + ((x.get("agc") or {}).get("lift") or 0), 1),
                                        "agc_state": (x.get("agc") or {}).get("state", ""), "agc_on": ((x.get("agc") or {}).get("strength") or 0) > 0.01, "ch": None})
             if p == "/level": LEVEL["asked"] = time.time(); return self.send(200, {"l": LEVEL["l"], "r": LEVEL["r"], "comp": LEVEL.get("comp", 0), "lim": LEVEL.get("lim", 0), "lufs": LEVEL.get("lufs"), "agc": round(AGC["db"] + AGC["lift"], 1), "agc_state": AGC.get("state", ""), "agc_on": AGC["strength"] > 0.01, "ch": LEVEL.get("ch")})
+            # 30 Dec: also without ".csv" – nginx serves every *.csv as a static file (location ~ \.(json|csv)$ wins over /api/),
+            # so /api/history.csv and /api/rights.csv were a 404 in the browser. The panel now uses /history_csv and /rights_csv.
+            if p == "/history_csv": p = "/history.csv"
+            if p == "/rights_csv": p = "/rights.csv"
             if p in ("/rights.csv", "/rights_check"):
                 return self.send(200, *rights_report(qs, p.endswith(".csv")))
             if p == "/history.csv":
