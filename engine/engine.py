@@ -225,7 +225,7 @@ def tv_lag():
     try:
         if not CH and getattr(E.live, "live", False): return 0.1 + E.live.studio_loop_ms() / 1000.0 + MEDIA_STUDIO_PLAYOUT
     except Exception: pass
-    return AV_LAG
+    return AV_LAG + AOFF["ms"] / 1000.0      # 30 Dec: + the TV sound's delay set by the smart sync correction (0 when it is off)
 AV_LAG = 0.20        # the radio's sound reaches OBS this much after Liquidsoap starts a song (measured 30 Oct: ~0.2 s)
 LM_CACHE = {}
 LM_STAMP = {}
@@ -5601,11 +5601,46 @@ def obs_restored():
             fl = [f["filterName"] for f in cl.get_source_filter_list(src).filters]
             if "JHide" in fl: cl.set_source_filter_settings(src, "JHide", {"opacity": want}, True)
             if src == "Logo" and "Fade" in fl: cl.set_source_filter_settings("Logo", "Fade", {"opacity": 1.0}, True)
+    AOFF["read"] = False                   # 30 Dec: the TV sound's wait: read again from OBS (smart sync correction)
     tv_logo(TVF.get("ch"), fade=False)     # 7 Dec: the right station's logo (OBS keeps the file it had: a failed switch left Ambiente's on)
     if clip_still_right(): log.info("engine restart: OBS kept playing the right music video – left as it is (the sync check measures it)")
     else: resync_tv(force=True)
     E.tv.fresh = 0
     log.info("after OBS restart: logo / graphics at %d %%, the music video put back in step", 0 if GFX["hide"] else 100)
+# 30 Dec: SMART sync correction (switch: the file /var/lib/hype/tv_sync_smart; off = the old way, no restart needed).
+# The old way restarts the clip at a keyframe: it lands 0.1-0.2 s off at random (29 Dec repeat test: the measurement itself agrees
+# within ~30 ms). Smart: picture BEHIND the sound -> the TV sound ("Radio audio" in OBS) waits exactly that long (OBS sync offset,
+# to the ms); picture AHEAD -> first that wait gets shorter, and only what is left: the picture holds (pause) for that long.
+# Every new music video starts with the current wait counted in (tv_lag), so it starts in step. Max wait 300 ms (more: the old way).
+SMART_FLAG = "/var/lib/hype/tv_sync_smart"
+def SMART(): return os.path.exists(SMART_FLAG)
+AOFF = {"ms": 0, "read": False}
+SMART_MAX = 300
+def aoff_set(cl, ms):
+    ms = int(max(0, min(SMART_MAX, ms)))
+    cl.set_input_audio_sync_offset("Radio audio", ms); AOFF["ms"] = ms
+def aoff_read():
+    """At engine start / after an OBS restart: the wait OBS has now (OBS keeps it in its settings)."""
+    try:
+        with E.tv.olock: v = int(E.tv.client().get_input_audio_sync_offset("Radio audio").input_audio_sync_offset or 0)
+        AOFF["ms"] = max(0, min(SMART_MAX, v)); AOFF["read"] = True
+    except Exception as e:
+        AOFF["read"] = True; AOFF["retry"] = time.time() + 30; log.warning("TV sound wait: %s", e)
+def tv_sync_smart_fix(n, tvf, kf, ms):
+    """ms > 0: the picture is ahead of the sound by ms."""
+    cur = AOFF["ms"]; new = cur - ms; hold = 0
+    if new > SMART_MAX:
+        log.info("TV sync (smart): the sound would wait %d ms (max %d) – the old way", new, SMART_MAX); return tv_sync_fix(n, tvf, kf, ms)
+    if new < 0: hold, new = -new, 0
+    with E.tv.olock:
+        cl = E.tv.client()
+        if new != cur: aoff_set(cl, new)
+        if hold >= 30:
+            src = E.tv.cur
+            cl.trigger_media_input_action(src, "OBS_WEBSOCKET_MEDIA_INPUT_ACTION_PAUSE"); time.sleep(hold / 1000.0)
+            cl.trigger_media_input_action(src, "OBS_WEBSOCKET_MEDIA_INPUT_ACTION_PLAY")
+    log.info("TV sync (smart): TV sound waits %d ms (was %d)%s", new, cur, (", picture held %d ms" % hold) if hold >= 30 else "")
+    return True
 TV_SYNC = {"on": True, "min_ms": 80, "max_fix": 2}      # 6 Dec: the TV's music-video sync, checked on every song and put right
 TV_SYNC_DONE = {}
 def tv_sync_check(n, tvf):
@@ -5637,6 +5672,11 @@ def tv_sync_loop():
     while True:
         time.sleep(2)
         try:
+            if not AOFF["read"] or (AOFF.get("retry") and time.time() > AOFF["retry"]): AOFF.pop("retry", None); aoff_read()
+            if AOFF["ms"] and not SMART() and E.tv.scene != "Music video" and not getattr(E.live, "live", False):
+                # switched off: the TV sound's wait back to 0 (not during a music video – it would be out of step)
+                with E.tv.olock: aoff_set(E.tv.client(), 0)
+                log.info("TV sync (smart) off: TV sound wait back to 0")
             if not TV_SYNC["on"] or getattr(E.live, "live", False) or E.tv.scene != "Music video": continue
             if (E.stopped and not TVF["ch"]) or (TVF["ch"] and TVF.get("stopped")): continue
             n = tv_now() or {}
@@ -5665,7 +5705,7 @@ def tv_sync_loop():
                 st_["end"] = True; log.warning("TV sync: %s – still %+d ms after %d corrections, left as it is", title, ms, st_["fix"]); continue
             log.info("TV sync: %s – picture %d ms %s the sound: put right", title, abs(ms), "ahead of" if ms > 0 else "behind")
             st_["fix"] += 1; st_["next"] = time.time() + 12
-            if not tv_sync_fix(n, tvf, kf, ms): st_["end"] = True
+            if not (tv_sync_smart_fix if SMART() else tv_sync_fix)(n, tvf, kf, ms): st_["end"] = True
         except Exception as e:
             log.warning("TV sync loop: %s", e); time.sleep(10)
 def resync_tv(force=False, early=False):
