@@ -5529,10 +5529,19 @@ def tv_follow_step():
     if PRELOAD and nx.get("path") and nx.get("mode") in ("clip", "jingle-video") and TVF["pre"] != nx.get("id") and (E.tv.auto or held_):
         TVF["pre"] = nx.get("id"); c = dbc()
         threading.Thread(target=E.tv.preload, args=(tv_file(c, nx["path"]), nx.get("cue_start") or 0, keyframes(c, nx["path"])), daemon=True).start()
+def tv_start_block():
+    """30 Dec (engine restart 11:41 in Ambiente's TV hour: for ~70 s the TV showed Hype Radio's video, then Ambiente's song
+    picked up mid-song 200 ms off): at engine start the station that has the TV now is known AT ONCE – the restart checks,
+    resyncs and the sync check all look at that station's song from the first second. No handover / Keep listening card."""
+    try:
+        w = tv_want()
+        if w: TVF.update(ch=w, since=time.time()); log.info("engine start: the TV is %s's now (TV block)", (chancfg.get(w) or {}).get("name", w))
+    except Exception as e: log.warning("engine start TV block: %s", e)
 def tv_follow_loop():
     time.sleep(10)
-    tv_level(LIQ_PORT, 1.0)         # (after an engine restart: Hype Radio has the TV sound until a block says otherwise)
-    tv_logo(None)                   # (Hype Radio's logo; fades only if OBS had another file)
+    cur_ = TVF["ch"]                # (after an engine restart: the station that has the TV now – tv_start_block – has the sound)
+    tv_level(LIQ_PORT, 0.0 if cur_ else 1.0)
+    tv_logo(cur_)                   # (its logo; fades only if OBS had another file)
     def keep_prep():                # the Keep listening scene + the cards' zoom videos, one after the other (quietly, at nice 15)
         try: keep_scene_ready()
         except Exception as e: log.warning("keep listening scene: %s", e)
@@ -5541,7 +5550,7 @@ def tv_follow_loop():
             except Exception as e: log.warning("keep listening card video: %s", e)
     threading.Thread(target=keep_prep, daemon=True).start()
     for cfg in chancfg.load():
-        if cfg.get("engine"): tv_level(int(cfg["telnet"]), 0.0)
+        if cfg.get("engine"): tv_level(int(cfg["telnet"]), 1.0 if cfg["id"] == cur_ else 0.0)
     n_ = 0
     while True:
         try: tv_follow_step()
@@ -5609,6 +5618,9 @@ def obs_restored():
     tv_logo(TVF.get("ch"), fade=False)     # 7 Dec: the right station's logo (OBS keeps the file it had: a failed switch left Ambiente's on)
     if clip_still_right(): log.info("engine restart: OBS kept playing the right music video – left as it is (the sync check measures it)")
     else: resync_tv(force=True)
+    if TVF["ch"]:                          # 30 Dec: the station's song is on screen now – the follow step must not start it again
+        n_ = tv_now() or {}
+        if n_.get("started"): TVF["started"] = n_["started"]; TVF["now"] = n_
     E.tv.fresh = 0
     log.info("after OBS restart: logo / graphics at %d %%, the music video put back in step", 0 if GFX["hide"] else 100)
 # 30 Dec: SMART sync correction (switch: the file /var/lib/hype/tv_sync_smart; off = the old way, no restart needed).
@@ -7533,6 +7545,7 @@ def db_lock_watch():
         except Exception: pass
 if __name__ == "__main__" and CH: main_channel()
 if __name__ == "__main__":
+    if not CH: tv_start_block()       # 30 Dec: the TV block known before anything shows a picture
     try: E.liq.cmd("radio.clear")   # start clean: the engine decides what comes next
     except Exception: pass
     threading.Thread(target=loop, daemon=True).start()
