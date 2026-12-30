@@ -4867,11 +4867,22 @@ class H(BaseHTTPRequestHandler):
             if p in ("/rights.csv", "/rights_check"):
                 return self.send(200, *rights_report(qs, p.endswith(".csv")))
             if p == "/history.csv":
-                h = history(qs, limit=5000); import csv, io; b = io.StringIO(); w = csv.writer(b, delimiter=";")
+                # one day (day=), or 30 Dec (Gianno): a period of your own (from= … to=, max 366 days) – same columns, oldest first
+                import csv, io; b = io.StringIO(); w = csv.writer(b, delimiter=";")
                 w.writerow(["date", "time", "artist", "title", "folder", "type", "length", "tv", "file", "over the intro", "radio start", "radio end", "tv start", "tv end"])
-                for r in reversed(h["items"]):
-                    a = r.get("aud") or {}
-                    w.writerow([h["day"], r["time"], r["artist"], r["title"], r["folder"], r["type"], r["len"], r["scene"], r["path"], r.get("over", ""), a.get("r0", ""), a.get("r1", ""), a.get("v0", ""), a.get("v1", "")])
+                days = [(qs.get("day") or [time.strftime("%Y-%m-%d")])[0][:10]]
+                if qs.get("from") and qs.get("to"):
+                    d0 = time.mktime(time.strptime(qs["from"][0][:10], "%Y-%m-%d")); d1 = time.mktime(time.strptime(qs["to"][0][:10], "%Y-%m-%d"))
+                    if d1 < d0: d0, d1 = d1, d0
+                    days = []; t_ = d0
+                    while t_ <= d1 + 3600 and len(days) < 366:
+                        days.append(time.strftime("%Y-%m-%d", time.localtime(t_))); t_ = time.mktime(time.strptime(days[-1], "%Y-%m-%d")) + 90000   # next day (DST-safe)
+                        t_ = time.mktime(time.strptime(time.strftime("%Y-%m-%d", time.localtime(t_)), "%Y-%m-%d"))
+                for day_ in days:
+                    h = history(dict(qs, day=[day_]), limit=5000)
+                    for r in reversed(h["items"]):
+                        a = r.get("aud") or {}
+                        w.writerow([h["day"], r["time"], r["artist"], r["title"], r["folder"], r["type"], r["len"], r["scene"], r["path"], r.get("over", ""), a.get("r0", ""), a.get("r1", ""), a.get("v0", ""), a.get("v1", "")])
                 return self.send(200, ("\ufeff" + b.getvalue()).encode("utf-8"), "text/csv; charset=utf-8")
             if p == "/wave": return self.send(200, waveform(qs["path"][0]))
             if p == "/pvclip": return self.send(200, pvclip(qs["path"][0]))

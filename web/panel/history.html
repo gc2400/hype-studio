@@ -142,6 +142,8 @@ th .sub{display:block;font-weight:500;text-transform:none;letter-spacing:0;font-
       <span class="row" style="gap:4px" id="types"><button class="btn on" data-t="">All</button><button class="btn" data-t="music">Songs</button><button class="btn" data-t="jingles">Jingles</button><button class="btn" data-t="ads">Ads</button></span>
       <a class="btn" id="csv" title="Download this day as a spreadsheet (proof of play)">⬇ CSV</a><button class="btn" data-pdf="dayCard" title="Save this day as a PDF (choose &quot;Save as PDF&quot; as the printer)">⬇ PDF</button>
     </div>
+    <div class="row" style="font-size:13px"><span class="muted">Export a period</span><input type="date" id="pFrom" aria-label="Export from"><span class="muted">to</span><input type="date" id="pTo" aria-label="Export to">
+      <a class="btn" id="pCsv" title="Every item from the first to the last day (max 366 days) as a spreadsheet – the type and search above count too">⬇ CSV</a></div>
     <div class="muted" id="sum"></div>
     <div class="scroll"><table><thead><tr><th>Time</th><th>Artist – title</th><th>Folder</th><th>Type</th><th>Length</th><th>TV</th><th title="Radio listeners (own streams + Streamerr) · TV viewers, at the end of the item">Audience<span class="sub">radio • TV</span></th><th title="Radio · TV gained ▲ / lost ▼ during the item (from its start to the start of the next)">Change<span class="sub">radio • TV</span></th></tr></thead><tbody id="rows"></tbody></table></div>
   </section>
@@ -165,10 +167,18 @@ function chgCell(a) {        // Change: radio · TV, ▲ more / ▼ fewer / – 
   return `<span class="au">${one(a.r0, a.r1, 'Radio listeners')}<i></i>${one(a.v0, a.v1, 'TV viewers')}</span>`;
 }
 $('#day').value = iso(new Date());
+// 30 Dec: export a period of your own (from – to), with the type (All / Songs / Jingles / Ads) and search of the day view
+$('#pTo').value = iso(new Date()); $('#pFrom').value = iso(new Date(Date.now() - 6 * 86400000));
+function pLink() {
+  let f = $('#pFrom').value, t = $('#pTo').value; if (f && t && f > t) [f, t] = [t, f];
+  $('#pCsv').href = '../api/history.csv?from=' + f + '&to=' + t + '&type=' + TYPE + '&q=' + encodeURIComponent($('#q').value.trim());
+  $('#pCsv').download = STN().replace(/ /g, '_') + '_history_' + f + '_' + t + (TYPE ? '_' + TYPE : '') + '.csv';
+}
+['pFrom', 'pTo', 'q'].forEach(id => $('#' + id).addEventListener('input', pLink)); $('#pCsv').addEventListener('click', pLink);
 function load() {
   const day = $('#day').value, q = $('#q').value.trim();
   const qs = 'day=' + day + '&type=' + TYPE + '&q=' + encodeURIComponent(q);
-  $('#csv').href = '../api/history.csv?' + qs;
+  $('#csv').href = '../api/history.csv?' + qs; pLink();
   fetch('../api/history?' + qs).then(r => { if (r.status === 401) { location.href = '/login?next=' + encodeURIComponent(location.pathname); throw 0; } return r.json(); }).then(d => {
     let lastH = null;
     $('#rows').innerHTML = d.items.map(r => { const h = r.time.slice(0, 2), hr = lastH !== null && h !== lastH; lastH = h;
