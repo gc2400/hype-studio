@@ -1,18 +1,19 @@
 {
- "time": "2026-12-30T00:15:58",
+ "time": "2026-12-30T10:07:54",
  "result": "ok",
- "commit": "c732ff8951699924eceaa959141d0e229a63a48e",
- "subject": "Guard: a black TV picture while the music video plays on (dark video) no longer restarts OBS",
+ "commit": "771d4914c6e1f8f74cc1ea3420ed808abf9042b6",
+ "subject": "TV sync: smart correction (switch /var/lib/hype/tv_sync_smart, off by default)",
  "log": [
-  "00:15:13 update 2bbf6947 \u2192 c732ff89 \u00b7 1 file(s): engine/guard.py",
-  "00:15:13 restart hype-guard",
-  "00:15:58 installed OK \u00b7 restarted: hype-guard"
+  "10:07:09 update c732ff89 \u2192 771d4914 \u00b7 1 file(s): engine/engine.py",
+  "10:07:09 restart hype-engine@*",
+  "10:07:09 restart hype-engine",
+  "10:07:54 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
  ],
  "guard": {
-  "song": "Mabel x King Promise \u2013 All Over You",
+  "song": "KEVV X SHANS X GETAMILLI \u2013 NAMORA",
   "listeners": 6,
   "obs": true,
-  "seg_age": 1.6,
+  "seg_age": 0.5,
   "problems": [],
   "ok": true
  },
