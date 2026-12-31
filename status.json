@@ -1,19 +1,19 @@
 {
- "time": "2026-12-30T19:15:40",
+ "time": "2026-12-31T12:08:31",
  "result": "ok",
- "commit": "6cab173f5c241959ebcfe1dab16f207fa17fe712",
- "subject": "History: CSV downloads via /history_csv and /rights_csv (nginx served every .csv as a static file: 404); per station",
+ "commit": "28085823d044adb03417dee8a29240ef5f961e70",
+ "subject": "Audience: TV viewers count only for the station that had the TV (log of who has the TV; History, song reports; the last 14 days put right once)",
  "log": [
-  "19:14:55 update 76a45d8e \u2192 6cab173f \u00b7 2 file(s): engine/engine.py, web/panel/history.html",
-  "19:14:55 restart hype-engine@*",
-  "19:14:55 restart hype-engine",
-  "19:15:40 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "12:07:45 update 6cab173f \u2192 28085823 \u00b7 3 file(s): engine/audstats.py, engine/engine.py, web/panel/history.html",
+  "12:07:46 restart hype-engine@*",
+  "12:07:46 restart hype-engine",
+  "12:08:31 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
  ],
  "guard": {
-  "song": "Myke Towers \u2013 CARITA FELIZ",
-  "listeners": 5,
+  "song": "Diquenza x JayKoppig x Hekje31 \u2013 Capabel",
+  "listeners": 9,
   "obs": true,
-  "seg_age": 1.0,
+  "seg_age": 0.2,
   "problems": [],
   "ok": true
  },
