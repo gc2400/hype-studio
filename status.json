@@ -1,19 +1,19 @@
 {
- "time": "2026-12-31T20:33:51",
+ "time": "2026-12-31T21:23:56",
  "result": "ok",
- "commit": "9e8721f1e0ccc7be08326e7a635d8bdcc08f371e",
- "subject": "Browser capture at 25 fps, the same as the TV (30 fps gave jerky video: grabbed out of step + OBS dropping 1 in 6 frames)",
+ "commit": "f7be413229f0f515088bb1017f332f9ac5398d7b",
+ "subject": "Restream: one started by hand (the button) comes back after an engine restart",
  "log": [
-  "20:33:06 update b5a362af \u2192 9e8721f1 \u00b7 1 file(s): engine/hypeweb.py",
-  "20:33:06 restart hype-engine@*",
-  "20:33:06 restart hype-engine",
-  "20:33:51 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "21:23:11 update 9e8721f1 \u2192 f7be4132 \u00b7 2 file(s): engine/engine.py, engine/live.py",
+  "21:23:11 restart hype-engine@*",
+  "21:23:11 restart hype-engine",
+  "21:23:56 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
  ],
  "guard": {
-  "song": " \u2013 Dancehall latino mix 2026 BY ROBIN ROXETTE",
-  "listeners": 11,
+  "song": " \u2013 MENASA KAYAJERO VOL.1",
+  "listeners": 7,
   "obs": true,
-  "seg_age": 0.0,
+  "seg_age": 1.4,
   "problems": [],
   "ok": true
  },
