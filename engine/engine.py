@@ -5791,7 +5791,10 @@ def tv_sync_loop():
                 for k_ in list(TV_SYNC_DONE)[:-20]: TV_SYNC_DONE.pop(k_, None)
             if st_.get("end") or time.time() < st_["next"]: continue
             left = (n.get("cue_mix") or n.get("cue_end") or n.get("duration") or 0) - ((n.get("cue_start") or 0) + time.time() - n["started"])
-            if left < 35 or os.getloadavg()[0] > 14: st_["end"] = True; continue
+            if left < 35: st_["end"] = True; continue
+            if os.getloadavg()[0] > 14:      # 31 Dec: the server busy – try again in 15 s (was: this song was never checked, MENASA 21:07: picture 0.7 s behind all mix long)
+                if not st_.get("busy"): st_["busy"] = True; log.info("TV sync: server busy (load %.1f) – checked as soon as it is quieter", os.getloadavg()[0])
+                st_["next"] = time.time() + 15; continue
             c = dbc(); tvf = tv_file(c, n["path"]); kf = keyframes(c, n["path"])
             if not kf or not tvf.startswith("/srv/hype-data/tv/"): st_["end"] = True; continue
             gen0 = E.tv.gen
