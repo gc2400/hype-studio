@@ -858,3 +858,4 @@
 2026-12-30T19:15:40 ok 6cab173f History: CSV downloads via /history_csv and /rights_csv (nginx served every .csv as a static file: 404); per station
 2026-12-31T12:08:31 ok 28085823 Audience: TV viewers count only for the station that had the TV (log of who has the TV; History, song reports; the last 14 days put right once)
 2026-12-31T14:07:21 ok 8d75603e Crowd Control: songs from a rotation playlist with shuffle off (HIPHOP slots) get a battle too; only strict lists / charts stay fixed
+2026-12-31T20:20:43 ok b5a362af Media scenes: M 1 V -> M 1, old M 1 -> M 1 B, new M V (media full + video small) and V M (video full + media small)

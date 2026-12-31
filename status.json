@@ -1,20 +1,19 @@
 {
- "time": "2026-12-31T14:07:21",
+ "time": "2026-12-31T20:20:43",
  "result": "ok",
- "commit": "8d75603e48df13107045c9f854d855c5bc875102",
- "subject": "Crowd Control: songs from a rotation playlist with shuffle off (HIPHOP slots) get a battle too; only strict lists / charts stay fixed",
+ "commit": "b5a362af6851bed4b6cc63e00a5660ff90500fea",
+ "subject": "Media scenes: M 1 V -> M 1, old M 1 -> M 1 B, new M V (media full + video small) and V M (video full + media small)",
  "log": [
-  "14:06:36 update 28085823 \u2192 8d75603e \u00b7 2 file(s): engine/engine.py, engine/planner.py",
-  "14:06:36 restart hype-engine@*",
-  "14:06:36 restart hype-channels",
-  "14:06:36 restart hype-engine",
-  "14:07:21 installed OK \u00b7 restarted: hype-engine, hype-engine@*, hype-channels"
+  "20:19:57 update 8d75603e \u2192 b5a362af \u00b7 3 file(s): engine/engine.py, web/panel/index.html, web/panel/plan.html",
+  "20:19:58 restart hype-engine@*",
+  "20:19:58 restart hype-engine",
+  "20:20:43 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
  ],
  "guard": {
-  "song": "Skyla Tylaa x Kitty Amor x Ruger \u2013 Mean 2 Me",
-  "listeners": 6,
+  "song": " \u2013 Essovilla Live DJ Set Caribang Worldwide Aruba December 2025",
+  "listeners": 9,
   "obs": true,
-  "seg_age": 1.5,
+  "seg_age": 0.8,
   "problems": [],
   "ok": true
  },
