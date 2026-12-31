@@ -1625,6 +1625,10 @@ class Engine:
         if it and getattr(self.runner, "fixed", False):
             it["fixed"] = True     # from a fixed-order playlist (Top 10 countdown)
             pid_ = getattr(self.runner, "fixed_pid", None)
+            # 31 Dec (Gianno: no battle on the HIPHOP slots): only "play exactly as listed" / a chart is a real fixed list that a
+            # Crowd Control vote must not touch – a rotation playlist with shuffle off (HIPHOP, ROTATION-HIPHOP) is not
+            r_fx = c.execute("SELECT COALESCE(strict,0), COALESCE(chart,0) FROM playlists WHERE id=?", (pid_,)).fetchone() if pid_ else None
+            it["fixed_list"] = bool(not r_fx or r_fx[0] or r_fx[1])
             if pid_ and (c.execute("SELECT COALESCE(chart,0) FROM playlists WHERE id=?", (pid_,)).fetchone() or [0])[0]: it["chart_pid"] = pid_
         if it: it["hour_k"] = list(planner.runner_key(at))    # which clock run (hour / show) picked it - kept at the top of the hour
         if not it: it = self.picker.next(c, self.avoid())     # nothing in the clocks: built-in test clock
@@ -2190,7 +2194,7 @@ class Engine:
     def vote_cands(self):
         """The 2 options: the first two songs of the hour plan in Up next (not yours, no fixed-time item, no Top 10 countdown),
         with nothing but jingles before the first. None when Up next doesn't start that way."""
-        ok = lambda p_: p_.get("src") == "clock" and p_.get("section") == "music" and not p_.get("event") and not p_.get("fixed") and not p_.get("hour_T") and not is_mixf(p_.get("folder"))
+        ok = lambda p_: p_.get("src") == "clock" and p_.get("section") == "music" and not p_.get("event") and not (p_.get("fixed") and p_.get("fixed_list", True)) and not p_.get("hour_T") and not is_mixf(p_.get("folder"))
         ia = None
         for i, p_ in enumerate(self.plan):
             if ok(p_): ia = i; break
