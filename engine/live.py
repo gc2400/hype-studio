@@ -95,6 +95,10 @@ class Live:
                 if d.get("with_live"):
                     try: self.restream(k, True)
                     except Exception as e: log.warning("restream %s: %s", k, e)
+        for k in list(self.st.get("rest_manual") or []):     # 31 Dec: a restream started by hand (without LIVE) runs on after an engine restart
+            if k in self.dests() and k not in self.rest:
+                try: self.restream(k, True, manual=True); log.info("restream %s: on again after the restart", k)
+                except Exception as e: log.warning("restream %s: %s", k, e)
     # ---------- which station you go LIVE on (Broadcast → station): Hype Radio (None) or a theme station ----------
     # The studio mix goes into THAT station's radio engine (its own harbor port), its music comes back to the Mixcast
     # ("return-<id>"), its LIVE switch is used; Hype Radio keeps playing its own programme. The TV follows the station
@@ -464,8 +468,11 @@ class Live:
             key = d.get("key") if d.get("key") and "•" not in d.get("key") else old.get("key", "")
             clean[k] = {"name": (d.get("name") or k)[:40], "url": (d.get("url") or "").strip(), "key": key, "with_live": bool(d.get("with_live"))}
         save(RESTREAM, {"dests": clean}, 0o600)
-    def restream(self, k, on):
+    def restream(self, k, on, manual=False):
         d = self.dests().get(k)
+        if manual:      # remember the ones you switch by hand (the button), so they come back after an engine restart
+            m = set(self.st.get("rest_manual") or [])
+            (m.add if on else m.discard)(k); self.st["rest_manual"] = sorted(m); save(STATE, self.st)
         if on and d and d.get("url"):
             if k in self.rest and self.rest[k].alive(): return
             target = d["url"].rstrip("/") + ("/" + d["key"] if d.get("key") else "")

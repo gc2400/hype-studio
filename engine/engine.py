@@ -5164,7 +5164,7 @@ class H(BaseHTTPRequestHandler):
                 elif a == "rec_start": L.start_rec("manual")
                 elif a == "rec_stop": L.stop_rec()
                 elif a == "new_key": L.new_studio_key()
-                elif a == "restream": L.restream(d["key"], bool(d.get("on")))
+                elif a == "restream": L.restream(d["key"], bool(d.get("on")), manual=True)
                 elif a == "settings": L.settings(d)
                 else: return self.send(404, {"error": "unknown"})
                 return self.send(200, dict(L.status(), ok=True))
