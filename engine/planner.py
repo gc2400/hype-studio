@@ -395,7 +395,7 @@ class ClockRunner:
         if not sl: return None
         for _ in range(len(sl) * 3):
             if st[0] >= len(sl):
-                if self.mix_key == key: return None          # this hour already had its mix: no 2nd round (the engine fills with songs)
+                if self.mix_key == key and not mix_only(c, cid): return None          # this hour already had its mix: no 2nd round (the engine fills with songs)
                 st[0] = 0                                    # clock done: run it again
             kind, ref, amount, start = sl[st[0]]
             if st[1] == 0:
@@ -463,9 +463,26 @@ class ClockRunner:
                 if r_b and r_b[0]: brands.add(r_b[0].strip().lower())
         st[2] = False
         if path and kind in ("playlist", "folder") and is_mixf((c.execute("SELECT folder FROM items WHERE path=?", (path,)).fetchone() or [""])[0]):
-            if self.mix_key == key: st[0] += 1; st[1] = 0; return "_SKIP_"   # only 1 mixtape per hour
+            if self.mix_key == key and not mix_only(c, cid): st[0] += 1; st[1] = 0; return "_SKIP_"   # only 1 mixtape per hour
             self.mix_key = key
         return path
+
+def mix_only(c, cid):
+    """31 Dec (Gianno: non-stop mixtapes for New Year): an hour plan whose music slots are ALL mix folders may play one mixtape
+    after the other (no "1 mixtape per hour" – that rule is for hour plans that mix songs and a mixtape)."""
+    refs = [(k, r) for k, r, _a, _s in slots(c, cid) if k in ("playlist", "folder")]
+    if not refs: return False
+    for k, r in refs:
+        if k == "folder" and not is_mixf(r): return False
+        if k == "playlist":
+            if not str(r).isdigit(): return False
+            src = c.execute("SELECT kind, ref FROM playlist_sources WHERE playlist_id=?", (int(r),)).fetchall()
+            if not src: return False
+            for k2, r2 in src:            # mix folders, or single mixtapes (a playlist in your own order)
+                if k2 == "folder" and is_mixf(r2): continue
+                if k2 in ("song", "file") and is_mixf((c.execute("SELECT folder FROM items WHERE path=?", (r2,)).fetchone() or [""])[0]): continue
+                return False
+    return True
 
 def save_clock_state(c, cid, i, left, first):
     c.execute("INSERT OR REPLACE INTO clock_state VALUES(?,?,?,?,?)", (cid, i, left, int(bool(first)), time.time())); c.commit()
