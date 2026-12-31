@@ -863,3 +863,4 @@
 2026-12-31T21:23:56 ok f7be4132 Restream: one started by hand (the button) comes back after an engine restart
 2026-12-31T21:27:49 ok 64000ea0 TV sync: a video with keyframes far apart (mixes, every ~6 s) can be put right too - aim just before its next keyframe
 2026-12-31T22:49:43 ok e79891e7 Browser: a tab that was full screen goes full screen again when you come back to it (Chrome leaves full screen on a tab switch)
+2026-12-31T23:04:08 ok d66defb2 Browser tabs: the close button (x) was cut off on tabs with a long title - title shortened, x always visible

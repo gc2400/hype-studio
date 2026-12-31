@@ -1,19 +1,17 @@
 {
- "time": "2026-12-31T22:49:43",
+ "time": "2026-12-31T23:04:08",
  "result": "ok",
- "commit": "e79891e76d2dae8f425b1803fb9f7481eb32daa2",
- "subject": "Browser: a tab that was full screen goes full screen again when you come back to it (Chrome leaves full screen on a tab switch)",
+ "commit": "d66defb2b92a2346258d0864d9f7ef7136c9e107",
+ "subject": "Browser tabs: the close button (x) was cut off on tabs with a long title - title shortened, x always visible",
  "log": [
-  "22:48:57 update 64000ea0 \u2192 e79891e7 \u00b7 2 file(s): engine/engine.py, engine/hypeweb.py",
-  "22:48:57 restart hype-engine@*",
-  "22:48:57 restart hype-engine",
-  "22:49:43 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "23:04:08 update e79891e7 \u2192 d66defb2 \u00b7 1 file(s): web/panel/browser.js",
+  "23:04:08 installed OK \u00b7 restarted: nothing (pages reload by themselves)"
  ],
  "guard": {
   "song": " \u2013 TribalKush x Tomorrowland Mix 2",
-  "listeners": 5,
+  "listeners": 7,
   "obs": true,
-  "seg_age": 1.1,
+  "seg_age": 1.7,
   "problems": [],
   "ok": true
  },
