@@ -5805,7 +5805,10 @@ def tv_sync_loop():
             title = "%s – %s" % (n.get("artist"), n.get("title"))
             if not r or not r.get("ok"):
                 st_["tries"] = st_.get("tries", 0) + 1; st_["next"] = time.time() + 8
-                if st_["tries"] >= 3: st_["end"] = True; log.info("TV sync: %s – not measurable (dark / still picture), left as it is", title)
+                if st_["tries"] >= 3:
+                    if left > 120:      # 31 Dec: a long video (a mix): not measurable now – measure again in a minute (MENASA 21:28: "not measurable", 10 s later it was: 585 ms behind)
+                        st_["tries"] = 0; st_["next"] = time.time() + 60; log.info("TV sync: %s – not measurable now, again in 1 min", title)
+                    else: st_["end"] = True; log.info("TV sync: %s – not measurable (dark / still picture), left as it is", title)
                 continue
             ms = r["ms"]
             if abs(ms) < TV_SYNC["min_ms"]:
