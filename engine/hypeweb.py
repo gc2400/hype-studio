@@ -118,16 +118,38 @@ def tabs():
         cur = _page()["id"]
         return [{"id": p["id"], "title": (p.get("title") or p.get("url") or "")[:60], "url": p.get("url", ""), "on": p["id"] == cur} for p in _pages()]
     except Exception: return []
+FS_MARK = ("(()=>{document.querySelectorAll('[data-hype-fs]').forEach(e=>e.removeAttribute('data-hype-fs'));"
+           "const f=document.fullscreenElement;if(f)f.setAttribute('data-hype-fs','1');return !!f})()")
+FS_ARM = ("(()=>{const e=document.querySelector('[data-hype-fs]');if(!e||document.fullscreenElement)return false;"
+          "const eat=ev=>{ev.preventDefault();ev.stopImmediatePropagation()};"
+          "addEventListener('mousedown',ev=>{eat(ev);e.requestFullscreen().catch(()=>{})},{capture:true,once:true});"
+          "addEventListener('mouseup',eat,{capture:true,once:true});addEventListener('click',eat,{capture:true,once:true});return true})()")
+def _fs_mark():
+    """31 Dec (Gianno): Chrome leaves full screen when you go to another tab. Before the switch, mark what was full screen in this tab..."""
+    try: cdp("Runtime.evaluate", {"expression": FS_MARK})
+    except Exception: pass
+def _fs_back():
+    """...and when you come back to a tab, it goes full screen again. Chrome only allows that after a real click: a one-time
+    catcher takes the next click (the page itself never sees it) and asks for full screen; then one click in the corner."""
+    try:
+        p = _page(); time.sleep(0.3)
+        r = cdp("Runtime.evaluate", {"expression": FS_ARM, "returnByValue": True}, p)
+        if not (r.get("result") or {}).get("value"): return
+        for t in ("mousePressed", "mouseReleased"):
+            cdp("Input.dispatchMouseEvent", {"type": t, "x": 2, "y": 2, "button": "left", "clickCount": 1}, p)
+    except Exception as e: log.info("web tab: full screen again: %s", e)
 def tab(tid):
     ST["t_use"] = time.time()
-    if any(p["id"] == tid for p in _pages()): ST["cur"] = tid; _activate(tid)
+    if any(p["id"] == tid for p in _pages()):
+        if tid != ST.get("cur"): _fs_mark()
+        ST["cur"] = tid; _activate(tid); _fs_back()
 def tab_close(tid):
     ST["t_use"] = time.time(); pages = _pages()
     if len(pages) <= 1: return nav("https://www.google.com/")       # the last tab stays (a blank start page)
     urllib.request.urlopen(urllib.request.Request(CDP + "/json/close/" + tid), timeout=3).read()
-    if ST.get("cur") == tid: ST["cur"] = None; time.sleep(0.3); _activate(_page()["id"])
+    if ST.get("cur") == tid: ST["cur"] = None; time.sleep(0.3); _activate(_page()["id"]); _fs_back()
 def tab_new(url="https://www.google.com/"):
-    ST["t_use"] = time.time()
+    ST["t_use"] = time.time(); _fs_mark()
     r = json.loads(urllib.request.urlopen(urllib.request.Request(CDP + "/json/new?" + urllib.parse.quote(url, safe=":/?=&%"), method="PUT"), timeout=5).read())
     SEEN.add(r["id"]); ST["cur"] = r["id"]; _activate(r["id"])
 
