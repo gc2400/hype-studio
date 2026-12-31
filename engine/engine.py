@@ -73,6 +73,7 @@ def dbc():
         if "over" not in [r[1] for r in c.execute("PRAGMA table_info(asrun)")]: c.execute("ALTER TABLE asrun ADD COLUMN over TEXT")   # "+ ID …" over the intro (History)
         c.execute("CREATE INDEX IF NOT EXISTS asrun_path ON asrun(path)"); c.execute("CREATE INDEX IF NOT EXISTS asrun_started ON asrun(started)")
         c.execute("CREATE TABLE IF NOT EXISTS aud_samples(t REAL PRIMARY KEY, r INT, p INT, tv INT)")
+        c.execute("CREATE TABLE IF NOT EXISTS tv_owner(t REAL PRIMARY KEY, ch TEXT)")     # 31 Dec: which station had the TV from when ('' = Hype Radio)
         if "cue_check" not in [r[1] for r in c.execute("PRAGMA table_info(items)")]: c.execute("ALTER TABLE items ADD COLUMN cue_check INT DEFAULT 0")
         _ic = [r[1] for r in c.execute("PRAGMA table_info(items)")]
         for _col, _typ in (("tempo", "REAL"), ("tempo_src", "TEXT"), ("tempo_pending", "INT DEFAULT 0")):   # Library → Tempo (27 Nov)
@@ -4428,9 +4429,31 @@ def stats_jobs_safe():
             try: stats_jobs()
             except Exception as e: log.warning("audience stats %s: %s", ch_["id"], e)
             finally: TL.ch = None
+def fix_tv_plays():
+    """31 Dec, once per station: the plays already counted (14 days) get TV numbers only where their station had the TV –
+    before today by the TV block grid (as it is set now). Hype Radio's plays in a station's block lose them, the station's gain them."""
+    me_ = getattr(TL, "ch", None) or ""; flag = "/var/lib/hype/tvplays_fix_%s" % (me_ or "main")
+    if os.path.exists(flag): return
+    now = time.time(); c = audstats.db()
+    rows = c.execute("SELECT t, end FROM plays WHERE src='h' AND t >= ? AND r0 IS NOT NULL", (now - 15 * 86400,)).fetchall()
+    if rows:
+        t_lo = min(r[0] for r in rows) - 60; own_ = tv_owners(t_lo, now + 60); TL.ch = None
+        try: vs = audstats.heard("tv", t_lo, now)
+        finally: TL.ch = me_ or None
+        n_on = n_off = 0
+        for t, end in rows:
+            end = end or t
+            if tv_owner_at(own_, t + 3) == me_ and tv_owner_at(own_, end - 3) == me_:
+                if me_: c.execute("UPDATE plays SET v0=?, v1=? WHERE t=?", (audstats.count_at(vs, t + 3), audstats.count_at(vs, end - 3), t))
+                n_on += 1
+            else: c.execute("UPDATE plays SET v0=NULL, v1=NULL WHERE t=?", (t,)); n_off += 1
+        c.commit(); log.info("TV numbers per play put right (%s): %d on TV, %d not", me_ or "Hype Radio", n_on, n_off)
+    c.close(); open(flag, "w").close()
 def stats_jobs():
     """Every 5 min: (1) each song that has ended -> one play row with the audience when listeners started to hear it and at
     its end (History → Audience → Songs); (2) the audience per 5 minutes (→ By time); (3) once: Hype Live's history."""
+    try: fix_tv_plays()
+    except Exception as e: log.warning("TV numbers per play: %s", e)
     now = time.time(); c = dbc()
     # 1. plays
     _, last = audstats.own_since("plays"); t_from = max(last or 0, now - 14 * 86400) + 1
@@ -4440,7 +4463,12 @@ def stats_jobs():
     smp = c.execute("SELECT t, r, p, tv FROM aud_samples WHERE t >= ? ORDER BY t", (t_from - 120,)).fetchall()
     # 20 Nov: per device – who heard the start and who heard the end, each with its own stream's delay (MP3 ~4 s, HLS ~15 s),
     # so a listener who leaves lands on the song he left on (not on the next one, as with the 15 s total + one fixed delay)
-    rs = audstats.heard("radio", t_from - 86400, now); vs = audstats.heard("tv", t_from - 86400, now)
+    rs = audstats.heard("radio", t_from - 86400, now)
+    # 31 Dec: TV viewers are counted in Hype Radio's statistics (one TV); a play gets TV numbers only when ITS station had the TV
+    me_ = getattr(TL, "ch", None) or ""; TL.ch = None
+    try: vs = audstats.heard("tv", t_from - 86400, now)
+    finally: TL.ch = me_ or None
+    own_ = tv_owners(t_from - 86400, now + 60)
     out = []
     for k, (st, ar, ti, path, ln) in enumerate(rows):
         if st < t_from or not re.match(r"music(-[a-z0-9_]+)?/", path or "") or "/RECORDINGS/" in "/" + (path or ""): continue     # mixes count too (20 Nov); music-<channel>/ too
@@ -4454,6 +4482,7 @@ def stats_jobs():
         p0 = aud_at(smp, st + AUD_LAG, pub=True) or 0; p1 = aud_at(smp, end + AUD_LAG, pub=True) or 0       # Streamerr (public relay): only its total
         r0 = audstats.count_at(rs, st + 3) + p0; r1 = audstats.count_at(rs, end - 3) + p1
         v0 = audstats.count_at(vs, st + 3); v1 = audstats.count_at(vs, end - 3)
+        if tv_owner_at(own_, st + 3) != me_ or tv_owner_at(own_, end - 3) != me_: v0 = v1 = None     # not on TV (another station had it)
         out.append((st, end, ar or "", ti or "", path, r0, r1, v0, v1, None, "h"))
     audstats.add_plays(out)
     # 2. 5-minute points
@@ -4524,11 +4553,20 @@ def history(qs, limit=2000):
     rows = c.execute("""SELECT a.started, a.path, a.artist, a.title, a.folder, a.mode, a.scene, i.section,
                         COALESCE(i.cue_mix, i.duration, 0) - COALESCE(i.cue_start, 0), a.over FROM asrun a LEFT JOIN items i ON i.path = a.path
                         WHERE a.started >= ? AND a.started < ? ORDER BY a.started DESC LIMIT ?""", (t0, t1, limit)).fetchall()
+    own_ = tv_owners(t0 - 3600, t1 + 3600); me_ = getattr(TL, "ch", None) or CH or ""     # 31 Dec: TV numbers only while this station had the TV
+    smp_m = []
+    if me_:
+        try: smp_m = sqlite3.connect(DB, timeout=30).execute("SELECT t, r, p, tv FROM aud_samples WHERE t >= ? AND t < ? ORDER BY t", (t0 - 120, t1 + 3600)).fetchall()
+        except Exception: smp_m = []
     for k_, (st, path, ar, ti, fo, mo, sc, sec, ln, ov) in enumerate(rows):
         # audience when it started and when the next item started (newest first: the next item is the row before)
         end = rows[k_ - 1][0] if k_ > 0 else (c.execute("SELECT MIN(started) FROM asrun WHERE started > ?", (st,)).fetchone() or [None])[0]
         a0 = aud_at(smp, st + AUD_LAG); a1 = aud_at(smp, (end if end else time.time()) + AUD_LAG) if (end or time.time() - st > 20) else None
         aud = {"r0": a0[0], "r1": a1[0], "v0": a0[1], "v1": a1[1], "live": end is None} if a0 and a1 else None
+        if aud and (tv_owner_at(own_, st + AUD_LAG) != me_ or tv_owner_at(own_, (end or time.time()) + AUD_LAG - 3) != me_): aud.update(v0=None, v1=None)
+        elif aud and me_ and smp_m:       # a station on TV: the viewers from Hype Radio's samples (the one TV count)
+            m0 = aud_at(smp_m, st + AUD_LAG); m1 = aud_at(smp_m, (end if end else time.time()) + AUD_LAG)
+            aud.update(v0=m0[1] if m0 else None, v1=m1[1] if m1 else None)
         sec = sec or ("jingles" if re.match(r"jingles(-[a-z0-9]+)?/", path or "") else "ads" if (path or "").startswith("ads/") else "music")
         if typ and sec != typ: continue
         if q and q not in f"{ar} {ti} {fo}".lower(): continue
@@ -5353,6 +5391,7 @@ def tv_handover(old, new, ready=None):
     for x in (old, new):
         if x: ports[x] = int(chancfg.get(x)["telnet"])
     TVF.update(ch=new, started=None, pre=None, fail=0, since=time.time(), now=None)
+    tv_owner_log(new)
     for i in range(1, 13):
         f = i / 12.0
         tv_level(ports[new], f)
@@ -5556,9 +5595,38 @@ def tv_start_block():
         w = tv_want()
         if w: TVF.update(ch=w, since=time.time()); log.info("engine start: the TV is %s's now (TV block)", (chancfg.get(w) or {}).get("name", w))
     except Exception as e: log.warning("engine start TV block: %s", e)
+def tv_owner_log(ch):
+    """31 Dec (Gianno: in a station's TV block the TV viewers who came / left were put on Hype Radio's songs): every change of
+    who has the TV is written down, so History and the audience reports give TV numbers only to the station that had the TV."""
+    try:
+        c = sqlite3.connect(DB, timeout=30); c.execute("INSERT OR REPLACE INTO tv_owner VALUES(?,?)", (time.time(), ch or "")); c.commit(); c.close()
+    except Exception as e: log.warning("TV owner log: %s", e)
+def tv_owners(t0, t1):
+    """[(from, station)] covering t0 … t1 ('' = Hype Radio). Before the first entry (31 Dec): the TV block grid as it is set now."""
+    try:
+        c = sqlite3.connect(DB, timeout=30)
+        rows = c.execute("SELECT t, ch FROM tv_owner WHERE t < ? ORDER BY t", (t1,)).fetchall(); c.close()
+    except Exception: rows = []
+    first = rows[0][0] if rows else t1
+    keep = [r for r in rows if r[0] >= t0]; before = [r for r in rows if r[0] < t0]
+    out = ([before[-1]] if before else []) + keep
+    if t0 < first:                                     # before the log: the grid, hour by hour
+        grid = tv_blocks()["grid"]; t_ = t0 - (t0 % 3600); g = []
+        while t_ < min(first, t1):
+            lt = time.localtime(t_); w = grid.get("%d-%d" % (lt.tm_wday, lt.tm_hour)) or ""
+            g.append((t_, "" if w == "main" else w)); t_ += 3600
+        out = g + [r for r in out if r[0] >= first]
+    return out
+def tv_owner_at(owners, t):
+    ch = None
+    for t_, c_ in owners:
+        if t_ <= t: ch = c_
+        else: break
+    return ch if ch is not None else ""
 def tv_follow_loop():
     time.sleep(10)
-    cur_ = TVF["ch"]                # (after an engine restart: the station that has the TV now – tv_start_block – has the sound)
+    cur_ = TVF["ch"]
+    tv_owner_log(cur_)                # (after an engine restart: the station that has the TV now – tv_start_block – has the sound)
     tv_level(LIQ_PORT, 0.0 if cur_ else 1.0)
     tv_logo(cur_)                   # (its logo; fades only if OBS had another file)
     def keep_prep():                # the Keep listening scene + the cards' zoom videos, one after the other (quietly, at nice 15)

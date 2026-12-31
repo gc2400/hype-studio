@@ -161,11 +161,11 @@ let TYPE = '', T = null;
 // audience change during an item: R = radio (own streams + Streamerr), TV = viewers; ▲ more, ▼ fewer, – no change (hover: from → to)
 function audCell(a) {        // Audience: radio · TV at the end of the item (now, for the item on air)
   if (!a) return '';
-  return `<span class="au" title="Radio listeners · TV viewers${a.live ? ' now' : ' at the end'}"><b>${a.r1}</b><i></i><b>${a.v1}</b></span>`;
+  return `<span class="au" title="Radio listeners · TV viewers${a.live ? ' now' : ' at the end'}"><b>${a.r1}</b><i></i><b${a.v1 == null ? ' title="Not on TV: another station had the TV"' : ''}>${a.v1 ?? '–'}</b></span>`;
 }
 function chgCell(a) {        // Change: radio · TV, ▲ more / ▼ fewer / – no change during the item (hover: from → to)
   if (!a) return '';
-  const one = (x0, x1, nm) => { const d = x1 - x0, c = d > 0 ? 'up' : d < 0 ? 'dn' : 'eq';
+  const one = (x0, x1, nm) => { if (x0 == null || x1 == null) return `<b class="eq" title="${nm}: not on TV (another station had the TV)">–</b>`; const d = x1 - x0, c = d > 0 ? 'up' : d < 0 ? 'dn' : 'eq';
     return `<b class="${c}" title="${nm}: ${x0} → ${x1}${a.live ? ' (so far)' : ''}">${d > 0 ? '▲' + d : d < 0 ? '▼' + (-d) : '–'}</b>`; };
   return `<span class="au">${one(a.r0, a.r1, 'Radio listeners')}<i></i>${one(a.v0, a.v1, 'TV viewers')}</span>`;
 }

@@ -295,16 +295,21 @@ def _lt(t): lt = time.localtime(t); return lt.tm_wday, lt.tm_hour
 def _norms(c, t1, days=90):
     """The normal radio / TV change of a song per (source, weekday, hour), over the plays of the last 90 days before t1.
     A slot with few plays falls back to that hour on any day, then to the source's overall average."""
+    # 31 Dec: TV only counts plays that were on TV (v0 / v1 NULL = another station had the TV: Hype Radio's songs in a station's
+    # TV block, a station's songs outside it) – radio and TV each have their own number of plays
     acc = {}
     for t, r0, r1, v0, v1, src in c.execute("SELECT t, r0, r1, v0, v1, src FROM plays WHERE t >= ? AND t < ? AND r0 IS NOT NULL", (t1 - days * 86400, t1)):
-        d, h = _lt(t); dr = (r1 or 0) - (r0 or 0); dv = (v1 or 0) - (v0 or 0) if v0 is not None and v1 is not None else 0
+        d, h = _lt(t); dr = (r1 or 0) - (r0 or 0); hv = v0 is not None and v1 is not None; dv = (v1 - v0) if hv else 0
         for k in ((src, d, h), (src, None, h), (src, None, None)):
-            a = acc.setdefault(k, [0, 0.0, 0.0]); a[0] += 1; a[1] += dr; a[2] += dv
+            a = acc.setdefault(k, [0, 0.0, 0, 0.0]); a[0] += 1; a[1] += dr
+            if hv: a[2] += 1; a[3] += dv
     def norm(src, d, h):
+        r_ = v_ = None
         for k, need in (((src, d, h), 3), ((src, None, h), 3), ((src, None, None), 1)):
             a = acc.get(k)
-            if a and a[0] >= need: return a[1] / a[0], a[2] / a[0]
-        return 0.0, 0.0
+            if r_ is None and a and a[0] >= need: r_ = a[1] / a[0]
+            if v_ is None and a and a[2] >= need: v_ = a[3] / a[2]
+        return r_ or 0.0, v_ or 0.0
     return norm
 
 
@@ -319,7 +324,7 @@ def _plays(days, t0=None, t1=None):
     for t, end, ar, ti, r0, r1, v0, v1, fire, src in rows:
         d, h = _lt(t); nr, nv = norm(src, d, h)
         out.append({"t": t, "len": round((end or t) - t), "artist": ar or "", "title": ti or "", "src": src, "fire": fire,
-                    "radio": round((r1 or 0) - (r0 or 0) - nr, 2), "tv": round(((v1 or 0) - (v0 or 0) if v0 is not None and v1 is not None else 0) - nv, 2),
+                    "radio": round((r1 or 0) - (r0 or 0) - nr, 2), "tv": round(v1 - v0 - nv, 2) if v0 is not None and v1 is not None else None,
                     "r0": r0, "r1": r1, "v0": v0, "v1": v1})
     return out
 
@@ -331,16 +336,17 @@ def songs(days=30, by="song", t0=None, t1=None):
         keys = [p["artist"].strip()] if by != "artist" else [a.strip() for a in ART_SPLIT.split(p["artist"] or "") if a.strip()]
         for k0 in keys or [""]:
             k = (k0 + " – " + p["title"]) if by != "artist" else k0
-            x = g.setdefault(k.lower(), {"name": k, "artist": p["artist"], "title": p["title"] if by != "artist" else "", "plays": 0, "radio": 0.0, "tv": 0.0, "fire": 0, "fired": 0, "last": 0})
+            x = g.setdefault(k.lower(), {"name": k, "artist": p["artist"], "title": p["title"] if by != "artist" else "", "plays": 0, "radio": 0.0, "tv": 0.0, "tvn": 0, "fire": 0, "fired": 0, "last": 0})
             if p["t"] >= x["last"]:      # the newest play's spelling (imported AzuraCast plays are often ALL CAPS)
                 x["name"] = k; x["artist"] = p["artist"]
                 if by != "artist": x["title"] = p["title"]
-            x["plays"] += 1; x["radio"] += p["radio"]; x["tv"] += p["tv"]; x["last"] = max(x["last"], p["t"])
+            x["plays"] += 1; x["radio"] += p["radio"]; x["last"] = max(x["last"], p["t"])
+            if p["tv"] is not None: x["tv"] += p["tv"]; x["tvn"] += 1
             if p["fire"] is not None: x["fire"] += p["fire"]; x["fired"] += 1
     out = []
     for k, x in g.items():
         if x["plays"] < 3: continue
-        r, v = x["radio"] / x["plays"], x["tv"] / x["plays"]; f = x["fire"] / x["fired"] if x["fired"] else None
+        r, v = x["radio"] / x["plays"], (x["tv"] / x["tvn"] if x["tvn"] else 0.0); f = x["fire"] / x["fired"] if x["fired"] else None
         out.append({"key": k, "name": x["name"], "artist": x["artist"] if by != "artist" else x["name"], "title": x["title"], "plays": x["plays"], "radio": round(r, 2), "tv": round(v, 2), "fire": round(f, 1) if f is not None else None,
                     "score": round(r + v + 0.5 * (f or 0), 2), "last": int(x["last"])})
     out.sort(key=lambda x: -x["score"])
@@ -354,12 +360,13 @@ def scores(days=90):
     g = {}
     for p in _plays(days):
         k = ((p["artist"] or "").strip() + " – " + (p["title"] or "").strip()).lower()
-        x = g.setdefault(k, [0, 0.0, 0.0, 0.0, 0])
-        x[0] += 1; x[1] += p["radio"]; x[2] += p["tv"]
+        x = g.setdefault(k, [0, 0.0, 0.0, 0.0, 0, 0])
+        x[0] += 1; x[1] += p["radio"]
+        if p["tv"] is not None: x[2] += p["tv"]; x[5] += 1
         if p["fire"] is not None: x[3] += p["fire"]; x[4] += 1
     out = {}
-    for k, (n, r, v, f, nf) in g.items():
-        r, v = r / n, v / n; f = f / nf if nf else None
+    for k, (n, r, v, f, nf, nv) in g.items():
+        r, v = r / n, (v / nv if nv else 0.0); f = f / nf if nf else None
         out[k] = {"plays": n, "radio": round(r, 2), "tv": round(v, 2), "fire": round(f, 1) if f is not None else None, "score": round(r + v + 0.5 * (f or 0), 2)}
     return {"days": days, "songs": out}
 
@@ -378,7 +385,7 @@ def plays_csv(days=90, t0=None, t1=None):
     w.writerow(["date", "time", "artist", "title", "length_s", "radio_start", "radio_end", "radio_vs_normal", "tv_start", "tv_end", "tv_vs_normal", "fire", "source"])
     for p in _plays(days, t0, t1):
         w.writerow([time.strftime("%Y-%m-%d", time.localtime(p["t"])), time.strftime("%H:%M:%S", time.localtime(p["t"])), p["artist"], p["title"], p["len"],
-                    p["r0"], p["r1"], p["radio"], p["v0"], p["v1"], p["tv"], p["fire"] if p["fire"] is not None else "", "Hype Studio" if p["src"] == "h" else "AzuraCast"])
+                    p["r0"], p["r1"], p["radio"], p["v0"], p["v1"], p["tv"] if p["tv"] is not None else "", p["fire"] if p["fire"] is not None else "", "Hype Studio" if p["src"] == "h" else "AzuraCast"])
     return f.getvalue()
 
 
