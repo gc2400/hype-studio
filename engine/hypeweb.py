@@ -64,9 +64,9 @@ def start():
                 subprocess.run(["systemd-run", "--unit=hype-webcap", "--collect", "-p", "Restart=always", "-p", "RestartSec=2", "-p", "Nice=5",
                                 "--setenv=DISPLAY=" + DISPLAY, "--setenv=PULSE_SERVER=unix:/run/user/%d/pulse/native" % u,
                                 "/usr/bin/ffmpeg", "-hide_banner", "-loglevel", "error", "-nostdin", "-vaapi_device", "/dev/dri/renderD128",
-                                "-thread_queue_size", "512", "-f", "x11grab", "-draw_mouse", "0", "-framerate", "30", "-video_size", "%dx%d" % (W, H), "-i", DISPLAY,
+                                "-thread_queue_size", "512", "-f", "x11grab", "-draw_mouse", "0", "-framerate", "25", "-video_size", "%dx%d" % (W, H), "-i", DISPLAY,
                                 "-thread_queue_size", "512", "-f", "pulse", "-i", "web.monitor",
-                                "-vf", "format=nv12,hwupload", "-c:v", "h264_vaapi", "-b:v", "5M", "-maxrate", "5M", "-g", "30", "-bf", "0",
+                                "-vf", "format=nv12,hwupload", "-c:v", "h264_vaapi", "-b:v", "5M", "-maxrate", "5M", "-g", "25", "-bf", "0",
                                 "-c:a", "libopus", "-b:a", "160k", "-ar", "48000", "-ac", "2", "-f", "rtsp", "-rtsp_transport", "tcp", URL_RTSP],
                                capture_output=True, text=True, timeout=20)
             ST["on"] = True; log.info("web browser started")
