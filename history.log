@@ -862,3 +862,4 @@
 2026-12-31T20:33:51 ok 9e8721f1 Browser capture at 25 fps, the same as the TV (30 fps gave jerky video: grabbed out of step + OBS dropping 1 in 6 frames)
 2026-12-31T21:23:56 ok f7be4132 Restream: one started by hand (the button) comes back after an engine restart
 2026-12-31T21:27:49 ok 64000ea0 TV sync: a video with keyframes far apart (mixes, every ~6 s) can be put right too - aim just before its next keyframe
+2026-12-31T22:49:43 ok e79891e7 Browser: a tab that was full screen goes full screen again when you come back to it (Chrome leaves full screen on a tab switch)

@@ -1,19 +1,19 @@
 {
- "time": "2026-12-31T21:27:49",
+ "time": "2026-12-31T22:49:43",
  "result": "ok",
- "commit": "64000ea082ddfcb91f987f93ecb6974eee942503",
- "subject": "TV sync: a video with keyframes far apart (mixes, every ~6 s) can be put right too - aim just before its next keyframe",
+ "commit": "e79891e76d2dae8f425b1803fb9f7481eb32daa2",
+ "subject": "Browser: a tab that was full screen goes full screen again when you come back to it (Chrome leaves full screen on a tab switch)",
  "log": [
-  "21:27:04 update f7be4132 \u2192 64000ea0 \u00b7 1 file(s): engine/engine.py",
-  "21:27:04 restart hype-engine@*",
-  "21:27:04 restart hype-engine",
-  "21:27:49 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "22:48:57 update 64000ea0 \u2192 e79891e7 \u00b7 2 file(s): engine/engine.py, engine/hypeweb.py",
+  "22:48:57 restart hype-engine@*",
+  "22:48:57 restart hype-engine",
+  "22:49:43 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
  ],
  "guard": {
-  "song": " \u2013 MENASA KAYAJERO VOL.1",
-  "listeners": 7,
+  "song": " \u2013 TribalKush x Tomorrowland Mix 2",
+  "listeners": 5,
   "obs": true,
-  "seg_age": 1.5,
+  "seg_age": 1.1,
   "problems": [],
   "ok": true
  },
