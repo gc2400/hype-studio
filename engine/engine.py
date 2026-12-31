@@ -5762,6 +5762,8 @@ def tv_sync_fix(n, tvf, kf, ms):
     a plain seek lands 0.2-0.37 s off – 4 Dec). The sound is never touched."""
     cue = n.get("cue_start") or 0
     cs_v = cue + (time.time() - n["started"]) + 2.0            # a 'cue point' ~2 s ahead: preload() takes the keyframe after it
+    k_ = next((x for x in kf if x >= cs_v + 0.3), None)        # 31 Dec: mixes have a keyframe only every ~6 s – aim just before the next one
+    if k_ is not None and k_ - cs_v > 3 and k_ - cs_v < 15: cs_v = k_ - 0.3      # (was: "no keyframe to restart on", MENASA 21:23)
     E.tv.preload(tvf, cs_v, kf)
     pre = getattr(E.tv, "pre", None)
     if not pre or pre.get("file") != tvf: log.info("TV sync: no keyframe to restart on – left as it is"); return False
