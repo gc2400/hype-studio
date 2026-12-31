@@ -90,6 +90,8 @@ def watch(is_on_air):
             ST["air"] = bool(is_on_air())
             if ST["on"] and not ST["air"] and time.time() - ST["t_use"] > IDLE_STOP: stop("stopped (30 min not used)")
             elif ST["on"] and not running() and not ST["starting"]: ST["on"] = False
+            elif not ST["on"] and not ST["starting"] and running() and _cap_active():     # (31 Dec: after an engine restart the browser was still open, but the panel said "stopped")
+                ST["on"] = True; ST["t_use"] = time.time(); log.info("web browser: still open (after a restart)")
         except Exception as e: log.warning("web browser watch: %s", e)
 
 # ---------------- control (Chrome DevTools protocol) ----------------
