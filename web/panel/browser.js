@@ -8,7 +8,7 @@ const HB_CSS = `
 .hb .wair,.hb .wsnd{width:auto!important;padding:0 12px}.hb .wair{color:#fff!important;background:#3A0A14!important;border-color:#FF4D6A!important}.hb .wair.on{background:#FF4D6A!important;color:#1A0207!important}
 .hb .wurl{flex:1;min-width:0;height:34px;border-radius:9px;border:1px solid var(--line2);background:#071A2B;color:var(--txt);padding:0 10px;font:inherit;font-size:13px}
 .hb .wtabs{display:flex;gap:4px;margin-bottom:6px;overflow-x:auto}
-.hb .wtab{display:inline-flex;align-items:center;gap:6px;max-width:200px;height:28px;padding:0 6px 0 10px;border-radius:8px;border:1px solid var(--line2);background:var(--deep);color:var(--soft);font-size:12px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}
+.hb .wtab{display:inline-flex;align-items:center;gap:6px;max-width:200px;height:28px;padding:0 6px 0 10px;border-radius:8px;border:1px solid var(--line2);background:var(--deep);color:var(--soft);font-size:12px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}.hb .wtab i{font-style:normal;overflow:hidden;text-overflow:ellipsis;min-width:0}.hb .wtab b{flex:none}
 .hb .wtab.on{border-color:var(--b);color:var(--txt)}.hb .wtab b{font-weight:800;color:var(--mut);padding:0 4px}.hb .wtab b:hover{color:#FF8A97}.hb .wnew{padding:0 10px}
 .hb .wview{position:relative;aspect-ratio:16/9;background:#000;border-radius:9px;overflow:hidden}
 .hb video{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
@@ -35,7 +35,7 @@ function HypeBrowser(root, o) {
   let rtc = null, open = false;
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
   function tabsRender(T) {
-    q('.wtabs').innerHTML = (T || []).map(t => `<span class="wtab ${t.on ? 'on' : ''}" data-tab="${t.id}" title="${esc(t.url)}">${esc(t.title || 'New tab')}<b data-tclose="${t.id}" title="Close tab">×</b></span>`).join('') + '<span class="wtab wnew" data-tnew title="New tab">+</span>';
+    q('.wtabs').innerHTML = (T || []).map(t => `<span class="wtab ${t.on ? 'on' : ''}" data-tab="${t.id}" title="${esc(t.url)}"><i>${esc(t.title || 'New tab')}</i><b data-tclose="${t.id}" title="Close tab">×</b></span>`).join('') + '<span class="wtab wnew" data-tnew title="New tab">+</span>';
   }
   function web(a, d) {
     return o.cmd('web_' + a, d || {}).then(r => {
