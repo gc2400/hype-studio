@@ -861,3 +861,4 @@
 2026-12-31T20:20:43 ok b5a362af Media scenes: M 1 V -> M 1, old M 1 -> M 1 B, new M V (media full + video small) and V M (video full + media small)
 2026-12-31T20:33:51 ok 9e8721f1 Browser capture at 25 fps, the same as the TV (30 fps gave jerky video: grabbed out of step + OBS dropping 1 in 6 frames)
 2026-12-31T21:23:56 ok f7be4132 Restream: one started by hand (the button) comes back after an engine restart
+2026-12-31T21:27:49 ok 64000ea0 TV sync: a video with keyframes far apart (mixes, every ~6 s) can be put right too - aim just before its next keyframe

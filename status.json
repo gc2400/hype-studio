@@ -1,19 +1,19 @@
 {
- "time": "2026-12-31T21:23:56",
+ "time": "2026-12-31T21:27:49",
  "result": "ok",
- "commit": "f7be413229f0f515088bb1017f332f9ac5398d7b",
- "subject": "Restream: one started by hand (the button) comes back after an engine restart",
+ "commit": "64000ea082ddfcb91f987f93ecb6974eee942503",
+ "subject": "TV sync: a video with keyframes far apart (mixes, every ~6 s) can be put right too - aim just before its next keyframe",
  "log": [
-  "21:23:11 update 9e8721f1 \u2192 f7be4132 \u00b7 2 file(s): engine/engine.py, engine/live.py",
-  "21:23:11 restart hype-engine@*",
-  "21:23:11 restart hype-engine",
-  "21:23:56 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "21:27:04 update f7be4132 \u2192 64000ea0 \u00b7 1 file(s): engine/engine.py",
+  "21:27:04 restart hype-engine@*",
+  "21:27:04 restart hype-engine",
+  "21:27:49 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
  ],
  "guard": {
   "song": " \u2013 MENASA KAYAJERO VOL.1",
   "listeners": 7,
   "obs": true,
-  "seg_age": 1.4,
+  "seg_age": 1.5,
   "problems": [],
   "ok": true
  },
