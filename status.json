@@ -1,19 +1,20 @@
 {
- "time": "2026-12-31T12:08:31",
+ "time": "2026-12-31T14:07:21",
  "result": "ok",
- "commit": "28085823d044adb03417dee8a29240ef5f961e70",
- "subject": "Audience: TV viewers count only for the station that had the TV (log of who has the TV; History, song reports; the last 14 days put right once)",
+ "commit": "8d75603e48df13107045c9f854d855c5bc875102",
+ "subject": "Crowd Control: songs from a rotation playlist with shuffle off (HIPHOP slots) get a battle too; only strict lists / charts stay fixed",
  "log": [
-  "12:07:45 update 6cab173f \u2192 28085823 \u00b7 3 file(s): engine/audstats.py, engine/engine.py, web/panel/history.html",
-  "12:07:46 restart hype-engine@*",
-  "12:07:46 restart hype-engine",
-  "12:08:31 installed OK \u00b7 restarted: hype-engine, hype-engine@*"
+  "14:06:36 update 28085823 \u2192 8d75603e \u00b7 2 file(s): engine/engine.py, engine/planner.py",
+  "14:06:36 restart hype-engine@*",
+  "14:06:36 restart hype-channels",
+  "14:06:36 restart hype-engine",
+  "14:07:21 installed OK \u00b7 restarted: hype-engine, hype-engine@*, hype-channels"
  ],
  "guard": {
-  "song": "Diquenza x JayKoppig x Hekje31 \u2013 Capabel",
-  "listeners": 9,
+  "song": "Skyla Tylaa x Kitty Amor x Ruger \u2013 Mean 2 Me",
+  "listeners": 6,
   "obs": true,
-  "seg_age": 0.2,
+  "seg_age": 1.5,
   "problems": [],
   "ok": true
  },
